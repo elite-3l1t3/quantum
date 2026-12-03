@@ -1,6 +1,12 @@
 /* Шинэчлэлт: шинэ боломж, засвар, аюулгүй байдал. Өгөгдлийн сан ашиглахгүй (квот 0).
    Шинэ хувилбар гаргах бүрд ЭХЭНД нь нэмнэ. [төрөл, mn, en, ru]; төрөл: new | fix | sec | legal */
 const UPDATES=[
+{d:'2026-12-03',v:'v24',t:['Google хайлт, холбоосын гарчиг, шинэ боломжууд','Google search, link headings, new features','Поиск Google, заголовки ссылок, новое'],i:[
+ ['fix','Хуудсууд Google-д илүү сайн гарна: профайл шууд HTML-ээр харагдана, хоосон ижил хуудас гэж үнэлэгдэхгүй','Pages show up better on Google: profiles are in the HTML right away, no longer seen as empty duplicates','Страницы лучше индексируются в Google: профиль сразу в HTML, без пустых дубликатов'],
+ ['new','Холбоосын гарчиг: холбоосуудаа "Сошиал", "Хөгжим" гэх мэтээр бүлэглэх','Link headings: group links into sections like "Socials" or "Music"','Заголовки: группируйте ссылки, например «Соцсети», «Музыка»'],
+ ['new','Шинээр нэмсэн холбоос 7 хоног "Шинэ" тэмдэгтэй харагдана','Newly added links show a "New" badge for 7 days','Новые ссылки 7 дней показывают значок «Новое»'],
+ ['new','Ээлжилдэг статус (| тэмдгээр), дэвсгэрийг харанхуйлах/бүдгэрүүлэх, профайл зургийн шинэ хэлбэр (дусал, навч)','Rotating status (use |), darken/blur background, new avatar shapes (blob, leaf)','Сменяющийся статус (через |), затемнение/размытие фона, новые формы аватара'],
+ ['new','Хуудас нээгдэх агшинд профайл шууд харагдана (хурдан)','Profiles appear instantly when the page opens','Профиль виден сразу при открытии страницы']]},
 {d:'2026-11-23',v:'v23',t:['Банкуудын албан ёсны лого','Official bank logos','Официальные логотипы банков'],i:[
  ['new','Бүх банк албан ёсны логотой боллоо: Хаан, Голомт, SocialPay, ХХБ, Төрийн, Хас, Капитрон, Богд, М банк, Ариг, Чингис хаан, Monpay, Мост мони','All banks now show their official logos: Khan, Golomt, SocialPay, TDB, State, Xac, Capitron, Bogd, M Bank, Arig, Chinggis Khaan, Monpay, Most Money','У всех банков официальные логотипы: Хаан, Голомт, SocialPay, TDB, Госбанк, Хас, Капитрон, Богд, M Bank, Ариг, Чингисхан, Monpay, Most Money'],
  ['legal','Нөхцөлд: банкуудын лого нь тэдний барааны тэмдэг, зөвхөн таниулах зорилгоор','Terms: bank logos are trademarks of their owners, shown only for identification','Условия: логотипы банков — товарные знаки владельцев, только для узнаваемости']]},

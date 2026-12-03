@@ -587,7 +587,6 @@ nav{gap:10px}nav b{margin-right:auto}
 .vok{display:flex;gap:12px;align-items:center;color:#5fd38a}.vok b{display:block;color:#f4efe6}.vok.wait{color:#f5b301}
 .tag.ok{color:#5fd38a;border-color:rgba(95,211,138,.4)}
 .lr.emr .lic .pt{color:#f4efe6}
-#app>main.seo{display:none}
 .lbt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;margin:4px 0 12px;background:var(--i);border:1px solid var(--l);border-radius:99px}
 .lbt button{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;padding:10px 8px;border-radius:99px;background:none!important;color:var(--m)!important;border:0;box-shadow:none;font-size:14px;font-weight:700;white-space:nowrap}
 .lbt button.on{background:var(--a)!important;color:#1a1205!important}
@@ -790,7 +789,7 @@ html[lang="en"] main.doc[lang="en"],html[lang="ru"] main.doc[lang="ru"]{display:
 .ent.ld:after{content:"";position:absolute;left:50%;top:calc(50% + 34px);width:22px;height:22px;margin-left:-11px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;opacity:.7}
 .ent.out{opacity:0;transform:scale(1.03);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
 /* v21: гарчгийг сонгож (select) болохгүй, дэд текст сонгогдоно */
-h1,h2,h3,h4,.sec2,.sh,.dlg h3,.cd h3{-webkit-user-select:none;user-select:none}
+h1,h2,h3,h4,.sec2,.sh,.dlg h3,.cd h3,.lhd{-webkit-user-select:none;user-select:none}
 /* Хүний хуудасны "biof" тамга: хуудасны дээд буланд үлдэнэ (гүйлгэхэд дагахгүй) */
 .wm{position:absolute!important}
 /* Дэмжих хэсэг рүү ирэхэд богино гэрэлтэлт */
@@ -847,3 +846,32 @@ button,.tile,.lbr,.f2,.stp{transition:transform .18s cubic-bezier(.2,.8,.2,1),ba
 .pt.bkm.bko img{width:74%!important;height:74%!important;object-fit:contain;display:block;margin:auto}
 .bka .pt.bkm.bko{box-shadow:0 8px 18px -8px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.06)}
 .pt.bkm.bko.bkf img{width:100%!important;height:100%!important;object-fit:cover}
+/* v24: SEO статик профайл — хуудас нээгдэх агшинд харагдана, дараа нь бүрэн хувилбараар солигдоно */
+.seo{max-width:460px;margin:0 auto;padding:56px 16px 40px;text-align:center;color:#ece6da}
+.seoc{background:rgba(20,20,22,.92);border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:28px 20px 22px;box-shadow:0 30px 60px -30px #000}
+.seo .av{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.85);background:#222}
+.seo h1{font-size:26px;margin:12px 0 2px;line-height:1.2}
+.seos{font-style:italic;opacity:.85;margin:2px 0}.seou{opacity:.6;font-size:14px;margin:2px 0 8px}
+.seob{white-space:pre-line;margin:10px 0 14px;line-height:1.5}
+.seol{list-style:none;padding:0;margin:14px 0;display:grid;gap:9px}
+.seol li{display:flex;flex-direction:column}
+.seol a{display:block;padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#f5f0e6!important;font-weight:700;text-decoration:none}
+.seol small{opacity:.6;font-size:12px;margin-top:3px}
+.seoa{opacity:.75;font-size:13px}.seoi{opacity:.5;font-size:12px;margin:14px 0 0}
+.seor{margin:22px 0 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.seor h2{width:100%;font-size:14px;opacity:.6;margin:0 0 2px;font-weight:600}
+.seor a{padding:6px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.14);color:#e2b858;font-size:13px;text-decoration:none}
+.seof{margin-top:18px;font-size:13px;opacity:.75}.seof a{color:#e2b858}
+.seo nav.seor{background:none!important;border:0!important;position:static!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;box-shadow:none!important;height:auto!important}
+/* v24: холбоосын гарчиг, "Шинэ" тэмдэг, ээлжилдэг статус, дэвсгэрийн бүрхүүл */
+.lhd{margin:18px 4px 6px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.7;text-align:left;display:flex;align-items:center;gap:10px}
+.lhd:after{content:"";flex:1;height:1px;background:currentColor;opacity:.25}
+.al-left .lhd,.pc .lhd{justify-content:flex-start}
+.pc:not(.al-left) .lhd{justify-content:center}.pc:not(.al-left) .lhd:before{content:"";flex:1;height:1px;background:currentColor;opacity:.25}
+.pc.go[class*=" lan-"] .lhd{animation:lanu .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*70ms + 60ms)}
+.lnew{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:10px;font-weight:800;background:#22c55e;color:#04210f;vertical-align:middle;animation:lnp 2s ease-in-out infinite}
+@keyframes lnp{50%{box-shadow:0 0 0 4px rgba(34,197,94,.18)}}
+.stt2{transition:opacity .26s ease,transform .26s ease}.stt2.swp2{opacity:0;transform:translate3d(0,-4px,0)}
+.bgv.bgdm{pointer-events:none}
+.lr.hdr{border-style:dashed}
+.pt.hdi{background:var(--i,rgba(255,255,255,.08))!important;color:var(--m,#ccc)}
+@media(prefers-reduced-motion:reduce){.lnew{animation:none}}

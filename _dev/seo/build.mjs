@@ -31,6 +31,9 @@ const seen = new Set(), users = [];
 for (const p of [...top, ...ver]) {
   if (!p.username || seen.has(p.username) || !/^[a-z0-9_]{2,20}$/.test(p.username)) continue;
   if (p.theme && p.theme.noidx) continue;
+  // Нимгэн (агуулгагүй) хуудсыг оруулахгүй: Google "crawled – not indexed" гэж үнэлж, сайтын чанарыг бууруулдаг
+  const nl = (Array.isArray(p.links) ? p.links : []).filter(l => l && /^https?:\/\//i.test(l.url || '') && !l.sf && !l.su).length;
+  if (!nl || !(okImg(p.avatar_url) || (p.bio || '').trim().length >= 3)) continue;
   seen.add(p.username); users.push(p);
 }
 
@@ -44,7 +47,7 @@ const list = users.filter(p => !own.has(p.username));
 const base = fs.readFileSync(path.join(ROOT, '404.html'), 'utf8');
 const today = new Date().toISOString().slice(0, 10);
 
-function page(p) {
+function page(p, rel) {
   const name = p.display_name || p.username, url = `${SITE}/${p.username}/`;
   const bio = (p.bio || '').replace(/\s+/g, ' ').trim();
   const desc = (bio ? bio + ' — ' : '') + `${name} (@${p.username}) хуудас biof дээр. Бүх холбоос нэг дор.`;
@@ -58,7 +61,12 @@ function page(p) {
   const head = `<title>${esc(title)}</title><meta name="description" content="${esc(desc.slice(0, 300))}"><link rel="canonical" href="${url}">` +
     `<meta property="og:type" content="profile"><meta property="og:site_name" content="biof"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc.slice(0, 300))}"><meta property="og:url" content="${url}"><meta property="og:image" content="${esc(img)}"><meta property="profile:username" content="${esc(p.username)}">` +
     `<meta name="twitter:card" content="summary"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
-  const body = `<div id="app"><noscript><main class="seo"><img class="av" src="${esc(img)}" alt="${esc(name)}" width="96" height="96"><h1>${esc(name)}</h1><p>@${esc(p.username)} · biof.site/${esc(p.username)}</p>${bio ? `<p>${esc(bio)}</p>` : ''}<ul>${links.map(l => `<li><a href="${esc(l.url)}" rel="nofollow noopener">${esc(l.label || l.url)}</a></li>`).join('')}</ul><p><a href="/">biof — бүх холбоосоо нэг хаяг дээр</a></p></main></noscript></div>`;
+  // Харагдах (noscript биш) статик профайл: Googlebot JS ажиллуулдаг тул noscript-ийг хардаггүй байсан.
+  // Сайт ачаалагдмагц main.js бүрэн хувилбараар солино (хүмүүст ч шууд контент харагдана).
+  const ab = p.theme && p.theme.ab && typeof p.theme.ab === 'object' ? [p.theme.ab.job, p.theme.ab.sch, p.theme.ab.gm].filter(x => typeof x === 'string' && x.trim()).map(x => x.slice(0, 40)) : [];
+  const st = p.theme && typeof p.theme.st === 'string' ? p.theme.st.slice(0, 60) : '';
+  const loc = p.theme && typeof p.theme.loc === 'string' ? p.theme.loc.slice(0, 30) : '';
+  const body = `<div id="app"><main class="seo"><article class="seoc"><img class="av" src="${esc(img)}" alt="${esc(name)}" width="96" height="96" fetchpriority="high"><h1>${esc(name)}</h1>${st ? `<p class="seos">${esc(st)}</p>` : ''}<p class="seou">@${esc(p.username)} · biof.site/${esc(p.username)}${loc ? ' · ' + esc(loc) : ''}</p>${bio ? `<p class="seob">${esc(bio)}</p>` : ''}<ul class="seol">${links.map(l => `<li><a href="${esc(l.url)}" rel="nofollow noopener" target="_blank">${esc(l.label || l.url)}</a>${l.ds ? `<small>${esc(String(l.ds).slice(0, 60))}</small>` : ''}</li>`).join('')}</ul>${ab.length ? `<p class="seoa">${ab.map(esc).join(' · ')}</p>` : ''}<p class="seoi">${esc(name)} — biof дээрх хуудас. Instagram, TikTok, YouTube зэрэг бүх холбоос нэг дор.</p></article>${rel.length ? `<nav class="seor" aria-label="Бусад хуудсууд"><h2>Бусад хуудсууд</h2>${rel.map(r => `<a href="/${esc(r.username)}/">${esc(r.display_name || r.username)}</a>`).join('')}</nav>` : ''}<p class="seof"><a href="/">biof — өөрийн хуудсаа үнэгүй үүсгэх</a> · <a href="/leaderboard">Тэргүүлэгчид</a></p></main></div>`;
   return base
     .replace(/<title>[^<]*<\/title>/, head)
     .replace(/<meta name="description"[^>]*>/, '')
@@ -66,8 +74,9 @@ function page(p) {
 }
 
 const LM = {};
-for (const p of list) {
-  const dir = path.join(ROOT, p.username), f = path.join(dir, 'index.html'), html = page(p);
+for (const [i, p] of list.entries()) {
+  const rel = [1, 2, 3, 5, 8, 13].map(k => list[(i + k) % list.length]).filter((r, j, a) => r && r.username !== p.username && a.findIndex(x => x.username === r.username) === j);
+  const dir = path.join(ROOT, p.username), f = path.join(dir, 'index.html'), html = page(p, rel);
   const same = fs.existsSync(f) && fs.readFileSync(f, 'utf8') === html;
   LM[p.username] = same && PM[p.username] ? PM[p.username] : today;
   if (!same) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, html); }

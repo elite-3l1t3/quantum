@@ -1,4 +1,4 @@
-const V='27';const T0=document.title;
+const V='28';const T0=document.title;
 const NEED={home:['board','home'],settings:['card','upload','tour','settings'],admin:['admin'],board:['board'],tutorial:['tutorial'],updates:['updates'],status:['status'],profile:['card','profile']};
 const PROBE={card:'cardHTML',upload:'up',tour:'startTour',settings:'settings',home:'home',profile:'profile',admin:'admin',board:'board',tutorial:'tutorial',updates:'updates',status:'statusPage'};
 const loadJs=s=>new Promise((ok,no)=>{const x=document.createElement('script');x.src='/js/'+s+'.js?v='+V;x.onload=ok;x.onerror=()=>no(Error('Файл олдсонгүй: /js/'+s+'.js. GitHub дээр js хавтас руу оруулсан эсэхээ шалгана уу.'));document.head.append(x)});
@@ -6,7 +6,7 @@ async function ensure(P){for(const s of NEED[P]||[]){if(typeof window[PROBE[s]]!
 let DOWN=false;
 async function doRoute(){
  if(window.RC)window.RC.abort();window.RC=new AbortController();
- document.body.style.cssText='';clearInterval(window.TT);clearInterval(window.CDI);clearInterval(window.PI);clearInterval(window.PJ);clearInterval(window.TZI);clearInterval(window.SYI);
+ document.body.style.cssText='';clearInterval(window.TT);clearInterval(window.CDI);clearInterval(window.PI);clearInterval(window.PJ);clearInterval(window.TZI);clearInterval(window.SYI);clearInterval(window.STI);
  document.querySelectorAll('.cft,.fxp,.bgv,#ent,.wm,.tour,.tip2,.bad3,.lgm,.mnu,.mnbk,.dlgb,.hbn').forEach(x=>x.remove());
  if(aud){aud.pause();aud=null}
  document.documentElement.style.setProperty('--a','#e2b858');document.documentElement.style.removeProperty('--ic');document.title=T0;
@@ -15,12 +15,15 @@ async function doRoute(){
  const P=document.body.dataset.p,FT=foot();
  if(DOWN&&P!='status'&&P!='doc'){downPage('db');return}
  if(P=='doc'){window.DOC=window.DOC||app.innerHTML;app.innerHTML=bar()+DOC+FT;return}
+ /* SEO хуудас: урьдчилан бэлдсэн (static) профайлыг бүрэн хувилбар бэлэн болтол харуулсаар байна (Google ч, хүн ч хоосон загвар харахгүй) */
+ const hold=P=='profile'?app.querySelector('main.seo'):null;
  app.innerHTML=(P=='profile'?'':bar())+'<div class="w" id="v"></div>'+(P=='profile'?'':FT);
- const v=$('#v');v.innerHTML='<div class="card sk"></div>';
+ const v=$('#v');if(hold){v.hidden=true;app.prepend(hold)}else v.innerHTML='<div class="card sk"></div>';
  try{
   if(me&&me.banned&&['home','settings','admin','tutorial'].includes(P)){await banPage(v);return}
   await ensure(P);
   if(P=='home')await home(v);else if(P=='settings')await settings(v);else if(P=='admin')await admin(v);else if(P=='board')await board(v);else if(P=='tutorial')await tutorial(v);else if(P=='status')await statusPage(v);else if(P=='updates')updates(v);else await profile(v,p);
+  if(hold){hold.remove();v.hidden=false}
  }catch(x){
   if(P!='status'&&!(await health())){DOWN=true;downPage('db');return}
   v.innerHTML='<div class="card">Алдаа гарлаа: '+e(x.message)+'<br><br><button type="button">Дахин ачаалах</button></div>';
@@ -36,7 +39,7 @@ if(/error_description/.test(location.hash+location.search)){
  const m=decodeURIComponent((location.hash+location.search).match(/error_description=([^&]*)/)?.[1]||'').replace(/\+/g,' ');
  toast(/registration_closed|daily_limit|Database error/i.test(m)?'Одоогоор шинэ бүртгэл авах боломжгүй байна. Маргааш дахин оролдоно уу.':'Нэвтэрч чадсангүй: '+(m||'алдаа'));history.replaceState(0,'',location.pathname)}
 /* Эхлэл: сервер амьд эсэх ба хэрэглэгчийг зэрэг шалгана. Сервер унтарсан бол засварын хуудас. */
-if(document.body.dataset.p!='doc')app.innerHTML='<div class="w"><div class="card sk"></div></div>';
+if(document.body.dataset.p!='doc'&&!app.querySelector('main.seo'))app.innerHTML='<div class="w"><div class="card sk"></div></div>';
 (async()=>{
  const P0=document.body.dataset.p,tmo=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('timeout')),ms))]);
  /* Хурдан эхлэл: хэрэглэгчийг ачаалмагц хуудсаа зурна. Сервер шалгалт ард нь зэрэг явна. */

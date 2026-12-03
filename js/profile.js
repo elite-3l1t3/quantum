@@ -117,6 +117,10 @@ async function profile(v,name){
  if(cu(p.bg_url)&&!cu(t.video)){const d=document.createElement('div');d.className='bgv bgi';d.style.backgroundImage=`url("${p.bg_url}")`;d.style.backgroundPosition=bgPos(t);document.body.prepend(d)}
  if(cu(t.cursor)){R.cursor=`url(${t.cursor}) 0 0,auto`;document.body.classList.add('ucur')}
  if(cu(t.video)&&!(navigator.connection&&navigator.connection.saveData)){const d=document.createElement('video');Object.assign(d,{src:t.video,muted:true,loop:true,autoplay:true,playsInline:true,className:'bgv'});d.setAttribute('controlsList','nodownload');d.setAttribute('playsinline','');d.style.objectPosition=bgPos(t);d.disablePictureInPicture=true;if(cu(p.bg_url))d.poster=p.bg_url;document.body.prepend(d)}
+ /* Дэвсгэрийг харанхуйлах / бүдгэрүүлэх (уншигдахуйц болгоно) */
+ {const bv=document.querySelector('.bgv'),dim=clampN(t.bdim,0,80,0),blr=clampN(t.bblur,0,20,0);
+  if(bv&&blr){bv.style.filter='blur('+blr+'px)';bv.style.transform='scale(1.06)'}
+  if(dim&&(bv||bgg)){const o=document.createElement('div');o.className='bgv bgdm';o.style.background='rgba(0,0,0,'+dim/100+')';(bv||document.body.firstChild)?document.body.insertBefore(o,(bv&&bv.nextSibling)||document.body.firstChild):document.body.prepend(o)}}
  const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
  if(!RM){if(t.bfx=='matrix')matrixFx(k.ac);else if(BGFX.some(x=>x[0]==t.bfx&&x[0]!='none'))fxp(t.bfx)}
  if(t.anim){const full=document.title+' ';let i=0;window.TT=setInterval(()=>{document.title=full.slice(i)+full.slice(0,i);i=(i+1)%full.length},400)}
@@ -167,6 +171,7 @@ async function profile(v,name){
  $('#sh').onclick=()=>shareUrl(location.origin+'/'+p.username,(p.display_name||p.username)+' · biof');
  const qb=v.querySelector('#qrb');if(qb)qb.onclick=()=>qrDlg(location.origin+'/'+p.username,p.username,k.ac);
  const rp=v.querySelector('#rp');if(rp)rp.onclick=()=>reportDlg(p);
+ const sts=v.querySelector('.stt2[data-sts]');if(sts&&!RM){let L=[];try{L=JSON.parse(sts.dataset.sts)}catch{}let i=0;clearInterval(window.STI);window.STI=setInterval(()=>{if(!sts.isConnected){clearInterval(window.STI);return}sts.classList.add('swp2');setTimeout(()=>{i=(i+1)%L.length;sts.textContent=L[i];sts.classList.remove('swp2')},260)},3200)}
  const tzb=v.querySelector('[data-tz]');if(tzb){clearInterval(window.TZI);window.TZI=setInterval(()=>{if(!tzb.isConnected){clearInterval(window.TZI);return}tzb.textContent=tzNow(tzb.dataset.tz)},15000)}
  /* Дуу: хуудас нээгдмэгц урьдчилан ачаална; орох дэлгэц дарахад видео ба дууг 0-ээс зэрэг эхлүүлнэ.
     Дуу нь видеоноос гаргасан (урт нь ойролцоо) бол тоглож байх хугацаанд видеотой тааруулна. */
