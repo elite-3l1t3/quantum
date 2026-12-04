@@ -92,6 +92,8 @@ async function nameCheck(){
   d.remove();await loadMe();toast('Баяр хүргэе! Таны хаяг: biof.site/'+me.username);if(typeof route=='function')route()};
  chk();setTimeout(()=>i.focus(),80);
 }
+/* Push мэдэгдэл: энэ төхөөрөмжийн бүртгэлийг хасна (гарах, устгах үед — дараагийн хүнд өмнөх хүний мэдэгдэл ирэхгүй) */
+async function pushOff(){try{if(!('serviceWorker' in navigator))return;const r=await navigator.serviceWorker.getRegistration();const s=r&&r.pushManager&&await r.pushManager.getSubscription();if(!s)return;await Promise.race([sb.rpc('push_unsubscribe',{p_endpoint:s.endpoint}),new Promise(ok=>setTimeout(ok,2500))]);await s.unsubscribe()}catch{}}
 async function termsCheck(){
  if(!me||me.banned||document.querySelector('.tdlg'))return;
  const r=await Promise.resolve(sb.from('profile_private').select('consent_ver').eq('id',me.id).maybeSingle()).catch(()=>({error:1}));
@@ -101,7 +103,7 @@ async function termsCheck(){
  const d=document.createElement('div');d.className='dlgb tdlg';
  d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true"><div class="dlgi">${ic('lock',26)}</div><h3>${cur?'Нөхцөл шинэчлэгдлээ':'Нөхцөлийг зөвшөөрнө үү'}</h3><p class="mu">${TERMS_DATE}-ны өөрчлөлт:</p><ul class="ins">${TERMS_CHANGES.map(x=>`<li>${e(x)}</li>`).join('')}</ul><p class="mu"><a href="/tos" target="_blank">Үйлчилгээний нөхцөл</a> · <a href="/privacy" target="_blank">Нууцлалын бодлого</a></p><label class="cns"><input type="checkbox" id="tcn"><span>Би 13-аас дээш настай бөгөөд шинэчлэгдсэн нөхцөл, нууцлалын бодлогыг уншиж зөвшөөрч байна.</span></label><div class="act dla"><button type="button" class="g" id="tno">Гарах</button><button type="button" id="tok">Зөвшөөрөх</button></div></div>`;
  document.body.append(d);
- d.querySelector('#tno').onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem('consent')}catch{}go('/')};
+ d.querySelector('#tno').onclick=async()=>{await pushOff();await sb.auth.signOut();try{localStorage.removeItem('consent')}catch{}go('/')};
  d.querySelector('#tok').onclick=async()=>{if(!d.querySelector('#tcn').checked)return cnErr(d);const a=await sb.rpc('accept_terms',{p_ver:TERMS_VER});if(a.error||a.data!='ok')return toast('Алдаа гарлаа. Дахин оролдоно уу.');try{localStorage.consent=TERMS_VER}catch{}d.remove();toast('Баярлалаа!')};
 }
 const bar=()=>`<nav><b><a href="/" aria-label="biof">biof</a></b><button class="g srb" id="srb" type="button" aria-label="Хайх" title="Хайх">${ic('search',18)}</button><button class="lgs g" id="lgs" type="button" aria-label="Хэл">${ic('globe',16)}<span>${LGN[localStorage.lang||'mn']||'MN'}</span></button>${me?`<a href="/settings"><button type="button" class="pnl">${ic('home',16)}<span>Миний самбар</span></button></a>`:'<button class="lg" type="button">Нэвтрэх</button>'}<button class="mnb g" id="mnb" type="button" aria-label="Цэс" aria-expanded="false">${ic('menu',20)}</button></nav>${me&&me.banned?'<div class="bad">Таны бүртгэлийг хориглосон байна.</div>':''}`;
@@ -201,7 +203,7 @@ async function banPage(v){
  <h2 class="sh">Давж заалдах</h2><div class="cd">${open?`<p>${ic('pulse',16)} Таны хүсэлт админд очсон. Хариуг энд харна.</p>`:`<p class="mu" style="margin-bottom:10px">Алдаатай хориглосон гэж бодож байвал юу болсныг тайлбарлаж бичнэ үү. Админ шалгаад шийднэ.</p><textarea id="apb" rows="4" maxlength="1000" placeholder="Жишээ нь: Миний хуудсанд ... байсан нь буруу ойлголт байсан. Цаашид дүрмээ мөрдөнө."></textarea><div class="act" style="justify-content:flex-end"><small class="mu" id="apn" style="margin-right:auto">0 / 1000</small><button type="button" id="aps">${ic('arrow',16)}Илгээх</button></div>`}
  ${L.length?`<div class="apl">${L.map(a=>`<div class="row"><span style="flex:1"><small class="mu">${new Date(a.created_at).toLocaleDateString()}</small><br>${e(a.body.slice(0,140))}${a.body.length>140?'…':''}</span><em class="stt ${(APST[a.status]||APST.open)[1]}">${(APST[a.status]||APST.open)[0]}</em></div>`).join('')}</div>`:''}</div>
  <div class="act" style="margin-top:16px"><a href="/tos"><button type="button" class="g">Үйлчилгээний нөхцөл</button></a><button type="button" class="g" id="blo">${ic('logout',16)}Гарах</button></div></div>`;
- v.querySelector('#blo').onclick=async()=>{await sb.auth.signOut();go('/')};
+ v.querySelector('#blo').onclick=async()=>{await pushOff();await sb.auth.signOut();go('/')};
  const t=v.querySelector('#apb');
  if(t){t.oninput=()=>{v.querySelector('#apn').textContent=t.value.length+' / 1000'};
   v.querySelector('#aps').onclick=async()=>{

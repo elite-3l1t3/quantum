@@ -875,3 +875,15 @@ button,.tile,.lbr,.f2,.stp{transition:transform .18s cubic-bezier(.2,.8,.2,1),ba
 .lr.hdr{border-style:dashed}
 .pt.hdi{background:var(--i,rgba(255,255,255,.08))!important;color:var(--m,#ccc)}
 @media(prefers-reduced-motion:reduce){.lnew{animation:none}}
+/* v25: SEO статик профайл хүмүүст харагдахгүй — эхлээд ердийн skeleton, бүрэн хувилбар ирмэгц солигдоно.
+   Өгөгдөл 4 сек-ээс удаавал (сүлжээ муу) статик профайл зөөлөн гарч ирнэ. Google DOM-оос уншина. */
+main.seo{position:relative}
+main.seo>*{animation:seoin .4s ease 4s both}
+main.seo:before{content:"";display:block;position:absolute;left:16px;right:16px;top:56px;height:440px;border-radius:24px;background:linear-gradient(90deg,#141414,#1f1f1f,#141414) 0 0/200% 100%;animation:sh 1.2s linear infinite,seosk 0s linear 4s forwards}
+@keyframes seoin{from{opacity:0}to{opacity:1}}
+@keyframes seosk{to{visibility:hidden;opacity:0}}
+@media(prefers-reduced-motion:reduce){main.seo>*{animation-duration:0s}}
+/* v25: push мэдэгдлийн төлөв */
+.psh{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:13px}
+.psh.on{background:rgba(34,197,94,.12);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+.psh.off{background:rgba(255,255,255,.06);color:var(--m,#aaa);border:1px solid var(--l,rgba(255,255,255,.12))}

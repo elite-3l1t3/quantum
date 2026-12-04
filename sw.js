@@ -3,7 +3,7 @@
    - ?v= хувилбартай JS/CSS, фонт, платформын дүрс: кэшээс (хурдан).
    - Supabase Storage-ийн ЗУРАГ: кэшээс (?v=timestamp тул өөрчлөгддөггүй) → Supabase egress квот хэмнэнэ.
    - Supabase API (rest/auth/rpc), видео/дуу (Range хүсэлт): огт кэшлэхгүй. */
-const SWV = 'biof-sw-29';
+const SWV = 'biof-sw-30';
 const STATIC = SWV + '-static', PAGES = SWV + '-pages', MEDIA = 'biof-media-v1';
 const SB = 'https://zyrpzoqdoorekspavocs.supabase.co';
 const MEDIA_MAX = 120;
@@ -60,4 +60,21 @@ self.addEventListener('fetch', ev => {
     if (url.hostname === 'fonts.gstatic.com' || (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('/simple-icons@'))) return ev.respondWith(cacheFirst(req, STATIC));
     if (url.hostname === 'fonts.googleapis.com') return ev.respondWith(swr(req, STATIC));
   } catch (e) { /* алдаа гарвал хөтөч өөрөө ачаална */ }
+});
+
+/* Push мэдэгдэл: зөвхөн биднээс (VAPID) ирсэн, шифрлэгдсэн мессежийг харуулна. Дарахад тухайн хуудсыг нээнэ. */
+self.addEventListener('push', ev => {
+  let d = {};
+  try { d = ev.data ? ev.data.json() : {}; } catch (e) { d = { b: ev.data ? ev.data.text() : '' }; }
+  const u = typeof d.u === 'string' && /^\/[a-z0-9_\/-]*$/i.test(d.u) ? d.u : '/';
+  const opt = { body: String(d.b || '').slice(0, 200), icon: '/icon-192.png', badge: '/favicon-96.png', tag: String(d.tag || 'biof').slice(0, 40), renotify: true, data: { u } };
+  ev.waitUntil(self.registration.showNotification(String(d.t || 'biof').slice(0, 80), opt));
+});
+self.addEventListener('notificationclick', ev => {
+  ev.notification.close();
+  const url = new URL((ev.notification.data && ev.notification.data.u) || '/', self.location.origin).href;
+  ev.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => {
+    for (const c of L) { if (c.url === url && 'focus' in c) return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
 });

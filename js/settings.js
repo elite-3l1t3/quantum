@@ -132,6 +132,7 @@ const secL=()=>`<div class="cd"><h3>${ic('link',20)}Холбоосоо нэмэ�
 const secA=()=>`<h2 class="sh">Үндсэн мэдээлэл</h2><div class="cd">${ip('Хэрэглэгчийн нэр','un','user','username',20)}${user&&user.email?`<div class="fl"><label>Имэйл</label><div class="ipw">${ic('link',18)}<span class="sel" style="padding:13px 0">${e(user.email)}</span></div></div>`:''}<small class="mu">Нэрээ 7 хоногт нэг л удаа солино. Зөвхөн a-z, 0-9, _ ашиглана.</small><br><br>${ip('Харагдах нэр','dn','text','Таны нэр',40)}<div class="fl"><label>Таны bid</label><div class="ipw">${ic('badge',18)}<span style="padding:13px 0">#${me.bid}</span></div></div></div>
 <h2 class="sh">Миний тухай</h2><div class="cd"><p class="mu" style="margin-bottom:10px">Хуудсан дээр жижиг шошго болж харагдана. Хоосон үлдээвэл харагдахгүй.</p>${ip('Ажил','ab_job','work','Жишээ: Дизайнер',40)}${ip('Сургууль','ab_sch','school','Жишээ: МУИС',40)}${ip('Дуртай тоглоом','ab_gm','game','Жишээ: Roblox',40)}${tg('Миний цагийг харуулах','tzon','Зочид таны одоогийн цаг, цагийн бүсийг (жишээ: Ulaanbaatar) харна. Унтраавал харагдахгүй.')}</div>
 <h2 class="sh">Хайлт</h2><div class="cd">${tg('Google хайлтад харагдах','idx','Асаалттай үед таны хуудас тэргүүлэгчдэд орвол Google-ээр хайхад гарч болно.')}</div>
+<h2 class="sh">Мэдэгдэл</h2><div class="cd" id="pushc"><p class="mu">Ачаалж байна…</p></div>
 ${user&&user.email?`<h2 class="sh">Имэйл тайлан</h2><div class="cd">${tg('7 хоног бүрийн тайлан','digest','Даваа гараг бүр хуудсаа хэдэн хүн үзсэнийг '+e(user.email)+' хаяг руу авна.')}</div>`:''}
 <h2 class="sh">Миний мэдээлэл</h2><div class="cd"><p class="mu" style="margin-bottom:10px">Таны biof дээрх бүх мэдээллийг (профайл, холбоос, тохиргоо, хүсэлтүүд, загварууд) нэг файл болгон татна.</p><button type="button" class="g" id="exp">${ic('download',16)}Мэдээллээ татах (JSON)</button></div>
 <h2 class="sh">Discord</h2><div class="cd">${PRESENCE_ON?tg('Discord төлөвөө харуулах','pr','Онлайн эсвэл идэвхтэй байгаагаа хуудсан дээрээ харуулна. discord.gg/lanyard серверт нэгдсэн байх шаардлагатай.'):`<div class="mnt">${ic('alert',18)}<div><b>Discord төлөв түр засвартай байна</b><small>Онлайн төлөв харуулах боломжийг сайжруулж байна. Удахгүй дахин нээгдэнэ.</small></div></div>`}</div>
@@ -213,7 +214,8 @@ function settings(v,tab){
  const tx=v.querySelector('#tx');if(tx)tx.onclick=()=>{localStorage.tipx=1;const t0=v.querySelector('#tip');if(t0)t0.remove()};
  v.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const p=PRE.find(x=>x[0]==b.dataset.pre);Object.assign(S,p[2]);S.tchg=true;refresh(v);mark()});
  const tb=[...v.querySelectorAll('.tabs2 button[data-t]')];
- tb.forEach(b=>b.onclick=()=>{curT=b.dataset.t;tb.forEach(x=>x.classList.toggle('on',x==b));v.querySelectorAll('section[data-s]').forEach(x=>x.hidden=x.dataset.s!=curT)});
+ if(curT=='a')setTimeout(pushCard,0);
+ tb.forEach(b=>b.onclick=()=>{curT=b.dataset.t;if(curT=='a'&&!pushCard.done)pushCard();tb.forEach(x=>x.classList.toggle('on',x==b));v.querySelectorAll('section[data-s]').forEach(x=>x.hidden=x.dataset.s!=curT)});
  v.querySelector('.tabs2').insertAdjacentHTML('beforeend','<button type="button" class="pvb" id="pvb">'+ic('eye',18)+'<span>Урьдчилан харах</span></button>');
  document.getElementById('pvb').onclick=()=>document.getElementById('pvside').classList.add('show');
  document.getElementById('pvx').onclick=()=>document.getElementById('pvside').classList.remove('show');
@@ -256,7 +258,7 @@ function settings(v,tab){
    if(l.img)trashIf(MEDIA+me.id+'/'+l.img);
    l.img=url.slice(url.lastIndexOf('/')+1);paintLinks();mark();
   }catch(x){toast(/row-level security/i.test(x.message||'')?'Файл оруулах эрхгүй эсвэл хязгаар дүүрсэн байна. v8.sql ажиллуулсан эсэхээ шалгана уу.':(x.message||String(x)))}};
- document.getElementById('lo').onclick=async()=>{await sb.auth.signOut();go('/')};
+ document.getElementById('lo').onclick=async()=>{await pushOff();await sb.auth.signOut();go('/')};
  document.getElementById('del').onclick=delAccount;
  const ex=document.getElementById('exp');if(ex)ex.onclick=exportMe;
  const qs=document.getElementById('qrs');if(qs)qs.onclick=()=>qrDlg(location.origin+'/'+me.username,me.username,S.ac);
@@ -374,7 +376,7 @@ async function delAccount(){
  try{const b=sb.storage.from('media');for(let k=0;k<10;k++){const{data}=await b.list(me.id,{limit:100});if(!data||!data.length)break;await b.remove(data.map(f=>me.id+'/'+f.name));if(data.length<100)break}}catch{}
  const{data,error}=await sb.rpc('delete_my_account');
  if(error||data!='ok'){toast(data=='admin'?'Админы бүртгэлийг устгах боломжгүй':data=='banned'?'Хаагдсан бүртгэлийг устгах боломжгүй':(ERR[data]||(error&&error.message)||'Алдаа гарлаа'));return}
- clearDraft();await sb.auth.signOut();toast('Бүртгэл устгагдлаа. biof-ийг ашиглаж байсанд баярлалаа.');setTimeout(()=>go('/'),900);
+ clearDraft();await pushOff();await sb.auth.signOut();toast('Бүртгэл устгагдлаа. biof-ийг ашиглаж байсанд баярлалаа.');setTimeout(()=>go('/'),900);
 }
 
 /* ---------- Хуудасны загварууд: бэлэн + хэрэглэгчдийн нийтэлсэн (verified) ---------- */
@@ -552,4 +554,43 @@ async function storyImg(){
   setTimeout(()=>URL.revokeObjectURL(u),6e4);localStorage.shared=1;updPrev();
  }catch(x){toast(x.message||'Алдаа гарлаа')}
  finally{if(b0)b0.disabled=false}
+}
+
+/* ---------- Push мэдэгдэл (утас, компьютер). Хэрэглэгч өөрөө асаана (opt-in). ---------- */
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function swReg(){let r=await navigator.serviceWorker.getRegistration();if(!r)r=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;return(await navigator.serviceWorker.getRegistration())||r}
+async function pushCard(){
+ pushCard.done=1;const c=document.getElementById('pushc');if(!c)return;
+ const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ if(!pushOK()){c.innerHTML=iOS&&!standalone?`<div class="mnt">${ic('phone',18)}<div><b>iPhone дээр эхлээд апп болгон суулгана уу</b><small>Safari → "Хуваалцах" → "Нүүр дэлгэцэнд нэмэх". Дараа нь нүүр дэлгэц дээрх biof-оос энд орж мэдэгдлээ асаана.</small></div></div>`:`<p class="mu">Энэ хөтөч мэдэгдэл дэмжихгүй байна. Chrome, Edge, Firefox эсвэл Safari-ийн шинэ хувилбар ашиглана уу.</p>`;return}
+ const[k,st]=await Promise.all([sb.rpc('push_public_key'),sb.rpc('push_status')]);
+ if(k.error||st.error){c.innerHTML='<p class="mu">Мэдэгдэл түр бэлэн биш байна. Удахгүй нээгдэнэ.</p>';return}
+ if(!k.data){c.innerHTML='<p class="mu">Мэдэгдлийн үйлчилгээ тохируулагдаж байна. 10-20 минутын дараа дахин оролдоно уу.</p>';return}
+ let sub=null;try{const r=await navigator.serviceWorker.getRegistration();sub=r&&await r.pushManager.getSubscription()}catch{}
+ const perm=Notification.permission,on=!!sub&&perm=='granted'&&st.data&&st.data.subs>0,P=(st.data&&st.data.prefs)||{};
+ const row=(k2,t,h)=>`<div class="tgr"><div><b>${t}</b><small>${h}</small></div><label class="sw2"><input type="checkbox" data-pp="${k2}"${P[k2]!==false?' checked':''}><i></i></label></div>`;
+ c.innerHTML=`<div class="psh ${on?'on':'off'}">${ic(on?'check':'bell',16)}<b>${on?'Энэ төхөөрөмж дээр асаалттай':'Унтраалттай'}</b></div>
+ <p class="mu" style="margin:8px 0 12px">Хэн нэгэн таныг дагах, хуудсанд тань ❤ дарах, хуудас тань баталгаажих үед утас эсвэл компьютер дээр тань мэдэгдэл ирнэ.</p>
+ ${perm=='denied'?`<div class="mnt">${ic('alert',18)}<div><b>Хөтөч мэдэгдлийг хаасан байна</b><small>Хаягийн мөрний 🔒 тэмдэг → "Notifications/Мэдэгдэл" → "Allow/Зөвшөөрөх" болгоод хуудсаа дахин ачаална уу.</small></div></div>`:
+ `<button type="button" id="pshb" class="${on?'g':''}">${ic(on?'x':'bell',16)}${on?'Мэдэгдэл унтраах':'Мэдэгдэл асаах'}</button>`}
+ ${on?`<div style="margin-top:12px">${row('follow','Шинэ дагагч','Хэн нэгэн таныг дагахад')}${row('like','Like','Хуудсанд тань ❤ дарахад (хэд хэдийг нэгтгэж)')}${row('verify','Баталгаажуулалт','Хуудас тань баталгаажихад')}</div>`:''}
+ <small class="mu" style="display:block;margin-top:10px">Асаахад энэ төхөөрөмжийн мэдэгдлийн хаяг хадгалагдаж, мэдэгдэл Google, Apple, Mozilla эсвэл Microsoft-ийн push үйлчилгээгээр дамжин ирнэ. Хэзээ ч унтрааж болно. Системээс гарахад автоматаар унтарна. <a href="/privacy" target="_blank">Нууцлалын бодлого</a></small>`;
+ const b=c.querySelector('#pshb');
+ if(b)b.onclick=async()=>{b.disabled=true;b.innerHTML='<span class="spin sm"></span>'+(on?'Унтрааж байна…':'Асааж байна…');
+  try{
+   if(on){await pushOff();toast('Мэдэгдэл унтарлаа')}
+   else{
+    const pm=await Notification.requestPermission();if(pm!='granted'){toast('Мэдэгдэл зөвшөөрөгдсөнгүй');return pushCard()}
+    const r=await swReg();let s=await r.pushManager.getSubscription();
+    const key=b64u(k.data);
+    if(s){const old=s.options&&s.options.applicationServerKey;if(old&&new Uint8Array(old).join()!==key.join()){await s.unsubscribe();s=null}}
+    if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    const j=s.toJSON(),{data,error}=await sb.rpc('push_subscribe',{p_endpoint:j.endpoint,p_p256dh:j.keys&&j.keys.p256dh,p_auth:j.keys&&j.keys.auth,p_lang:typeof LANG!='undefined'?LANG:'mn'});
+    if(error||data!='ok'){try{await s.unsubscribe()}catch{}toast(data=='rate'?ERR.rate:data=='endpoint'?'Энэ хөтчийн мэдэгдлийн үйлчилгээг дэмжихгүй байна':'Мэдэгдэл асаахад алдаа гарлаа');return pushCard()}
+    toast('Мэдэгдэл асаалаа! Шинэ дагагч, like ирэхэд мэдэгдэнэ.');
+   }
+  }catch(x){toast('Мэдэгдэл асаах боломжгүй байна: '+(x&&x.message||x))}
+  pushCard()};
+ c.querySelectorAll('[data-pp]').forEach(x=>x.onchange=async()=>{const p={};c.querySelectorAll('[data-pp]').forEach(y=>p[y.dataset.pp]=y.checked);const{data,error}=await sb.rpc('set_push_prefs',{p});toast(error||data!='ok'?'Хадгалж чадсангүй':'Хадгаллаа')});
 }

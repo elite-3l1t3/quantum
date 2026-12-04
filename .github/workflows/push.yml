@@ -1,0 +1,27 @@
+name: Push notifications
+on:
+  schedule:
+    - cron: '*/10 * * * *'   # 10 минут тутам (GitHub заримдаа хэдэн минут хоцорно)
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: push
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: _dev/push
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install web-push
+        run: npm install --no-save --no-audit --no-fund web-push@3.6.7
+      - name: Send queued notifications
+        env:
+          SB_SERVICE: ${{ secrets.SB_SERVICE }}
+        run: node _dev/push/send.mjs

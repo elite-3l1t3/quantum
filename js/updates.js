@@ -1,6 +1,10 @@
 /* Шинэчлэлт: шинэ боломж, засвар, аюулгүй байдал. Өгөгдлийн сан ашиглахгүй (квот 0).
    Шинэ хувилбар гаргах бүрд ЭХЭНД нь нэмнэ. [төрөл, mn, en, ru]; төрөл: new | fix | sec | legal */
 const UPDATES=[
+{d:'2026-12-04',v:'v25',t:['Push мэдэгдэл','Push notifications','Push-уведомления'],i:[
+ ['new','Push мэдэгдэл: шинэ дагагч, like, баталгаажуулалт ирэхэд утас, компьютер дээр мэдэгдэнэ (Миний мэдээлэл → Мэдэгдэл)','Push notifications for new followers, likes and verification (My info → Notifications)','Push-уведомления о подписчиках, лайках и подтверждении (Мои данные → Уведомления)'],
+ ['fix','Хуудас нээгдэхэд хуучин загварын профайл түр харагддаг байсныг зассан','Fixed a plain version of profiles briefly showing while loading','Исправлен краткий показ упрощённого профиля при загрузке'],
+ ['legal','Нууцлалд: push мэдэгдлийн мэдээлэл, дамжуулагч үйлчилгээ, хадгалах хугацаа','Privacy: push notification data, delivery services and retention','Конфиденциальность: данные push, сервисы доставки и сроки хранения']]},
 {d:'2026-12-03',v:'v24',t:['Google хайлт, холбоосын гарчиг, шинэ боломжууд','Google search, link headings, new features','Поиск Google, заголовки ссылок, новое'],i:[
  ['fix','Хуудсууд Google-д илүү сайн гарна: профайл шууд HTML-ээр харагдана, хоосон ижил хуудас гэж үнэлэгдэхгүй','Pages show up better on Google: profiles are in the HTML right away, no longer seen as empty duplicates','Страницы лучше индексируются в Google: профиль сразу в HTML, без пустых дубликатов'],
  ['new','Холбоосын гарчиг: холбоосуудаа "Сошиал", "Хөгжим" гэх мэтээр бүлэглэх','Link headings: group links into sections like "Socials" or "Music"','Заголовки: группируйте ссылки, например «Соцсети», «Музыка»'],

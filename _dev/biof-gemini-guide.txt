@@ -504,3 +504,15 @@ v15.sql (локал Postgres дээр v8→v15, 2 удаа ажиллуулж т
 ШИНЭ: холбоосын гарчиг (links[].icon='hdr', label; ≤4), links[].at (нэмсэн огноо → 7 хоног "Шинэ"), статус "a | b | c" ээлжилнэ (window.STI),
   theme.bdim (0-80% харанхуйлах), theme.bblur (0-20px), sh: blob, leaf. settings updPrev: me null үед зурахгүй (хадгалах үеийн race засвар).
 Хувилбар: V='28', version.json 28, sw 'biof-sw-29'.
+
+
+33. V25 (2026-12-04) — PUSH МЭДЭГДЭЛ (SQL: _dev/v18.sql, v17-ийн дараа)
+-----------------------------------------------------------------------
+- push_subs (төхөөрөмж), push_queue (дараалал), profile_private.push_prefs. Триггер: follows/likes insert, verify_req → accepted.
+  Клиент RPC: push_subscribe, push_unsubscribe, push_status, set_push_prefs, push_public_key. Сервер (service_role): push_take, push_fail, push_get_keys, push_set_keys.
+- VAPID түлхүүр: .github/workflows/push.yml (10 мин тутам) анх ажиллахдаа үүсгээд push_keys хүснэгтэд хадгална. Шинэ GitHub secret ХЭРЭГГҮЙ (SB_SERVICE л).
+  Түлхүүр солих: delete from push_keys; delete from push_subs; (хэрэглэгчид дахин асаана).
+- sw.js: push + notificationclick. settings.js pushCard() (Миний мэдээлэл таб). core.js pushOff() — гарах/устгахад төхөөрөмжийн бүртгэл хасна.
+- iPhone: зөвхөн нүүр дэлгэцэнд суулгасан (PWA) үед ажиллана (iOS 16.4+).
+- SEO статик профайл хүмүүст харагдахгүй: эхлээд skeleton, 4 сек-ээс удаавал л статик гарна (CSS main.seo).
+Хувилбар: V='29', version.json 29, sw 'biof-sw-30'.
