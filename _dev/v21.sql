@@ -97,7 +97,7 @@ end $$;
 revoke execute on function plus_cancel(bigint) from public, anon;
 grant execute on function plus_cancel(bigint) to authenticated;
 
--- Админ: баталгаажуулах / татгалзах. Хугацаа үлдсэн бол түүн дээр нэмэгдэнэ. Эхний 100 төлсөн хүн "Үүсгэн байгуулагч".
+-- Админ: баталгаажуулах / татгалзах. Хугацаа үлдсэн бол түүн дээр нэмэгдэнэ. Эхний 100 төлсөн хүн "Анхны дэмжигч".
 create or replace function plus_decide(p_id bigint, p_ok boolean, p_note text default null) returns text
 language plpgsql security definer set search_path = public as $$
 declare o plus_orders; tgt uuid; founders int;

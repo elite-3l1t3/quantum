@@ -22,10 +22,10 @@ async function fitImage(src,max,lim){
 }
 const pathOf=u=>((u||'').split('/media/')[1]||'').split('?')[0];
 const extOf=t=>({'image/webp':'webp','image/jpeg':'jpg','image/png':'png','image/gif':'gif','video/webm':'webm','video/mp4':'mp4','video/quicktime':'mov','audio/mp3':'mp3','audio/webm':'webm','audio/ogg':'ogg','audio/mpeg':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac','audio/wav':'wav','audio/x-wav':'wav'})[(t||'').split(';')[0]];
-/* Supabase Storage руу хуулах. body нь Blob, kind = avatar|bg|video|music|cursor|lk */
+/* Supabase Storage руу хуулах. body нь Blob, kind = avatar|bg|video|music|cursor|lk|pic (зургийн блок)|vb (видео блок) */
 async function putFile(kind,body,ct){
  ct=(ct||body.type||'application/octet-stream').split(';')[0];
- const ext=extOf(ct)||'bin',name=kind=='lk'?'lk_'+Math.random().toString(36).slice(2,10).padEnd(8,'0')+'.'+ext:kind+'.'+ext;
+ const ext=extOf(ct)||'bin',rnd=()=>Math.random().toString(36).slice(2,10).padEnd(8,'0'),name=kind=='lk'||kind=='pic'?'lk_'+rnd()+'.'+ext:kind=='vb'?'vb_'+rnd()+'.'+ext:kind+'.'+ext;
  const path=me.id+'/'+name;
  const{error}=await sb.storage.from('media').upload(path,body,{upsert:true,contentType:ct,cacheControl:'31536000'});
  if(error)throw error;
@@ -33,7 +33,7 @@ async function putFile(kind,body,ct){
 }
 /* Хуучин up(): файлыг шалгаж, шаардлагатай бол шахаад хуулна. onp(0..1) явц */
 async function up(kind,f,onp,raw){
- const T={avatar:'image',bg:'image',video:'video',music:'audio',cursor:'image',lk:'image'}[kind];
+ const T={avatar:'image',bg:'image',video:'video',music:'audio',cursor:'image',lk:'image',pic:'image',vb:'video'}[kind],VL=kind=='vb'?3*MB:LIM.video;
  const vid2mp3=kind=='music'&&f&&f.type.startsWith('video/');
  if(!f||!(f.type.startsWith(T)||vid2mp3))throw Error('Буруу төрлийн файл сонгосон байна');
  if(vid2mp3){if(f.size>HARD.video)throw Error('Видео хэт том байна. '+Math.round(HARD.video/MB)+'MB-аас бага файл сонгоно уу.');toast('Видеоны дууг MP3 болгож байна…');const sb0=await soundOf(f);if(!sb0)throw Error('Энэ видеонд дуу олдсонгүй (эсвэл таны хөтөч уншиж чадсангүй).');const b=await toMp3(f,LIM.audio,onp,sb0);return(await putFile('music',b,'audio/mpeg')).url}
@@ -42,15 +42,27 @@ async function up(kind,f,onp,raw){
  if(T=='image'){
   if(raw&&f.size<=LIM.image){body=f}
   else if(kind=='cursor'){body=await shrink(f,32,'image/png');ct='image/png'}
-  else if(f.type=='image/gif'&&f.size<=LIM.image&&kind!='lk'){body=f}
-  else{body=await fitImage(f,kind=='avatar'?512:kind=='lk'?128:1920,LIM.image);ct=body.type;if(f.type=='image/gif')toast('GIF хэт том байсан тул хөдөлгөөнгүй зураг болгож шахлаа')}
+  else if(f.type=='image/gif'&&f.size<=(kind=='pic'?MB:LIM.image)&&kind!='lk'){body=f}
+  else{body=await fitImage(f,kind=='avatar'?512:kind=='lk'?128:kind=='pic'?1280:1920,LIM.image);ct=body.type;if(f.type=='image/gif')toast('GIF хэт том байсан тул хөдөлгөөнгүй зураг болгож шахлаа')}
  }else if(T=='video'){
-  if(f.size>LIM.video||!/^video\/(mp4|webm)$/.test(f.type)){toast('Видео том байна. Автоматаар шахаж байна, түр хүлээнэ үү…');body=await packVideo(f,LIM.video,onp);ct=body.type}
+  if(f.size>VL||!/^video\/(mp4|webm)$/.test(f.type)){toast('Видео том байна. Автоматаар шахаж байна, түр хүлээнэ үү…');body=await packVideo(f,VL,onp);ct=body.type}
  }else if(T=='audio'){
   if(f.size>LIM.audio){toast('Дуу том байна. MP3 болгож шахаж байна…');body=await packAudio(f,LIM.audio,onp);ct=body.type}
  }
- if(body.size>LIM[T])throw Error('Шахсан ч гэсэн '+Math.round(LIM[T]/MB)+'MB-аас хэтэрлээ. Богино эсвэл жижиг файл сонгоно уу.');
+ const lim=T=='video'?VL:LIM[T];if(body.size>lim)throw Error('Шахсан ч гэсэн '+Math.round(lim/MB)+'MB-аас хэтэрлээ. Богино эсвэл жижиг файл сонгоно уу.');
  return(await putFile(kind,body,ct)).url;
+}
+/* Видео блокийн нүүр зураг (эхний кадр) — зочин дарахаас өмнө видео татагдахгүй (квот хэмнэнэ) */
+async function vidPoster(f){
+ const v=document.createElement('video'),u=URL.createObjectURL(f);
+ try{
+  v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;
+  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no;setTimeout(no,10000)});
+  v.currentTime=Math.min(.5,(v.duration||1)/4);await new Promise(ok=>{v.onseeked=ok;setTimeout(ok,2500)});
+  const s=Math.min(1,720/Math.max(v.videoWidth||1,v.videoHeight||1)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(v.videoWidth*s));c.height=Math.max(1,Math.round(v.videoHeight*s));c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  const b=await new Promise(ok=>c.toBlob(ok,imgType(),.75));return b&&b.size<LIM.image?b:null;
+ }catch{return null}finally{URL.revokeObjectURL(u)}
 }
 /* ---------- Видео шахах: canvas + MediaRecorder (бодит хугацаанд, ≤45 сек) ---------- */
 async function packVideo(f,lim,onp){

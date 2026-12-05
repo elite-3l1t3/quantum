@@ -29,6 +29,10 @@ const cu=u=>OKH.some(x=>(u||'').startsWith(x))&&/^https?:\/\/[^\s"'()\\]+$/i.tes
 /* Холбоосын өөрийн дүрс: links[].img = "lk_xxxxxxxx.webp?v=..." (эзэмшигчийн хавтсанд) */
 const LKIMG=/^lk_[a-z0-9]{8}\.(webp|png|jpg|gif)(\?v=\d{1,15})?$/;
 const limg=(p,l)=>l&&l.img&&p&&p.id&&LKIMG.test(l.img)?MEDIA+p.id+'/'+l.img:'';
+/* Видео блок: links[].vid = "vb_xxxxxxxx.webm?v=..." (эзэмшигчийн хавтсанд) */
+const VBRX=/^vb_[a-z0-9]{8}\.(webm|mp4)(\?v=\d{1,15})?$/;
+const vsrc=(p,l)=>l&&l.vid&&p&&p.id&&VBRX.test(l.vid)?MEDIA+p.id+'/'+l.vid:'';
+const BLK=['txt','pic','vid'];
 /* biof+: идэвхтэй эсэх (3 хоногийн хөнгөлөлттэй) — гадаад төрх, тав тух л өгнө (pay-to-win биш) */
 const isPlus=p=>!!(p&&p.plus_until&&Date.parse(p.plus_until)+3*864e5>Date.now());
 const plusDays=p=>p&&p.plus_until?Math.ceil((Date.parse(p.plus_until)-Date.now())/864e5):0;
@@ -37,7 +41,7 @@ const canIco=p=>!!p&&(p.role=='admin'||(p.badges||[]).some(x=>String(x).toLowerC
 const PRESENCE_ON=false;
 const av=p=>cu(p.avatar_url)?`<img class="av" loading="lazy" decoding="async" alt="" src="${e(p.avatar_url)}">`:`<span class="av">${e((p.display_name||p.username||'?')[0].toUpperCase())}</span>`;
 const DEMO={id:null,bid:1,username:'a',display_name:'Bold',bio:'Сайн байна уу! Би Болд — дизайнер, хөгжимд дуртай. Миний бүх холбоос энд байна 👇',accent:'#e2b858',views:12840,likes:964,role:'user',badges:['verified','staff'],
- links:[{label:'Instagram',url:'https://instagram.com',icon:'instagram',hl:1,ds:'Өдөр бүр шинэ зураг'},{label:'TikTok',url:'https://tiktok.com',icon:'tiktok',ds:'Богино бичлэгүүд'},{label:'YouTube',url:'https://youtube.com',icon:'youtube',ds:'Дуу, клип'},{label:'Spotify',url:'https://spotify.com',icon:'spotify'},{label:'Discord',url:'https://discord.com',icon:'discord'},{label:'Portfolio',url:'https://biof.site',icon:'web',ds:'Дизайны ажлууд'}],
+ links:[{label:'Instagram',url:'https://instagram.com',icon:'instagram',hl:1,ds:'Өдөр бүр шинэ зураг'},{label:'TikTok',url:'https://tiktok.com',icon:'tiktok',ds:'Богино бичлэгүүд'},{label:'YouTube',url:'https://youtube.com',icon:'youtube',ds:'Дуу, клип'},{label:'Spotify',url:'https://spotify.com',icon:'spotify'},{label:'Discord',url:'https://discord.com',icon:'discord'},{label:'Portfolio',url:'https://biof.site',icon:'web',ds:'Дизайны ажлууд'},{icon:'txt',tx:'✨ Шинэ цуглуулга маань удахгүй гарна.\nХүлээж байгаарай!'}],
  theme:{set:true,loc:'Улаанбаатар',st:'Шинэ дуугаа бичиж байна 🎧',tz:'Asia/Ulaanbaatar',ab:{job:'Дизайнер',sch:'МУИС',gm:'Minecraft'},cd:{t:'Шинэ дуу гарахад',at:new Date(Date.now()+864e5*12).toISOString().slice(0,11)+'20:00'},tw:true,op:.9,r:26,bfx:'ember',cc:'#141416',bgc:'#0a0908',bgg:{a:'#3a2a0c',b:'#0b0b12',d:160},tc:'#f6f0e4',ic:'#2c2a24',pic:'brand',grad:true,tl:true,gs:true,gb:true,fx:'sparkle',frame:'gold',lan:'up',lh:'lift',noad:true}};
 const toast=m=>{if([...document.querySelectorAll('.toast')].some(x=>x.textContent==m))return;const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),6000)};
 const NOISE=/[Tt]ransition was (aborted|skipped)|ViewTransition|ResizeObserver|Script error|AbortError|The play\(\) request|play\(\) failed|NotAllowedError|The user aborted|Load failed|NetworkError when attempting|Failed to fetch/i;

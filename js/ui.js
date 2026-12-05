@@ -235,7 +235,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
    Төлбөр: дансаар + код → "Төлсөн" → админ баталгаажуулна → push мэдэгдэл. Үнийг v21.sql-ийн biof_plus_plan-тай ижил байлга. */
 const PAY={acc:ACC,holder:'biof',bank:'Monpay данс (IBAN)'};
 const PLANS=[['intro',7,990,'Анх удаа · 7 хоног'],['d7',7,1500,'7 хоног'],['d14',14,2500,'14 хоног'],['m1',30,3900,'1 сар'],['m3',90,9900,'3 сар']];
-const PERKS=[['spark','biof+ ✦ тэмдэг'],['badge','6 онцгой хүрээ, 3 нэрийн эффект'],['link','25 холбоос, 8 видео/дуу'],['eye','"biof" тамга, зочны санал арилна'],['pulse','Холбоос бүрийн дарсан хувь'],['trophy','Эхний 100 хүнд "Үүсгэн байгуулагч" тэмдэг']];
+const PERKS=[['spark','biof+ ✦ тэмдэг'],['badge','6 онцгой хүрээ, 3 нэрийн эффект'],['link','25 холбоос, 8 видео/дуу'],['eye','"biof" тамга, зочны санал арилна'],['pulse','Холбоос бүрийн дарсан хувь'],['trophy','Эхний 100 хүнд "Анхны дэмжигч" тэмдэг']];
 const tg2=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'₮';
 function plusUp(msg){dlg({icon:'spark',title:'biof+',body:msg,ok:'biof+ үзэх',cancel:'Хаах'}).then(r=>{if(r)plusDlg()})}
 async function plusOrders(){const r=await sb.from('plus_orders').select('id,plan,days,amount,status,code,created_at,gift_to,user_id').order('id',{ascending:false}).limit(20);return r.error?null:(r.data||[])}

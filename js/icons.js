@@ -1,6 +1,7 @@
 window.__v=window.__v||{};window.__v.icons=9;
 const P={
-bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/>',
+vol:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',mute:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6"/><path d="m22 9-6 6"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/>',
 clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
 redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
@@ -62,7 +63,7 @@ const has=(p,k)=>(p.badges||[]).some(x=>String(x).toLowerCase()==k);
 const BADGES=[
 ['admin','Админ','Сайтын удирдагч',p=>p.role=='admin','shield'],
 ['plus','biof+','biof+ гишүүн — biof-ийг дэмжигч',p=>isPlus(p),'spark'],
-['founder','Үүсгэн байгуулагч','biof+-ийн анхны 100 дэмжигчийн нэг',p=>!!p.plus_founder,'trophy'],
+['founder','Анхны дэмжигч','biof+-ийн анхны 100 дэмжигчийн нэг',p=>!!p.plus_founder,'heart'],
 ['mod','Модератор','biof-ийн модератор',p=>p.role=='moderator','shield'],
 ['og','OG','Анхны 100 хэрэглэгчийн нэг',p=>p.bid<=100||has(p,'og'),'star'],
 ['verified','Баталгаажсан','Админ баталгаажуулсан бүртгэл. Платформын дүрсээ өөрчилж болно.',p=>has(p,'verified'),'badge'],

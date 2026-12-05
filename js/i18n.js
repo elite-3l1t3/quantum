@@ -282,7 +282,7 @@ const I18N=[
 ["Мэдэгдэл түр бэлэн биш байна. Удахгүй нээгдэнэ.", "Notifications are not ready yet. Coming soon.", "Уведомления пока недоступны. Скоро."],
 ["Мэдэгдлийн үйлчилгээ тохируулагдаж байна. 10-20 минутын дараа дахин оролдоно уу.", "Notifications are being set up. Please try again in 10-20 minutes.", "Уведомления настраиваются. Попробуйте через 10-20 минут."],
 ["biof+ гишүүн — biof-ийг дэмжигч", "biof+ member — supports biof", "Участник biof+ — поддерживает biof"],
-["Үүсгэн байгуулагч", "Founder", "Основатель"],
+["Анхны дэмжигч", "Early supporter", "Ранний сторонник"],
 ["biof+-ийн анхны 100 дэмжигчийн нэг", "One of the first 100 biof+ supporters", "Один из первых 100 сторонников biof+"],
 ["Туйлын гэрэл", "Aurora", "Северное сияние"],
 ["Призм", "Prism", "Призма"],
@@ -300,7 +300,7 @@ const I18N=[
 ["25 холбоос, 8 видео/дуу", "25 links, 8 videos/songs", "25 ссылок, 8 видео/песен"],
 ["\"biof\" тамга, зочны санал арилна", "No \"biof\" watermark or visitor prompt", "Без знака «biof» и подсказки для гостей"],
 ["Холбоос бүрийн дарсан хувь", "Click rate for every link", "Процент кликов по каждой ссылке"],
-["Эхний 100 хүнд \"Үүсгэн байгуулагч\" тэмдэг", "\"Founder\" badge for the first 100", "Значок «Основатель» первым 100"],
+["Эхний 100 хүнд \"Анхны дэмжигч\" тэмдэг", "\"Early supporter\" badge for the first 100", "Значок «Ранний сторонник» первым 100"],
 ["biof+ үзэх", "See biof+", "Подробнее о biof+"],
 ["biof-ийг дэмжээд хуудсандаа онцгой төрх аваарай.", "Support biof and give your page a special look.", "Поддержите biof и сделайте страницу особенной."],
 ["Pay-to-win биш: тэргүүлэгчид, хайлт, баталгаажуулалтад ямар ч давуу тал өгөхгүй. Автоматаар мөнгө татахгүй — хугацаа дуусахад өөрөө сунгана.", "Not pay-to-win: no advantage in leaderboards, search or verification. No automatic charges — you renew yourself when it ends.", "Не pay-to-win: никаких преимуществ в рейтингах, поиске или подтверждении. Без автосписаний — продлеваете сами."],
@@ -404,11 +404,37 @@ const I18N=[
 ["Тойрог зам ✦ biof+", "Orbit ✦ biof+", "Орбита ✦ biof+"],
 ["Туйлын гэрэл ✦ biof+", "Aurora ✦ biof+", "Северное сияние ✦ biof+"],
 ["Цохилт ✦ biof+", "Pulse ✦ biof+", "Пульс ✦ biof+"],
+["Дарж тоглуулах", "Tap to play", "Воспроизводить по нажатию"],
+["Автоматаар тоглох (дуугүй)", "Autoplay (muted)", "Автовоспроизведение (без звука)"],
+["Файл оруулах хязгаар дүүрсэн байна. Хэрэггүй зураг, видеогоо устгаад хадгалаад дахин оролдоно уу.", "Your upload limit is full. Delete images or videos you don't need, save, then try again.", "Лимит загрузок исчерпан. Удалите ненужные фото или видео, сохраните и попробуйте снова."],
+["Юу ч бичиж болно: өөрийн тухай, мэдээ, ишлэл…", "Write anything: about you, news, a quote…", "Пишите что угодно: о себе, новости, цитату…"],
+["Текст блок · 500 тэмдэгт хүртэл. Мөр шилжүүлж болно.", "Text block · up to 500 characters. Line breaks are kept.", "Текстовый блок · до 500 символов. Переносы строк сохраняются."],
+["Зураг сонгох", "Choose image", "Выбрать фото"],
+["Зураг солих", "Change image", "Заменить фото"],
+["Дарахад нээгдэх холбоос (заавал биш)", "Link to open on tap (optional)", "Ссылка при нажатии (необязательно)"],
+["Видео сонгох", "Choose video", "Выбрать видео"],
+["Видео солих", "Change video", "Заменить видео"],
+["Хуулж байна…", "Uploading…", "Загрузка…"],
+["45 секунд хүртэл. Том бол автоматаар шахна.", "Up to 45 seconds. Large files are compressed automatically.", "До 45 секунд. Большие файлы сжимаются автоматически."],
+["Автомат үед дуугүй тоглоно, зочин дуугаа өөрөө асааж болно. Видео зөвхөн дэлгэцэн дээр харагдах үед ачаалагдана.", "Autoplay starts muted; visitors can turn the sound on. The video loads only when it is on screen.", "Автовоспроизведение без звука, гость может включить звук. Видео загружается, только когда видно на экране."],
+["Автомат тоглуулалт зөвхөн YouTube-д ажиллана (дуугүй эхэлнэ).", "Autoplay works only for YouTube (starts muted).", "Автовоспроизведение работает только для YouTube (без звука)."],
+["дарахад нээгдэх холбоос буруу байна", "the tap link is invalid", "неверная ссылка для нажатия"],
+["Зураг, текст, видео", "Images, text, video", "Фото, текст, видео"],
+["Хуудсандаа гоё зураг, өөрийн бичвэр, богино видео оруулаарай. Холбоосуудтай адил дээш доош зөөж байрлуулна.", "Add beautiful images, your own text and short videos to your page. Move them up and down just like links.", "Добавьте на страницу красивые фото, свой текст и короткие видео. Перемещайте их вверх и вниз, как ссылки."],
+["Текст", "Text", "Текст"],
+["Хамгийн ихдээ 6 текст блок нэмнэ", "You can add up to 6 text blocks", "Можно добавить до 6 текстовых блоков"],
+["Хамгийн ихдээ 6 зураг нэмнэ", "You can add up to 6 images", "Можно добавить до 6 фото"],
+["Хамгийн ихдээ 2 видео нэмнэ", "You can add up to 2 videos", "Можно добавить до 2 видео"],
+["Зөвхөн видео сонгоно уу", "Please choose a video", "Выберите видео"],
+["Зураг хуулж байна…", "Uploading image…", "Загружаем фото…"],
+["Нүүр зураг бэлдэж байна…", "Preparing cover…", "Готовим обложку…"],
+["Видео бэлэн боллоо", "Video is ready", "Видео готово"],
 ];
 if(LANG!='mn'){
  const IX=LANG=='ru'?2:1,M=new Map();I18N.forEach(r=>M.set(r[0],r[IX]));
  /* Тоо, нэр агуулсан текстүүд: [regex, en, ru] */
  const RX=[
+  [/^Шахаж байна… (\d+)%$/,'Compressing… $1%','Сжатие… $1%'],
   [/^Дуусах: (.+) · (\d+) хоног үлдлээ$/,'Ends: $1 · $2 days left','Окончание: $1 · осталось дней: $2'],[/^biof\+ (\d+) хоногийн дараа дуусна\.$/,'biof+ ends in $1 days.','biof+ закончится через $1 дн.'],
   [/^(\d+)₮ \/ өдөр$/,'$1₮ / day','$1₮ / день'],[/^Үргэлжлүүлэх · (.+)$/,'Continue · $1','Продолжить · $1'],[/^@(\S+)-д бэлэг$/,'Gift to @$1','Подарок @$1'],
   [/^(.+) кодтой (.+)₮ таны дансанд орсон бол баталгаажуулна уу\.$/,'Confirm only if $2₮ with code $1 arrived in your account.','Подтвердите, только если $2₮ с кодом $1 поступили на счёт.'],
@@ -439,11 +465,11 @@ if(LANG!='mn'){
  const AT=['placeholder','aria-label','title','data-d'];
  const walk=n=>{
   if(n.nodeType==3){const t=T(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t;return}
-  if(n.nodeType!=1||n.tagName=='SCRIPT'||n.tagName=='STYLE'||(n.classList&&['sel','nm','lk','loc','emb','emc','tpm','seo','nm2','abc','stt2','cdt','bac'].some(c=>n.classList.contains(c))))return;
+  if(n.nodeType!=1||n.tagName=='SCRIPT'||n.tagName=='STYLE'||(n.classList&&['sel','nm','lk','loc','emb','emc','tpm','seo','nm2','abc','stt2','cdt','bac','btx','bpic','bvid'].some(c=>n.classList.contains(c))))return;
   AT.forEach(a=>{if(n.hasAttribute(a)){const o=n.getAttribute(a),v=T(o);if(v!==o)n.setAttribute(a,v)}});if(n.tagName=='TEXTAREA'||n.tagName=='INPUT')return;
   n.childNodes.forEach(walk);
  };
- const SKIP='.sel,.nm,.lk,.loc,.emb,.emc,.tpm,.seo,.nm2,.abc,.stt2,.cdt,.bac,.trl,.cft,.fxp,textarea';
+ const SKIP='.sel,.nm,.lk,.loc,.emb,.emc,.btx,.bpic,.bvid,.tpm,.seo,.nm2,.abc,.stt2,.cdt,.bac,.trl,.cft,.fxp,textarea';
  /* Зөвхөн шинээр нэмэгдсэн хэсгийг орчуулна (бүх хуудсыг дахин шалгахгүй → хурдан) */
  const mo=new MutationObserver(recs=>{
   mo.disconnect();
