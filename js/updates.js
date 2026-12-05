@@ -1,6 +1,13 @@
 /* Шинэчлэлт: шинэ боломж, засвар, аюулгүй байдал. Өгөгдлийн сан ашиглахгүй (квот 0).
    Шинэ хувилбар гаргах бүрд ЭХЭНД нь нэмнэ. [төрөл, mn, en, ru]; төрөл: new | fix | sec | legal */
 const UPDATES=[
+{d:'2026-12-05',v:'v30',t:['Илүү хялбар тохиргоо','Simpler settings','Более простые настройки'],i:[
+ ['new','"Чимэх" хэсэг ойлгомжтой бүлгүүдэд хуваагдаж, дарж нээдэг боллоо (Загвар, Зураг ба дуу, Өнгө гэх мэт)','The Customize tab is now split into clear sections you tap to open (Templates, Pictures and music, Colours…)','Вкладка «Оформление» разделена на понятные раскрывающиеся разделы (Шаблоны, Фото и музыка, Цвета…)'],
+ ['new','Хэлбэр, байрлал зэрэг сонголтыг жагсаалт биш товчоор шууд сонгоно','Shape, alignment and similar options are now simple buttons instead of drop-down lists','Форму, выравнивание и др. теперь выбирают кнопками, а не списком'],
+ ['new','Утсан дээр самбарын табууд цэгцтэй хүснэгт болж, бүгд нэг дор харагдана','On phones the dashboard tabs are now a tidy grid, all visible at once','На телефоне вкладки панели — аккуратная сетка, все видны сразу'],
+ ['new','Холбоос нэмэхэд эхлээд түгээмэл 9 платформ харагдана, бусдыг нь нэг товчоор нээнэ','Adding links shows the 9 most popular platforms first; the rest are one tap away','При добавлении ссылок сначала 9 популярных платформ, остальные — по кнопке'],
+ ['fix','Emoji-гоор хийсэн дүрсүүдийг цэвэр SVG дүрсээр сольсон','Replaced emoji used as icons with clean SVG icons','Эмодзи-иконки заменены на чёткие SVG'],
+ ['fix','Холбоосын мөр, дарсан тооны жагсаалт, текст таслагдах зэрэг байрлалын алдааг зассан','Fixed alignment of link rows, the click list and text breaking mid-word','Исправлено выравнивание строк ссылок, списка кликов и перенос слов']]},
 {d:'2026-12-05',v:'v29',t:['Зураг, текст, видео блок','Image, text and video blocks','Блоки с фото, текстом и видео'],i:[
  ['new','Хуудсандаа гоё зураг, өөрийн бичвэр, богино видео оруулах боломжтой боллоо (Самбар → Холбоосууд)','You can now add beautiful images, your own text and short videos to your page (Dashboard → Links)','Теперь на страницу можно добавлять фото, свой текст и короткие видео (Панель → Ссылки)'],
  ['new','Видеог автоматаар (дуугүй) эсвэл дарж тоглуулахыг өөрөө сонгоно. YouTube видеонд ч мөн адил','Choose whether videos autoplay (muted) or play on tap. Works for YouTube videos too','Выбирайте: видео играет автоматически (без звука) или по нажатию. Работает и для YouTube'],

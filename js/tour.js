@@ -40,6 +40,8 @@ function startTour(steps){
  const show=()=>{
   const s=steps[i];
   if(s.tab){const tb=q('.tabs2 button[data-t="'+s.tab+'"]');if(tb&&!tb.classList.contains('on'))tb.click()}
+  /* хаалттай хэсэг (accordion) доторх бол нээнэ */
+  if(s.sel){const el=q(s.sel),d=el&&el.closest('details:not([open])');if(d)d.open=true}
   /* Утсан дээр урьдчилан харах самбарыг нээж харуулна; өөр алхам руу шилжихэд хаана */
   const pv=q('#pvside.show');if(pv&&!s.open)pv.classList.remove('show');
   if(s.open){const b=q(s.open);if(b&&vis(b)&&getComputedStyle(b).display!='none')b.click()}

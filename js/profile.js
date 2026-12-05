@@ -38,9 +38,9 @@ async function presence(el,id){
 /* Хулганы мөр: хөдлөхөд жижиг гялбаа/зүрх/од үлдээнэ (40мс тутам нэг, 700мс-д алга болно) */
 function trail(kind,col){
  const box=document.createElement('div');box.className='fxp trl';document.body.append(box);let last=0;
- const ch={hearts:'♥',stars:'★'}[kind]||'';
+ const ch={hearts:'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>',stars:'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>'}[kind]||'';
  addEventListener('pointermove',ev=>{if(ev.pointerType!='mouse'||!box.isConnected)return;const n=performance.now();if(n-last<40)return;last=n;
-  const i=document.createElement('i');i.className='tr-'+kind;i.style.left=ev.clientX+'px';i.style.top=ev.clientY+'px';i.style.color=col;if(ch)i.textContent=ch;
+  const i=document.createElement('i');i.className='tr-'+kind;i.style.left=ev.clientX+'px';i.style.top=ev.clientY+'px';i.style.color=col;if(ch)i.innerHTML=ch;
   box.append(i);setTimeout(()=>i.remove(),700)},{passive:true,signal:window.RC?window.RC.signal:undefined});
 }
 /* Like дарахад конфетти */

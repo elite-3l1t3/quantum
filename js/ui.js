@@ -235,7 +235,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
    Төлбөр: дансаар + код → "Төлсөн" → админ баталгаажуулна → push мэдэгдэл. Үнийг v21.sql-ийн biof_plus_plan-тай ижил байлга. */
 const PAY={acc:ACC,holder:'biof',bank:'Monpay данс (IBAN)'};
 const PLANS=[['intro',7,990,'Анх удаа · 7 хоног'],['d7',7,1500,'7 хоног'],['d14',14,2500,'14 хоног'],['m1',30,3900,'1 сар'],['m3',90,9900,'3 сар']];
-const PERKS=[['spark','biof+ ✦ тэмдэг'],['badge','6 онцгой хүрээ, 3 нэрийн эффект'],['link','25 холбоос, 8 видео/дуу'],['eye','"biof" тамга, зочны санал арилна'],['pulse','Холбоос бүрийн дарсан хувь'],['trophy','Эхний 100 хүнд "Анхны дэмжигч" тэмдэг']];
+const PERKS=[['spark','biof+ тэмдэг'],['badge','6 онцгой хүрээ, 3 нэрийн эффект'],['link','25 холбоос, 8 видео/дуу'],['eye','"biof" тамга, зочны санал арилна'],['pulse','Холбоос бүрийн дарсан хувь'],['trophy','Эхний 100 хүнд "Анхны дэмжигч" тэмдэг']];
 const tg2=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'₮';
 function plusUp(msg){dlg({icon:'spark',title:'biof+',body:msg,ok:'biof+ үзэх',cancel:'Хаах'}).then(r=>{if(r)plusDlg()})}
 async function plusOrders(){const r=await sb.from('plus_orders').select('id,plan,days,amount,status,code,created_at,gift_to,user_id').order('id',{ascending:false}).limit(20);return r.error?null:(r.data||[])}
@@ -259,7 +259,7 @@ async function plusDlg(o){
   <ul class="pk">${PERKS.map(x=>`<li>${ic(x[0],16)}<span>${x[1]}</span></li>`).join('')}</ul>
   <p class="mu pnote">${ic('shield',14)} Pay-to-win биш: тэргүүлэгчид, хайлт, баталгаажуулалтад ямар ч давуу тал өгөхгүй. Автоматаар мөнгө татахгүй — хугацаа дуусахад өөрөө сунгана.</p>
   <div class="pps">${plans.map(p=>`<button type="button" class="ppc${p[0]==plan?' on':''}${p[0]=='intro'?' hot':''}" data-pl="${p[0]}">${p[0]=='m1'?'<em>Түгээмэл</em>':p[0]=='intro'?'<em>Анх удаа</em>':''}<b>${e(p[3].replace('Анх удаа · ',''))}</b><strong>${tg2(p[2])}</strong><small>${Math.round(p[2]/p[1])}₮ / өдөр</small></button>`).join('')}</div>
-  <label class="pgf"><input type="checkbox" id="pgift"><span>Найздаа бэлэглэх 🎁</span></label>
+  <label class="pgf"><input type="checkbox" id="pgift">${ic('gift',16)}<span>Найздаа бэлэглэх</span></label>
   <div class="lgu" id="pgu" hidden><span>biof.site/</span><input id="pgn" maxlength="20" placeholder="найзын нэр" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
   <label class="cns"><input type="checkbox" id="pcn"><span>Би <a href="/tos#plus${typeof LANG!='undefined'&&LANG!='mn'?'-'+LANG:''}" target="_blank">biof+ нөхцөл</a>-ийг уншсан. Урьдчилж төлдөг, бодлоо өөрчилсөн бол буцаан олгохгүй гэдгийг ойлгосон. 16 хүрээгүй бол эцэг эх, асран хамгаалагчийн зөвшөөрөлтэй.</span></label>
   <button type="button" id="pgo" class="pgo">Үргэлжлүүлэх</button>`);
@@ -300,7 +300,7 @@ async function plusDlg(o){
  };
  /* 3) Баярлалаа */
  const step3=()=>{
-  d.innerHTML=shell(`<div class="pdh"><span class="pdi ok">${ic('check',26)}</span><h3>Баярлалаа! 💛</h3><p class="mu">Төлбөрийг шалгаад ихэвчлэн 24 цагийн дотор biof+ идэвхжүүлнэ. Идэвхжмэгц мэдэгдэл ирнэ.</p></div>
+  d.innerHTML=shell(`<div class="pdh"><span class="pdi ok">${ic('check',26)}</span><h3>Баярлалаа!</h3><p class="mu">Төлбөрийг шалгаад ихэвчлэн 24 цагийн дотор biof+ идэвхжүүлнэ. Идэвхжмэгц мэдэгдэл ирнэ.</p></div>
   <p class="mu pnote">${ic('bell',14)} Мэдэгдэл авахын тулд "Миний мэдээлэл → Мэдэгдэл" хэсгээс асаагаарай.</p><button type="button" class="pgo" id="pok">Ойлголоо</button>`);
   d.querySelector('#pok').onclick=()=>{close();if(typeof plusCard=='function')plusCard()};
  };
