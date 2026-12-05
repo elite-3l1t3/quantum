@@ -531,3 +531,13 @@ v15.sql (локал Postgres дээр v8→v15, 2 удаа ажиллуулж т
   - JS: PL/GL/HOST/TPL/FONTS/BANK* /ERR prototype-гүй (constructor/__proto__ түлхүүрээс хамгаална). upload extOf: mov, audio/mp3.
   - CSP: upgrade-insecure-requests. seo.yml: pages:write эрх хассан.
 Хувилбар: V='30', version.json 30, sw 'biof-sw-31'.
+
+
+35. V27 (2026-12-05) — PUSH ШУУД ИЛГЭЭХ (Edge Function + v20.sql)
+----------------------------------------------------------------
+- Асуудал: GitHub-ийн cron (*/10) идэвх багатай репод бараг ажилладаггүй (13 цагт 1 удаа) → VAPID түлхүүр үүсээгүй, мэдэгдэл хоцорно.
+- Шийдэл: supabase/functions/push/index.ts (Deno, npm:web-push) — Supabase → Edge Functions → "push" нэрээр deploy.
+  v20.sql: push_queue-д мөр орох бүрд (statement trigger) pg_net-ээр функцийг дуудна (anon түлхүүрээр; функц зөвхөн дарааллыг илгээнэ).
+  Алдаа гарвал like/дагах гацахгүй (exception барина). GitHub push.yml нөөц болж үлдэнэ.
+- Мэдэгдэл асаахад туршилтын мэдэгдэл (registration.showNotification) шууд гарна.
+Хувилбар: V='31', version.json 31, sw 'biof-sw-32'.

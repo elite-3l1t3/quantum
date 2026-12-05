@@ -588,6 +588,7 @@ async function pushCard(){
     if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
     const j=s.toJSON(),{data,error}=await sb.rpc('push_subscribe',{p_endpoint:j.endpoint,p_p256dh:j.keys&&j.keys.p256dh,p_auth:j.keys&&j.keys.auth,p_lang:typeof LANG!='undefined'?LANG:'mn'});
     if(error||data!='ok'){try{await s.unsubscribe()}catch{}toast(data=='rate'?ERR.rate:data=='endpoint'?'Энэ хөтчийн мэдэгдлийн үйлчилгээг дэмжихгүй байна':'Мэдэгдэл асаахад алдаа гарлаа');return pushCard()}
+    try{const L=typeof LANG!='undefined'?LANG:'mn',X=L=='en'?1:L=='ru'?2:0;await r.showNotification('biof',{body:['Мэдэгдэл ажиллаж байна ✓ Шинэ дагагч, like ирэхэд энд мэдэгдэнэ.','Notifications are working ✓ You will be notified about new followers and likes here.','Уведомления работают ✓ Здесь появятся новые подписчики и лайки.'][X],icon:'/icon-192.png',badge:'/favicon-96.png',tag:'biof-test',data:{u:'/settings'}})}catch{}
     toast('Мэдэгдэл асаалаа! Шинэ дагагч, like ирэхэд мэдэгдэнэ.');
    }
   }catch(x){toast('Мэдэгдэл асаах боломжгүй байна: '+(x&&x.message||x))}
