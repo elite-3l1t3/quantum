@@ -33,7 +33,8 @@ for (const p of [...top, ...ver]) {
   if (p.theme && p.theme.noidx) continue;
   // Нимгэн (агуулгагүй) хуудсыг оруулахгүй: Google "crawled – not indexed" гэж үнэлж, сайтын чанарыг бууруулдаг
   const nl = (Array.isArray(p.links) ? p.links : []).filter(l => l && /^https?:\/\//i.test(l.url || '') && !l.sf && !l.su).length;
-  if (!nl || !(okImg(p.avatar_url) || (p.bio || '').trim().length >= 3)) continue;
+  const bl = (p.bio || '').trim().length, tx = (Array.isArray(p.links) ? p.links : []).some(l => l && l.icon === 'txt' && String(l.tx || '').trim().length >= 20);
+  if (!(okImg(p.avatar_url) || bl >= 3) || !(nl || bl >= 20 || tx)) continue;
   seen.add(p.username); users.push(p);
 }
 
@@ -50,11 +51,13 @@ const today = new Date().toISOString().slice(0, 10);
 function page(p, rel) {
   const name = p.display_name || p.username, url = `${SITE}/${p.username}/`;
   const bio = (p.bio || '').replace(/\s+/g, ' ').trim();
-  const desc = (bio ? bio + ' — ' : '') + `${name} (@${p.username}) хуудас biof дээр. Бүх холбоос нэг дор.`;
+  // Google-ийн тайлбар: bio-ийн эхний үгс (≈155 тэмдэгт, үгийн дундуур тасдахгүй). Bio байхгүй бол ерөнхий тайлбар.
+  const cutW = (s, n) => { if (s.length <= n) return s; const c = s.slice(0, n + 1), i = c.lastIndexOf(' '); return (i > n * .6 ? c.slice(0, i) : s.slice(0, n)).replace(/[\s,.;:!?—–-]+$/, '') + '…'; };
+  const desc = bio ? cutW(bio, 155) : `${name} (@${p.username}) — Instagram, YouTube, Discord зэрэг бүх холбоос нэг дор. biof`;
   const img = okImg(p.avatar_url) || `${SITE}/og.png`;
   const txts = (Array.isArray(p.links) ? p.links : []).filter(l => l && l.icon === 'txt' && typeof l.tx === 'string' && l.tx.trim()).slice(0, 6).map(l => l.tx.trim().slice(0, 500)); // текст блок
   const links = (Array.isArray(p.links) ? p.links : []).filter(l => okUrl(l && l.url) && !/^mailto:/i.test(l.url) && !l.sf && !l.su).slice(0, 12); // хуваарьтай холбоосыг оруулахгүй
-  const title = `${name} (@${p.username}) · biof`;
+  const title = (name !== p.username ? `${name} (@${p.username})` : `@${p.username}`) + ' · biof';
   const ld = {
     '@context': 'https://schema.org', '@type': 'ProfilePage', url, name: title,
     mainEntity: { '@type': 'Person', name, alternateName: '@' + p.username, description: bio || undefined, image: img, url, sameAs: links.filter(l => /^https:/i.test(l.url)).map(l => l.url) }

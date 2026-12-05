@@ -576,3 +576,25 @@ v15.sql (локал Postgres дээр v8→v15, 2 удаа ажиллуулж т
 - Холбоос нэмэх: эхний 9 платформ, бусад нь "Бусад платформ" товчоор (.pgrid.all).
 - Тур: зорилтот элемент хаалттай хэсэг дотор бол автоматаар нээнэ.
 - Emoji-г дүрс болгон бүү ашигла: ic('gift'), ic('heart'), ic('spark'), ic('lock') гэх мэт SVG ашигла. <option> дотор SVG орохгүй тул "(biof+)" гэж бичнэ. Push мэдэгдлийн текст (OS) л emoji байж болно.
+
+39. V31 — biof+ хаагдсан, 4 оронтой код, GIF, мэдэгдэл анхнаасаа асаалттай (2026-12-05)
+- biof+ БҮРМӨСӨН хасагдсан: isPlus/plusDlg/plusCard/admin "x" таб байхгүй. Давуу тал нь canIco(p) (verified эсвэл admin)-д шилжсэн:
+  25 холбоос (сервер дээр v23.sql biof_profile_guard), 8 видео/дуу, FRAMES/NAMEFX-ийн flag 1 бүх онцгой хүрээ/эффект, холбоос бүрийн CTR %.
+  plus_orders хүснэгт зөвхөн буцаан олголтын бүртгэл (1 жилийн дараа автоматаар устна). Шинэ захиалгын RPC-ийн эрх хураагдсан.
+- "Дэмжих" (#support, ui.js supportHTML): Monpay данс + Monpay утас 99337256 (data-cpn хуулна) + банкны апп. Цэс: ['/#support','coffee','Дэмжих'].
+- Нэвтрэх код: supabase/functions/login-code (Edge Function). act: send / verify / sync. 4 оронтой санамсаргүй код, HMAC hash-аар
+  login_codes-д (v23.sql), 10 мин, 5 буруу → хүчингүй, өдөрт 15 буруу → 24 цаг түгжинэ. Имэйлийг Resend-ээр (RESEND_KEY secret) илгээнэ.
+  verify амжилттай бол admin generate_link (magiclink) → client sb.auth.verifyOtp({token_hash,type}).
+  Функц байхгүй/алдаатай (404, 5xx, сүлжээ) бол core.js codeFn() null буцааж, Supabase-ийн 6 оронтой OTP руу автоматаар шилжинэ.
+- Имэйл солих: Миний мэдээлэл → "Солих" (settings.js emailDlg, purpose 'change'). Нөөц: sb.auth.updateUser + verifyOtp type 'email_change'.
+- Discord имэйл өөрчлөгдвөл: main.js → emailSync() → login-code {act:'sync'} → admin-аар auth email-ийг шинэчилнэ (өөр хүнийх бол хийхгүй).
+- Мэдэгдэл: core.js pushAuto(ask). Зөвшөөрөл granted бол нэвтрэхэд автоматаар бүртгэнэ; default бол .pask санал (3 хоногт нэг) гарна.
+  Хэрэглэгч унтраавал localStorage.pushOff='1' — дахин автоматаар асаахгүй. pushOK/b64u/swReg/pushSub одоо core.js-д.
+- "Видео" блок → "GIF" блок (icon 'vid' хэвээр — хуучин өгөгдөлтэй нийцнэ): GIF зураг (lk_*.gif, ≤3MB, шахахгүй) эсвэл богино видео (vb_*).
+  Үргэлж дуугүй, loop, controls-гүй; дэлгэцэнд харагдахад тоглоно. Хэмнэлттэй горимд дарж тоглуулна. play сонголт хасагдсан (emb-д л үлдсэн).
+- Апп суулгах: beforeinstallprompt-ийг core.js-ийн эхэнд барина; installApp() BIP байхгүй бол 1.5 сек хүлээгээд prompt(); Instagram/FB-ийн
+  дотоод хөтөч бол "Chrome/Safari-д нээх" заавар.
+- Жишээ хуудас: DEMO username/display_name 'biof', avatar '/icon-512.png' (cu() зөвхөн энэ замыг нэмж зөвшөөрнө). /a ба /biof (DB-д ийм
+  хэрэглэгч байхгүй бол) жишээ хуудсыг харуулна.
+- SEO: гарчиг "Нэр (@user) · biof", тайлбар = bio-ийн эхний ~155 тэмдэгт (cutW, үгийн дундуур тасдахгүй). Профайл нээгдэхэд setMeta()
+  meta description/og-г шинэчилж, өөр хуудас руу шилжихэд буцаана. Анимацитай гарчиг bot-д (isBot) ажиллахгүй.

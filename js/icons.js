@@ -18,7 +18,7 @@ upload:'<path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1
 image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/>',
 music:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
 cursor:'<path d="m5 3 14 8-6 1.8L10.5 19z"/>',
-play:'<path d="M7 4.5v15l12-7.5z"/>',
+play:'<path d="M7 4.5v15l12-7.5z"/>',edit:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',gif:'<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 10H8a1.5 1.5 0 0 0-1.5 1.5v1A1.5 1.5 0 0 0 8 14h1.5v-1.8M12.5 9.8v4.4M15.5 14.2V9.8h2.5M15.5 12h2"/>',
 pause:'<path d="M8 5v14M16 5v14"/>',
 copy:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
@@ -63,8 +63,6 @@ const platFor=u=>{if(/^mailto:/i.test(u||''))return'email';try{return HOST[new U
 const has=(p,k)=>(p.badges||[]).some(x=>String(x).toLowerCase()==k);
 const BADGES=[
 ['admin','Админ','Сайтын удирдагч',p=>p.role=='admin','shield'],
-['plus','biof+','biof+ гишүүн — biof-ийг дэмжигч',p=>isPlus(p),'spark'],
-['founder','Анхны дэмжигч','biof+-ийн анхны 100 дэмжигчийн нэг',p=>!!p.plus_founder,'heart'],
 ['mod','Модератор','biof-ийн модератор',p=>p.role=='moderator','shield'],
 ['og','OG','Анхны 100 хэрэглэгчийн нэг',p=>p.bid<=100||has(p,'og'),'star'],
 ['verified','Баталгаажсан','Админ баталгаажуулсан бүртгэл. Платформын дүрсээ өөрчилж болно.',p=>has(p,'verified'),'badge'],
@@ -155,9 +153,9 @@ function embInfo(u){
 }
 
 /* Профайл зургийн хүрээ. v=1 бол зөвхөн баталгаажсан хэрэглэгчид (сервер ч шалгана) */
-const FRAMES=[['none','Байхгүй',0],['gold','Алт',0],['silver','Мөнгө',0],['neon','Неон',0],['fire','Гал',1],['ice','Мөс',1],['sakura','Сакура',1],['galaxy','Галактик',1],['aurora','Туйлын гэрэл',2],['prism','Призм',2],['pulse','Цохилт',2],['sunset','Нар жаргах',2],['plat','Платин',2],['orbit','Тойрог зам',2]];
+const FRAMES=[['none','Байхгүй',0],['gold','Алт',0],['silver','Мөнгө',0],['neon','Неон',0],['fire','Гал',1],['ice','Мөс',1],['sakura','Сакура',1],['galaxy','Галактик',1],['aurora','Туйлын гэрэл',1],['prism','Призм',1],['pulse','Цохилт',1],['sunset','Нар жаргах',1],['plat','Платин',1],['orbit','Тойрог зам',1]];
 /* Нэрний эффект */
-const NAMEFX=[['none','Байхгүй'],['glow','Гэрэлтэх'],['sparkle','Гялбаа'],['rainbow','Солонго'],['neon','Неон анивчих'],['glitch','Glitch'],['type','Бичигдэх'],['aurora','Туйлын гэрэл',2],['holo','Голограм',2],['goldfx','Алтан гялбаа',2]];
+const NAMEFX=[['none','Байхгүй'],['glow','Гэрэлтэх'],['sparkle','Гялбаа'],['rainbow','Солонго'],['neon','Неон анивчих'],['glitch','Glitch'],['type','Бичигдэх'],['aurora','Туйлын гэрэл',1],['holo','Голограм',1],['goldfx','Алтан гялбаа',1]];
 /* Хөдөлгөөнт дэвсгэр */
 const BGFX=[['none','Байхгүй'],['snow','Цас'],['ember','Оч'],['bubbles','Бөмбөлөг'],['stars','Од'],['rain','Бороо'],['hearts','Зүрх'],['matrix','Matrix']];
 

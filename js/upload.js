@@ -25,7 +25,7 @@ const extOf=t=>({'image/webp':'webp','image/jpeg':'jpg','image/png':'png','image
 /* Supabase Storage руу хуулах. body нь Blob, kind = avatar|bg|video|music|cursor|lk|pic (зургийн блок)|vb (видео блок) */
 async function putFile(kind,body,ct){
  ct=(ct||body.type||'application/octet-stream').split(';')[0];
- const ext=extOf(ct)||'bin',rnd=()=>Math.random().toString(36).slice(2,10).padEnd(8,'0'),name=kind=='lk'||kind=='pic'?'lk_'+rnd()+'.'+ext:kind=='vb'?'vb_'+rnd()+'.'+ext:kind+'.'+ext;
+ const ext=extOf(ct)||'bin',rnd=()=>Math.random().toString(36).slice(2,10).padEnd(8,'0'),name=kind=='lk'||kind=='pic'||kind=='gif'?'lk_'+rnd()+'.'+ext:kind=='vb'?'vb_'+rnd()+'.'+ext:kind+'.'+ext;
  const path=me.id+'/'+name;
  const{error}=await sb.storage.from('media').upload(path,body,{upsert:true,contentType:ct,cacheControl:'31536000'});
  if(error)throw error;
@@ -33,14 +33,15 @@ async function putFile(kind,body,ct){
 }
 /* Хуучин up(): файлыг шалгаж, шаардлагатай бол шахаад хуулна. onp(0..1) явц */
 async function up(kind,f,onp,raw){
- const T={avatar:'image',bg:'image',video:'video',music:'audio',cursor:'image',lk:'image',pic:'image',vb:'video'}[kind],VL=kind=='vb'?3*MB:LIM.video;
+ const T={avatar:'image',bg:'image',video:'video',music:'audio',cursor:'image',lk:'image',pic:'image',gif:'image',vb:'video'}[kind],VL=kind=='vb'?3*MB:LIM.video;
  const vid2mp3=kind=='music'&&f&&f.type.startsWith('video/');
  if(!f||!(f.type.startsWith(T)||vid2mp3))throw Error('Буруу төрлийн файл сонгосон байна');
  if(vid2mp3){if(f.size>HARD.video)throw Error('Видео хэт том байна. '+Math.round(HARD.video/MB)+'MB-аас бага файл сонгоно уу.');toast('Видеоны дууг MP3 болгож байна…');const sb0=await soundOf(f);if(!sb0)throw Error('Энэ видеонд дуу олдсонгүй (эсвэл таны хөтөч уншиж чадсангүй).');const b=await toMp3(f,LIM.audio,onp,sb0);return(await putFile('music',b,'audio/mpeg')).url}
  if(f.size>HARD[T])throw Error('Файл хэт том байна ('+Math.round(f.size/MB)+'MB). '+Math.round(HARD[T]/MB)+'MB-аас бага файл сонгоно уу.');
  let body=f,ct=f.type;
  if(T=='image'){
-  if(raw&&f.size<=LIM.image){body=f}
+  if(kind=='gif'){if(f.type!='image/gif'||f.size>3*MB)throw Error('GIF 3MB-аас бага байх ёстой');body=f}
+  else if(raw&&f.size<=LIM.image){body=f}
   else if(kind=='cursor'){body=await shrink(f,32,'image/png');ct='image/png'}
   else if(f.type=='image/gif'&&f.size<=(kind=='pic'?MB:LIM.image)&&kind!='lk'){body=f}
   else{body=await fitImage(f,kind=='avatar'?512:kind=='lk'?128:kind=='pic'?1280:1920,LIM.image);ct=body.type;if(f.type=='image/gif')toast('GIF хэт том байсан тул хөдөлгөөнгүй зураг болгож шахлаа')}

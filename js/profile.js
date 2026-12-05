@@ -101,8 +101,9 @@ function tilt(c,mode){
  document.addEventListener('pointerdown',ev=>{if(lock&&!c.contains(ev.target)){lock=null;reset()}},{capture:true,signal:sig});
 }
 async function profile(v,name){
- const demo=name=='a';
- const p=demo?DEMO:(await sb.from('profiles').select('*').eq('username',name).maybeSingle()).data;
+ let demo=name=='a';
+ let p=demo?DEMO:(await sb.from('profiles').select('*').eq('username',name).maybeSingle()).data;
+ if(!p&&name=='biof'){demo=true;p=DEMO}
  if(!p)return nf(v,name);
  const own=!!(me&&me.id==p.id),adm=!!(me&&me.role=='admin');
  if(p.banned){document.body.classList.remove('prof');chrome();document.title='biof';v.innerHTML=banHTML(p.username,adm);return}
@@ -110,7 +111,8 @@ async function profile(v,name){
  if(demo)chrome();
  const k=skin(p),t=k.t,R=document.body.style;
  k.vars.split(';').forEach(s=>{const j=s.indexOf(':');R.setProperty(s.slice(0,j),s.slice(j+1))});
- document.title=(p.display_name&&p.display_name!=p.username?p.display_name+' (@'+p.username+')':'@'+p.username)+(demo?' · biof':'');
+ const nm=String(p.display_name||'').trim();document.title=(nm&&nm!=p.username?nm+' (@'+p.username+')':'@'+p.username)+' · biof';
+ {const bio=String(p.bio||'').trim();setMeta(bio?cutW(bio,155):(nm||p.username)+' (@'+p.username+') — Instagram, YouTube, Discord зэрэг бүх холбоос нэг дор. biof',location.origin+'/'+p.username+(demo?'':'/'))}
  if(cu(p.avatar_url))document.querySelectorAll('link[rel=icon]').forEach(l=>{l.href=p.avatar_url;l.removeAttribute('type');l.removeAttribute('sizes')});
  R.backgroundColor=k.bgc;
  const bgg=bgGrad(t);if(bgg&&!cu(p.bg_url)&&!cu(t.video))R.backgroundImage=bgg;
@@ -123,7 +125,7 @@ async function profile(v,name){
   if(dim&&(bv||bgg)){const o=document.createElement('div');o.className='bgv bgdm';o.style.background='rgba(0,0,0,'+dim/100+')';(bv||document.body.firstChild)?document.body.insertBefore(o,(bv&&bv.nextSibling)||document.body.firstChild):document.body.prepend(o)}}
  const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
  if(!RM){if(t.bfx=='matrix')matrixFx(k.ac);else if(BGFX.some(x=>x[0]==t.bfx&&x[0]!='none'))fxp(t.bfx)}
- if(t.anim){const full=document.title+' ';let i=0;window.TT=setInterval(()=>{document.title=full.slice(i)+full.slice(0,i);i=(i+1)%full.length},400)}
+ if(t.anim&&!isBot){const full=document.title+' ';let i=0;window.TT=setInterval(()=>{document.title=full.slice(i)+full.slice(0,i);i=(i+1)%full.length},400)}
  let liked=false,following=false;if(me&&!demo){const[lr,fr]=await Promise.all([sb.from('likes').select('user_id').eq('profile_id',p.id).eq('user_id',me.id).maybeSingle(),own||p.followers==null?{data:null}:sb.from('follows').select('followee').eq('follower',me.id).eq('followee',p.id).maybeSingle()]);liked=!!lr.data;following=!!(fr&&fr.data)}
  v.innerHTML=cardHTML(p,{liked,demo,own,following});
  if(p.hidden)v.insertAdjacentHTML('afterbegin',`<div class="tip warn hbx">${ic('alert',18)}<span>${own?'Таны хуудас олон мэдэгдэл авсан тул нийтэд түр нуугдсан байна. Админ шалгаад шийднэ.':'Энэ хуудас нийтэд нуугдсан (олон мэдэгдэл). Админ самбараас шийднэ үү.'}</span></div>`);
@@ -134,27 +136,26 @@ async function profile(v,name){
  v.querySelectorAll('[data-emb]').forEach(d=>{const go=auto=>{const f=document.createElement('iframe');f.src=auto?d.dataset.emb.replace('autoplay=1','autoplay=1&mute=1&playsinline=1'):d.dataset.emb;f.title=d.getAttribute('aria-label')||'';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.loading='lazy';f.referrerPolicy='strict-origin-when-cross-origin';if(+d.dataset.h)f.style.height=d.dataset.h+'px';d.replaceChildren(f);d.classList.add('on');d.removeAttribute('role');d.onclick=d.onkeydown=null;if(!auto&&aud&&!aud.paused)aud.pause()};d.onclick=()=>go();d.onkeydown=ev=>{if(ev.key=='Enter'||ev.key==' '){ev.preventDefault();go()}};
   if(d.dataset.auto&&!lowData&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();go(true)}},{threshold:.5});io.observe(d)}});
  /* Видео блок: "tap" — дарахад тоглоно; "auto" — дэлгэцэнд харагдахад дуугүй тоглож, гарахад зогсоно. Хэмнэлттэй горимд үргэлж "tap". */
- v.querySelectorAll('[data-vb]').forEach(f=>{const w=f.querySelector('.bvw'),po=w.querySelector('img');let vd=null;
-  const mk=auto=>{vd=document.createElement('video');vd.src=f.dataset.vb;vd.playsInline=true;vd.setAttribute('playsinline','');if(po)vd.poster=po.src;
-   if(auto){vd.muted=true;vd.loop=true;vd.preload='auto';const mb=document.createElement('button');mb.type='button';mb.className='vmu';mb.setAttribute('aria-label','Дуу');mb.innerHTML=ic('mute',16);
-    mb.onclick=ev=>{ev.stopPropagation();vd.muted=!vd.muted;mb.innerHTML=ic(vd.muted?'mute':'vol',16);if(!vd.muted){vd.play().catch(()=>{});if(aud&&!aud.paused)aud.pause()}};w.replaceChildren(vd,mb)}
-   else{vd.controls=true;vd.preload='auto';w.replaceChildren(vd);vd.play().catch(()=>{});if(aud&&!aud.paused)aud.pause()}
-   f.classList.add('on');f.removeAttribute('role');f.onclick=f.onkeydown=null};
-  if(f.dataset.play=='auto'&&!lowData&&'IntersectionObserver' in window){new IntersectionObserver(es=>{const x=es[es.length-1];if(x.isIntersecting){if(!vd)mk(true);vd.play().catch(()=>{})}else if(vd)vd.pause()},{threshold:.35}).observe(f)}
-  f.onclick=()=>{if(!vd)mk(false)};f.onkeydown=ev=>{if((ev.key=='Enter'||ev.key==' ')&&!vd){ev.preventDefault();mk(false)}}});
+ /* GIF блок (видео): GIF шиг — үргэлж дуугүй, давтагдана, удирдлагагүй. Дэлгэцэнд харагдахад тоглож, гарахад зогсоно.
+    Хэмнэлттэй горимд эхлээд нүүр зураг харагдаж, дарахад тоглоно. */
+ v.querySelectorAll('[data-vb]').forEach(f=>{const w=f.querySelector('.bvw'),po=w.querySelector('img'),tag=w.querySelector('.bva');let vd=null;
+  const mk=()=>{vd=document.createElement('video');vd.src=f.dataset.vb;vd.muted=true;vd.defaultMuted=true;vd.setAttribute('muted','');vd.loop=true;vd.autoplay=true;vd.playsInline=true;vd.setAttribute('playsinline','');vd.disablePictureInPicture=true;vd.preload='auto';vd.setAttribute('aria-hidden','true');if(po)vd.poster=po.src;
+   w.replaceChildren(vd,...(tag?[tag]:[]));f.classList.add('on');f.removeAttribute('role');f.removeAttribute('tabindex');f.onclick=f.onkeydown=null};
+  if(!lowData&&'IntersectionObserver' in window){new IntersectionObserver(es=>{const x=es[es.length-1];if(x.isIntersecting){if(!vd)mk();vd.play().catch(()=>{})}else if(vd)vd.pause()},{threshold:.25,rootMargin:'120px 0px'}).observe(f)}
+  else{f.setAttribute('role','button');f.tabIndex=0;w.insertAdjacentHTML('beforeend',`<span class="emp">${icf('play',26)}</span>`);f.onclick=()=>{if(!vd){mk();vd.play().catch(()=>{})}};f.onkeydown=ev=>{if((ev.key=='Enter'||ev.key==' ')&&!vd){ev.preventDefault();f.onclick()}}}});
  v.querySelectorAll('a.bpic').forEach(a=>a.onclick=ev=>{ev.preventDefault();const u=a.getAttribute('href');if(!demo&&p.id){const k=hk(u),key='ck_'+p.id+'_'+k;let t=0;try{t=+localStorage[key]||0}catch{}if(Date.now()-t>18e5){try{localStorage[key]=Date.now()}catch{}sb.rpc('add_click',{p_pid:p.id,p_k:k}).then(()=>{},()=>{})}}linkGo(u)});
  if(demo){
   v.insertAdjacentHTML('beforeend',`<div class="demo-tools"><h3>${ic('sliders',20)}Загвар сонгоод үз</h3><p class="mu">Доорх өнгөнүүдээс сонгоход энэ хуудас шууд өөрчлөгдөнө. Өөрийн хуудсанд ч ингэж сонгоно.</p><div class="pre">${PRE.map(x=>`<button type="button" class="ps" data-dp="${x[0]}" aria-label="${x[1]}"><i style="--s1:${x[2].bgc};--s2:${x[2].ac};--s3:${x[2].cc}"></i><span>${x[1]}</span></button>`).join('')}</div></div>`);
   v.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>{const x=PRE.find(y=>y[0]==b.dataset.dp);DEMO.accent=x[2].ac;Object.assign(DEMO.theme,{tc:x[2].tc,bgc:x[2].bgc,cc:x[2].cc,ic:x[2].ic,bgg:{a:x[2].ic,b:x[2].bgc,d:160}});route()});
  }
  /* Анх удаа орж ирсэн, нэвтрээгүй зочинд "өөрийнхөөрөө үүсгэх үү" гэсэн жижиг санал (нэг удаа, хаагдана). Эзэн нь унтрааж болно (theme.noad). */
- if(!demo&&!own&&!user&&!t.noad&&!isPlus(p)){let seen=1;try{seen=localStorage.adSeen}catch{}if(!seen){const shw=()=>{if(document.querySelector('#ent,.dlgb,.bad3')||!v.isConnected)return setTimeout(shw,1500);
+ if(!demo&&!own&&!user&&!t.noad){let seen=1;try{seen=localStorage.adSeen}catch{}if(!seen){const shw=()=>{if(document.querySelector('#ent,.dlgb,.bad3')||!v.isConnected)return setTimeout(shw,1500);
    try{localStorage.adSeen=1}catch{}const a=document.createElement('div');a.className='bad3';a.setAttribute('role','complementary');
    a.innerHTML=`<span class="bai">b</span><span class="bat"><b>Танд ч ийм хуудас хэрэгтэй юу?</b><small>biof дээр үнэгүй, 1 минутад үүсгэнэ.</small></span><a href="/?ref=${e(p.username)}" class="bago">Үүсгэх</a><button type="button" class="g bax" aria-label="Хаах">${ic('x',14)}</button>`;
    document.body.append(a);requestAnimationFrame(()=>a.classList.add('in'));
    const bye=()=>{a.classList.remove('in');setTimeout(()=>a.remove(),400)};a.querySelector('.bax').onclick=bye;setTimeout(()=>{if(a.isConnected)bye()},14000)};
   setTimeout(shw,7000)}}
- if(!demo&&!isPlus(p)){const w=document.createElement('a');w.className='wm';w.href='/';w.textContent='biof';w.style.color=k.tc;document.body.append(w)}
+ if(!demo){const w=document.createElement('a');w.className='wm';w.href='/';w.textContent='biof';w.style.color=k.tc;document.body.append(w)}
  if(PRESENCE_ON&&p.presence_id)presence(v.querySelector('#pres'),p.presence_id);
  const cdEl=v.querySelector('.cdn[data-at]');if(cdEl){const at=cdEl.dataset.at,cv=cdEl.querySelector('.cdv');clearInterval(window.CDI);window.CDI=setInterval(()=>{if(!cv.isConnected){clearInterval(window.CDI);return}cv.innerHTML=cdInner(at);if(!cdParts(at))clearInterval(window.CDI)},1000)}
  if(!RM&&TRAILS.some(x=>x[0]==t.trail&&x[0]!='none')&&matchMedia('(pointer:fine)').matches)trail(t.trail,k.ac);

@@ -1,3 +1,5 @@
+/* Апп суулгах: хөтөч "суулгаж болно" гэж хэлмэгц (хамгийн эхэнд) барьж авна — товч дармагц шууд суулгах цонх гарна */
+window.BIP=window.BIP||null;addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();window.BIP=ev;document.documentElement.classList.add('can-install')});
 window.__v=window.__v||{};window.__v.core=9;
 if(window.top!==window.self){try{window.top.location=window.self.location}catch{}document.documentElement.style.display='none'}
 const SB_URL='https://zyrpzoqdoorekspavocs.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5cnB6b3Fkb29yZWtzcGF2b2NzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1ODk4OTIsImV4cCI6MjEwODE2NTg5Mn0.ilCd_6g1W7G4S9N3iYXBRwjOEqgYInysBLcH6h233as';
@@ -25,7 +27,7 @@ const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const safe=u=>/^(https?:\/\/|mailto:)/i.test(u||'')?u:'#';
 const MEDIA=SB_URL+'/storage/v1/object/public/media/';
 const OKH=[MEDIA,'https://cdn.discordapp.com/'];
-const cu=u=>OKH.some(x=>(u||'').startsWith(x))&&/^https?:\/\/[^\s"'()\\]+$/i.test(u)?u:'';
+const cu=u=>u=='/icon-512.png'?u:OKH.some(x=>(u||'').startsWith(x))&&/^https?:\/\/[^\s"'()\\]+$/i.test(u)?u:'';
 /* Холбоосын өөрийн дүрс: links[].img = "lk_xxxxxxxx.webp?v=..." (эзэмшигчийн хавтсанд) */
 const LKIMG=/^lk_[a-z0-9]{8}\.(webp|png|jpg|gif)(\?v=\d{1,15})?$/;
 const limg=(p,l)=>l&&l.img&&p&&p.id&&LKIMG.test(l.img)?MEDIA+p.id+'/'+l.img:'';
@@ -33,16 +35,13 @@ const limg=(p,l)=>l&&l.img&&p&&p.id&&LKIMG.test(l.img)?MEDIA+p.id+'/'+l.img:'';
 const VBRX=/^vb_[a-z0-9]{8}\.(webm|mp4)(\?v=\d{1,15})?$/;
 const vsrc=(p,l)=>l&&l.vid&&p&&p.id&&VBRX.test(l.vid)?MEDIA+p.id+'/'+l.vid:'';
 const BLK=['txt','pic','vid'];
-/* biof+: идэвхтэй эсэх (3 хоногийн хөнгөлөлттэй) — гадаад төрх, тав тух л өгнө (pay-to-win биш) */
-const isPlus=p=>!!(p&&p.plus_until&&Date.parse(p.plus_until)+3*864e5>Date.now());
-const plusDays=p=>p&&p.plus_until?Math.ceil((Date.parse(p.plus_until)-Date.now())/864e5):0;
 const canIco=p=>!!p&&(p.role=='admin'||(p.badges||[]).some(x=>String(x).toLowerCase()=='verified'));
 /* Discord төлөв (Lanyard) түр засвартай. Засвар дуусвал true болго. */
 const PRESENCE_ON=false;
 const av=p=>cu(p.avatar_url)?`<img class="av" loading="lazy" decoding="async" alt="" src="${e(p.avatar_url)}">`:`<span class="av">${e((p.display_name||p.username||'?')[0].toUpperCase())}</span>`;
-const DEMO={id:null,bid:1,username:'a',display_name:'Bold',bio:'Сайн байна уу! Би Болд — дизайнер, хөгжимд дуртай. Миний бүх холбоос энд байна.',accent:'#e2b858',views:12840,likes:964,role:'user',badges:['verified','staff'],
- links:[{label:'Instagram',url:'https://instagram.com',icon:'instagram',hl:1,ds:'Өдөр бүр шинэ зураг'},{label:'TikTok',url:'https://tiktok.com',icon:'tiktok',ds:'Богино бичлэгүүд'},{label:'YouTube',url:'https://youtube.com',icon:'youtube',ds:'Дуу, клип'},{label:'Spotify',url:'https://spotify.com',icon:'spotify'},{label:'Discord',url:'https://discord.com',icon:'discord'},{label:'Portfolio',url:'https://biof.site',icon:'web',ds:'Дизайны ажлууд'},{icon:'txt',tx:'Шинэ цуглуулга маань удахгүй гарна.\nХүлээж байгаарай!'}],
- theme:{set:true,loc:'Улаанбаатар',st:'Шинэ дуугаа бичиж байна',tz:'Asia/Ulaanbaatar',ab:{job:'Дизайнер',sch:'МУИС',gm:'Minecraft'},cd:{t:'Шинэ дуу гарахад',at:new Date(Date.now()+864e5*12).toISOString().slice(0,11)+'20:00'},tw:true,op:.9,r:26,bfx:'ember',cc:'#141416',bgc:'#0a0908',bgg:{a:'#3a2a0c',b:'#0b0b12',d:160},tc:'#f6f0e4',ic:'#2c2a24',pic:'brand',grad:true,tl:true,gs:true,gb:true,fx:'sparkle',frame:'gold',lan:'up',lh:'lift',noad:true}};
+const DEMO={id:null,bid:1,username:'biof',display_name:'biof',avatar_url:'/icon-512.png',bio:'Сайн байна уу! Энэ бол biof-ийн жишээ хуудас. Instagram, YouTube, Discord зэрэг бүх холбоосоо нэг хаяг дээр цуглуулаарай.',accent:'#e2b858',views:12840,likes:964,role:'user',badges:['verified','staff'],
+ links:[{label:'Instagram',url:'https://instagram.com',icon:'instagram',hl:1,ds:'Өдөр бүр шинэ зураг'},{label:'TikTok',url:'https://tiktok.com',icon:'tiktok',ds:'Богино бичлэгүүд'},{label:'YouTube',url:'https://youtube.com',icon:'youtube',ds:'Дуу, клип'},{label:'Spotify',url:'https://spotify.com',icon:'spotify'},{label:'Discord',url:'https://discord.com',icon:'discord'},{label:'biof.site',url:'https://biof.site',icon:'web',ds:'Өөрийн хуудсаа үүсгэх'},{icon:'txt',tx:'Энэ хуудас шиг өөрийн хуудсаа үнэгүй үүсгээрэй.\nbiof.site/таны-нэр'}],
+ theme:{set:true,loc:'Улаанбаатар',st:'Шинэ боломжууд нэмж байна',tz:'Asia/Ulaanbaatar',ab:{job:'Bio Flex',gm:'Minecraft'},cd:{t:'Дараагийн шинэчлэлт',at:new Date(Date.now()+864e5*12).toISOString().slice(0,11)+'20:00'},tw:true,op:.9,r:26,bfx:'ember',cc:'#141416',bgc:'#0a0908',bgg:{a:'#3a2a0c',b:'#0b0b12',d:160},tc:'#f6f0e4',ic:'#2c2a24',pic:'brand',grad:true,tl:true,gs:true,gb:true,fx:'sparkle',frame:'gold',lan:'up',lh:'lift',noad:true}};
 const toast=m=>{if([...document.querySelectorAll('.toast')].some(x=>x.textContent==m))return;const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),6000)};
 const NOISE=/[Tt]ransition was (aborted|skipped)|ViewTransition|ResizeObserver|Script error|AbortError|The play\(\) request|play\(\) failed|NotAllowedError|The user aborted|Load failed|NetworkError when attempting|Failed to fetch/i;
 addEventListener('error',x=>{if(!x.message||NOISE.test(x.message))return;console.error(x.error||x.message);toast('Алдаа: '+x.message)});
@@ -99,8 +98,47 @@ async function nameCheck(){
   d.remove();await loadMe();toast('Баяр хүргэе! Таны хаяг: biof.site/'+me.username);if(typeof route=='function')route()};
  chk();setTimeout(()=>i.focus(),80);
 }
+/* ---------- Push мэдэгдэл: анхнаасаа АСААЛТТАЙ ----------
+   Хөтөч зөвшөөрсөн бол нэвтэрмэгц энэ төхөөрөмжийг автоматаар бүртгэнэ. Зөвшөөрөл асуугаагүй бол нэг товшдог санал гаргана
+   (хөтчүүд хэрэглэгч өөрөө товшихгүйгээр асуухыг хориглодог). "Унтраах" дарсан бол (localStorage.pushOff) дахин асаахгүй. */
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function swReg(){let r=await navigator.serviceWorker.getRegistration();if(!r)r=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;return(await navigator.serviceWorker.getRegistration())||r}
+async function pushSub(){
+ const k=await sb.rpc('push_public_key');if(k.error||!k.data)return'nokey';
+ const r=await swReg();let s=await r.pushManager.getSubscription();const key=b64u(k.data);
+ if(s){const old=s.options&&s.options.applicationServerKey;if(old&&new Uint8Array(old).join()!==key.join()){await s.unsubscribe();s=null}}
+ if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+ const j=s.toJSON(),{data,error}=await sb.rpc('push_subscribe',{p_endpoint:j.endpoint,p_p256dh:j.keys&&j.keys.p256dh,p_auth:j.keys&&j.keys.auth,p_lang:typeof LANG!='undefined'?LANG:'mn'});
+ if(error||data!='ok'){try{await s.unsubscribe()}catch{}return data||'err'}
+ try{sessionStorage.pushOk='1'}catch{}return'ok';
+}
+async function pushAuto(ask){
+ if(pushAuto.busy||typeof me=='undefined'||!me||!me.username||!pushOK())return;
+ let off='';try{off=localStorage.pushOff||''}catch{}if(off=='1')return;
+ pushAuto.busy=1;
+ try{
+  if(Notification.permission=='granted'){let ok='';try{ok=sessionStorage.pushOk||''}catch{}if(!ok)await pushSub()}
+  else if(Notification.permission=='default'&&ask)pushAsk();
+ }catch{}finally{pushAuto.busy=0}
+}
+function pushAsk(){
+ if(document.querySelector('.pask,.dlgb,#ent,.tour'))return;
+ let t=0;try{t=+localStorage.pushAsk||0}catch{}if(Date.now()-t<3*864e5)return;
+ const d=document.createElement('div');d.className='pask';d.setAttribute('role','dialog');d.setAttribute('aria-label','Мэдэгдэл');
+ d.innerHTML=`<span class="pai">${ic('bell',22)}</span><div class="pat"><b>Мэдэгдэл асаах уу?</b><small>Хэн нэгэн таныг дагах, like дарахад шууд мэдэгдье. Нэг товшоод л асаана.</small></div><div class="paa"><button type="button" class="pay">${ic('bell',16)}Асаах</button><button type="button" class="g pan">Дараа</button></div>`;
+ document.body.append(d);requestAnimationFrame(()=>d.classList.add('in'));
+ const close=()=>{d.classList.remove('in');setTimeout(()=>d.remove(),250)};
+ d.querySelector('.pan').onclick=()=>{try{localStorage.pushAsk=Date.now()}catch{}close()};
+ d.querySelector('.pay').onclick=async()=>{const b=d.querySelector('.pay');b.disabled=true;b.innerHTML='<span class="spin sm"></span>Асааж байна…';
+  try{const pm=await Notification.requestPermission();
+   if(pm!='granted'){try{localStorage.pushAsk=Date.now()}catch{}close();return toast('Мэдэгдэл зөвшөөрөгдсөнгүй')}
+   const r=await pushSub();close();toast(r=='ok'?'Мэдэгдэл асаалаа! Шинэ дагагч, like ирэхэд мэдэгдэнэ.':'Мэдэгдэл асаахад алдаа гарлаа');
+   if(typeof pushCard=='function'&&document.getElementById('pushc'))pushCard();
+  }catch{close();toast('Мэдэгдэл асаахад алдаа гарлаа')}};
+}
 /* Push мэдэгдэл: энэ төхөөрөмжийн бүртгэлийг хасна (гарах, устгах үед — дараагийн хүнд өмнөх хүний мэдэгдэл ирэхгүй) */
-async function pushOff(){try{if(!('serviceWorker' in navigator))return;const r=await navigator.serviceWorker.getRegistration();const s=r&&r.pushManager&&await r.pushManager.getSubscription();if(!s)return;await Promise.race([sb.rpc('push_unsubscribe',{p_endpoint:s.endpoint}),new Promise(ok=>setTimeout(ok,2500))]);await s.unsubscribe()}catch{}}
+async function pushOff(){try{if(!('serviceWorker' in navigator))return;const r=await navigator.serviceWorker.getRegistration();const s=r&&r.pushManager&&await r.pushManager.getSubscription();if(!s)return;try{sessionStorage.removeItem('pushOk')}catch{}await Promise.race([sb.rpc('push_unsubscribe',{p_endpoint:s.endpoint}),new Promise(ok=>setTimeout(ok,2500))]);await s.unsubscribe()}catch{}}
 async function termsCheck(){
  if(!me||me.banned||document.querySelector('.tdlg'))return;
  const r=await Promise.resolve(sb.from('profile_private').select('consent_ver').eq('id',me.id).maybeSingle()).catch(()=>({error:1}));
@@ -134,10 +172,29 @@ const authErr=(m,st)=>{m=String(m||'');
  if(/fetch|network/i.test(m))return'Сүлжээний алдаа. Интернэтээ шалгана уу.';
  return m||'Алдаа гарлаа';};
 /* Нэвтрэх / бүртгүүлэх цонх. mode: 'login' | 'signup'. name: урьдчилан бөглөх хэрэглэгчийн нэр */
+/* SEO: Google-д профайлын нэр гарчиг, bio-ийн эхний үгс тайлбар болж харагдана. Өөр хуудас руу шилжихэд анхных руугаа буцна. */
+const isBot=/bot|crawl|spider|slurp|google|bing|yandex|duckduck|baidu|facebookexternalhit|twitterbot|telegram|discord|whatsapp/i.test(navigator.userAgent)||!!navigator.webdriver;
+const cutW=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();if(s.length<=n)return s;const c=s.slice(0,n+1),i=c.lastIndexOf(' ');return(i>n*.6?c.slice(0,i):s.slice(0,n)).replace(/[\s,.;:!?—–-]+$/,'')+'…'};
+let META0=null;
+function setMeta(d,url){
+ const q=s=>document.querySelector(s),M=[['meta[name="description"]','content'],['meta[property="og:description"]','content'],['meta[property="og:title"]','content'],['meta[property="og:url"]','content'],['link[rel="canonical"]','href']];
+ if(!META0)META0=M.map(([s,a])=>{const x=q(s);return x?x.getAttribute(a):null});
+ M.forEach(([s,a],i)=>{const x=q(s);if(!x)return;const v=d==null?META0[i]:i<2?d:i==2?document.title:url;if(v!=null)x.setAttribute(a,v)});
+}
+/* 4 оронтой нэвтрэх код ("login-code" Edge Function). Функц байхгүй/алдаатай бол Supabase-ийн өөрийн 6 оронтой код руу шилжинэ. */
+async function codeFn(body){try{const r=await Promise.race([sb.functions.invoke('login-code',{body:{...body,lang:typeof LANG!='undefined'?LANG:'mn'}}),new Promise(ok=>setTimeout(()=>ok({error:'timeout'}),12000))]);return r&&!r.error&&r.data&&typeof r.data=='object'?r.data:null}catch{return null}}
+const codeErr=(x,left)=>({wait:'Түр хүлээнэ үү. 1 минутын дараа дахин код авч болно.',rate:'Хэт олон код хүссэн байна. Хэсэг хугацааны дараа дахин оролдоно уу.',locked:'Олон удаа буруу код оруулсан тул 24 цагийн турш түр хаагдлаа.',email:'Имэйл хаягаа зөв бичнэ үү',email_closed:'Имэйлээр бүртгүүлэх түр хаалттай байна. Discord-оор нэвтэрнэ үү.',closed:'Шинэ бүртгэл түр хаалттай байна',taken:'Энэ имэйлийг өөр бүртгэл ашиглаж байна',same:'Энэ бол таны одоогийн имэйл',expired:'Кодын хугацаа дууссан. "Код дахин илгээх" дарна уу.',bad:left?'Код буруу байна. '+left+' оролдлого үлдлээ.':'Код буруу байна',auth:'Дахин нэвтэрнэ үү'})[x]||'Алдаа гарлаа. Дахин оролдоно уу.';
+/* Discord-оор нэвтэрдэг хүний Discord имэйл өөрчлөгдсөн бол biof бүртгэлийн имэйлийг автоматаар шинэчилнэ */
+async function emailSync(){
+ if(!user)return;const ids=user.identities||[],dc=ids.some(x=>x.provider=='discord')||(user.app_metadata&&user.app_metadata.provider=='discord');if(!dc)return;
+ const ne=String((user.user_metadata&&user.user_metadata.email)||'').toLowerCase();if(!ne||ne==String(user.email||'').toLowerCase())return;
+ let k='';try{k=sessionStorage.emSync||''}catch{}if(k==ne)return;try{sessionStorage.emSync=ne}catch{}
+ const r=await codeFn({act:'sync'});if(r&&r.changed){await sb.auth.refreshSession().catch(()=>{});const g=await sb.auth.getUser().catch(()=>null);if(g&&g.data&&g.data.user)user=g.data.user;toast('Таны имэйл Discord-той адил шинэчлэгдлээ: '+ne)}
+}
 function login(mode,name){
  if(document.querySelector('.lgd'))return;
  const d=document.createElement('div');d.className='dlgb lgd';
- let M=mode=='signup'?'signup':'login',email='',un=String(name||localStorage.pending||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20),unOk=null,left=0,tm=0,ut=0;
+ let M=mode=='signup'?'signup':'login',email='',CL=0,un=String(name||localStorage.pending||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20),unOk=null,left=0,tm=0,ut=0;
  const close=()=>{clearInterval(tm);clearTimeout(ut);d.classList.add('out');setTimeout(()=>d.remove(),180);document.removeEventListener('keydown',kd)};
  const kd=ev=>{if(ev.key=='Escape')close()};
  const tabs=()=>`<div class="lgt" role="tablist"><button type="button" class="${M=='signup'?'on':''}" data-m="signup">Бүртгүүлэх</button><button type="button" class="${M=='login'?'on':''}" data-m="login">Нэвтрэх</button></div>`;
@@ -167,22 +224,29 @@ function login(mode,name){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){toast('Имэйл хаягаа зөв бичнэ үү');i&&i.focus();return}
   if(!cool('otp',3000))return;
   const b=d.querySelector('#lsend,#lres');const bt=b&&b.innerHTML;if(b){b.disabled=true;b.innerHTML='<span class="spin sm"></span>Илгээж байна…'}
-  const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+'/'}});
+  const r=await codeFn({act:'send',email,purpose:'login'});
+  if(r&&r.ok){CL=4;return step2()}
+  if(r&&r.error){toast(codeErr(r.error));if(b){b.disabled=false;b.innerHTML=bt}return}
+  CL=0;const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+'/'}});
   if(error){console.warn('OTP алдаа:',error.status,error.code,error.message);
    toast(authErr(error.message,error.status));if(b){b.disabled=false;b.innerHTML=bt}return}
   step2()};
  const step2=()=>{
-  d.innerHTML=`<div class="dlg lgbox" role="dialog" aria-modal="true"><button class="g mnx lgx" type="button" aria-label="Хаах">${ic('x',18)}</button>${M=='signup'?steps(1):`<div class="dlgi">${ic('lock',26)}</div>`}<h3>Имэйлээ шалгана уу</h3><p class="mu"><b>${e(email)}</b> хаяг руу код илгээлээ. Ирэхгүй бол Spam хавтсаа шалгаарай.</p><input class="dli otp" id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Код"><button type="button" id="lver">${ic('check',16)}Баталгаажуулах</button><div class="act" style="margin-top:6px"><button type="button" class="g" id="lback">Буцах</button><button type="button" class="g" id="lres" disabled>Код дахин илгээх</button></div></div>`;
+  d.innerHTML=`<div class="dlg lgbox" role="dialog" aria-modal="true"><button class="g mnx lgx" type="button" aria-label="Хаах">${ic('x',18)}</button>${M=='signup'?steps(1):`<div class="dlgi">${ic('lock',26)}</div>`}<h3>Имэйлээ шалгана уу</h3><p class="mu"><b>${e(email)}</b> хаяг руу ${CL==4?'4 оронтой ':''}код илгээлээ. Ирэхгүй бол Spam хавтсаа шалгаарай.</p><input class="dli otp${CL==4?' otp4':''}" id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="${CL==4?4:10}" placeholder="${CL==4?'0000':'Код'}" aria-label="Код"><button type="button" id="lver">${ic('check',16)}Баталгаажуулах</button><div class="act" style="margin-top:6px"><button type="button" class="g" id="lback">Буцах</button><button type="button" class="g" id="lres" disabled>Код дахин илгээх</button></div></div>`;
   const c=d.querySelector('#lcode');setTimeout(()=>c.focus(),60);
-  let at=0;c.oninput=ev=>{c.value=c.value.replace(/\D/g,'').slice(0,10);clearTimeout(at);if(c.value.length>=6)at=setTimeout(verify,ev.inputType=='insertFromPaste'||c.value.length>=8?150:1200)};
+  let at=0;c.oninput=ev=>{c.value=c.value.replace(/\D/g,'').slice(0,CL==4?4:10);clearTimeout(at);if(CL==4?c.value.length==4:c.value.length>=6)at=setTimeout(verify,CL==4||ev.inputType=='insertFromPaste'||c.value.length>=8?150:1200)};
   c.onkeydown=ev=>{if(ev.key=='Enter')verify()};
   d.querySelector('#lver').onclick=verify;d.querySelector('#lback').onclick=step1;d.querySelector('#lres').onclick=send;
   left=60;clearInterval(tm);tm=setInterval(()=>{left--;const r=d.querySelector('#lres');if(!r){clearInterval(tm);return}if(left<=0){clearInterval(tm);r.disabled=false;r.textContent='Код дахин илгээх'}else r.textContent='Дахин илгээх ('+left+')'},1000)};
  const verify=async()=>{
   const c=d.querySelector('#lcode'),token=(c&&c.value||'').trim();
-  if(!/^\d{6,10}$/.test(token)){toast('Имэйлд ирсэн кодоо бүтэн оруулна уу');return}
+  if(!(CL==4?/^\d{4}$/:/^\d{6,10}$/).test(token)){toast('Имэйлд ирсэн кодоо бүтэн оруулна уу');return}
   const b=d.querySelector('#lver');if(!b||b.disabled)return;b.disabled=true;b.innerHTML='<span class="spin sm"></span>Шалгаж байна…';
-  const{error}=await sb.auth.verifyOtp({email,token,type:'email'});
+  let error=null;
+  if(CL==4){const r=await codeFn({act:'verify',email,code:token,purpose:'login'});
+   if(!r||!r.ok){toast(r?codeErr(r.error,r.left):'Сервертэй холбогдож чадсангүй. Дахин оролдоно уу.');b.disabled=false;b.innerHTML=ic('check',16)+'Баталгаажуулах';c.value='';c.focus();return}
+   ({error}=await sb.auth.verifyOtp({token_hash:r.token_hash,type:r.type||'magiclink'}))}
+  else ({error}=await sb.auth.verifyOtp({email,token,type:'email'}));
   if(error){console.warn('Код шалгах алдаа:',error.status,error.code,error.message);toast(authErr(error.message,error.status));b.disabled=false;b.innerHTML=ic('check',16)+'Баталгаажуулах';c.select();return}
   close();toast(M=='signup'?'Бүртгэл амжилттай! Хуудсаа тохируулцгаая.':'Амжилттай нэвтэрлээ');
   if(M=='signup')setTimeout(()=>{if(location.pathname!='/settings')go('/settings')},900)};
