@@ -887,3 +887,54 @@ main.seo:before{content:"";display:block;position:absolute;left:16px;right:16px;
 .psh{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:13px}
 .psh.on{background:rgba(34,197,94,.12);color:#86efac;border:1px solid rgba(34,197,94,.35)}
 .psh.off{background:rgba(255,255,255,.06);color:var(--m,#aaa);border:1px solid var(--l,rgba(255,255,255,.12))}
+/* ===================== v28: biof+ ===================== */
+/* Онцгой хүрээ (biof+) */
+.fr-aurora:before,.fr-prism:before,.fr-sunset:before,.fr-plat:before,.fr-orbit:before,.fr-pulse:before{inset:-8px;padding:5px}
+.fr-aurora:before{background:conic-gradient(#00ffa3,#00c2ff,#7a5cff,#ff4ecd,#00ffa3);animation:frs 4s linear infinite;filter:saturate(1.2)}.fr-aurora .av{box-shadow:0 0 34px -4px #00c2ff!important}
+.fr-prism:before{background:conic-gradient(#ff3b3b,#ff9f1a,#ffe14d,#3dff7a,#33c3ff,#8b5cff,#ff3bd4,#ff3b3b);animation:frs 2.6s linear infinite}.fr-prism .av{box-shadow:0 0 30px -4px #b36bff!important}
+.fr-sunset:before{background:conic-gradient(#ff512f,#f09819,#ff5e9c,#7b2ff7,#ff512f);animation:frs 5s linear infinite}.fr-sunset .av{box-shadow:0 0 32px -4px #ff5e9c!important}
+.fr-plat:before{background:linear-gradient(115deg,#8e9aa6,#f4f7fa 30%,#9aa5b1 45%,#ffffff 52%,#7f8a96 70%,#e6ebf0);background-size:250% 100%;animation:plat 3.2s ease-in-out infinite}.fr-plat .av{box-shadow:0 0 24px -6px #dfe6ee!important}
+@keyframes plat{50%{background-position:100% 0}}
+.fr-orbit:before{background:conic-gradient(var(--a) 0 12%,transparent 12% 50%,var(--a) 50% 62%,transparent 62%);animation:frs 1.8s linear infinite}.fr-orbit .av{box-shadow:0 0 28px -6px var(--a)!important}
+.fr-pulse:before{background:var(--a);animation:frp 1.6s ease-in-out infinite}.fr-pulse .av{animation:frpa 1.6s ease-in-out infinite}
+@keyframes frp{50%{opacity:.45;transform:scale(1.06)}}@keyframes frpa{50%{box-shadow:0 0 38px var(--a)!important}}
+/* Онцгой нэрийн эффект (biof+) */
+.fx-aurora{background:linear-gradient(90deg,#00ffa3,#00c2ff,#7a5cff,#ff4ecd,#00ffa3);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh2 5s linear infinite;filter:drop-shadow(0 0 10px rgba(0,194,255,.35))}
+.fx-holo{background:linear-gradient(110deg,#c9d6ff,#e2e2e2 20%,#fbc2eb 35%,#a6c1ee 50%,#d4fc79 65%,#c9d6ff 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh2 3.5s linear infinite}
+.fx-goldfx{background:linear-gradient(100deg,#8a6d1d,#f9e7a1 25%,#d4af37 40%,#fff6cc 50%,#b8902a 65%,#f5d76e 80%,#8a6d1d);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh2 3s linear infinite;filter:drop-shadow(0 0 8px rgba(212,175,55,.35))}
+@media(prefers-reduced-motion:reduce){[class*="fr-"]:before,.fx-aurora,.fx-holo,.fx-goldfx,.fr-pulse .av{animation:none!important}}
+/* Худалдан авах цонх */
+.plusd{max-width:440px;text-align:left}
+.pdh{text-align:center;margin-bottom:10px}.pdh h3{margin:8px 0 2px;font-size:24px}
+.pdi{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#f3d27a,#c9962f);color:#1a1205;box-shadow:0 10px 24px -10px #d4af37}
+.pdi.ok{background:linear-gradient(135deg,#86efac,#16a34a);color:#052e16}
+.pk{list-style:none;padding:0;margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.pk li{display:flex;gap:7px;align-items:flex-start;font-size:13px;line-height:1.35}.pk li .ic{flex:none;color:#e2b858;margin-top:1px}
+@media(max-width:420px){.pk{grid-template-columns:1fr}}
+.pnote{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin:8px 0 12px}
+.pnote .ic{flex:none;margin-top:1px}
+.pps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.ppc{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;padding:12px!important;border-radius:16px!important;background:rgba(255,255,255,.04)!important;border:1.5px solid rgba(255,255,255,.12)!important;color:inherit!important;text-align:left;box-shadow:none!important}
+.ppc b{font-size:14px}.ppc strong{font-size:20px;font-weight:800}.ppc small{font-size:11px;opacity:.6}
+.ppc em{position:absolute;top:-9px;right:10px;font-style:normal;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;background:#e2b858;color:#1a1205}
+.ppc.hot em{background:#22c55e;color:#04210f}
+.ppc.on{border-color:#e2b858!important;background:rgba(226,184,88,.1)!important;box-shadow:0 0 0 3px rgba(226,184,88,.15)!important}
+.ppc:disabled{opacity:.35}
+.pgf{display:flex;gap:10px;align-items:center;font-size:13.5px;margin:4px 0 8px;cursor:pointer}
+.pgo{width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.pam{text-align:center;font-size:36px;font-weight:800;margin:4px 0 10px;letter-spacing:-.5px}
+.prw{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);margin:8px 0}
+.prw>div{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:2px 0}
+.prw b{font-size:17px;letter-spacing:.03em;word-break:break-all}.prw small{font-size:11.5px}
+.prw.hl{border-color:rgba(226,184,88,.55);background:rgba(226,184,88,.08)}
+.pcode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#f3d27a;letter-spacing:.08em}
+/* Тохиргооны карт */
+.plusc{background:linear-gradient(135deg,rgba(226,184,88,.12),rgba(20,20,22,.6))!important;border-color:rgba(226,184,88,.35)!important}
+.pst{display:flex;align-items:center;gap:12px;margin-bottom:10px}.pst>div{flex:1;min-width:0}.pst small{display:block;opacity:.75;font-size:12.5px;margin-top:2px}
+.ph4{font-size:13px;opacity:.7;margin:14px 0 6px}
+.por{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}.por>div{flex:1;min-width:0}.por small{display:block;font-size:11.5px}
+.por button{padding:6px 10px!important;font-size:12px}
+.ctr{opacity:.65;font-weight:600;font-size:11px}
+.plusp{border-color:rgba(226,184,88,.4)!important}.plusp .cup{background:linear-gradient(135deg,#f3d27a,#c9962f)!important;color:#1a1205!important}
+.pexp button{margin-left:auto;padding:6px 12px!important;font-size:12.5px}
+.pxr .pcode{font-size:15px}

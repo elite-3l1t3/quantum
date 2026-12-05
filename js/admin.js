@@ -21,7 +21,7 @@ async function admin(v){
  const N=25;let q='',pg=0,t,rows={};const sel=new Set();
  const[sr0,ss]=await Promise.all([sb.from('site').select('*').maybeSingle(),getStatus().catch(()=>({d:null}))]);
  const sr=sr0.data||{},d=ss.d||{};
- const TB=[['o','Тойм','chart',1],['u','Хэрэглэгчид','user',1],['g','Тэмдэг олгох','badge',1],['r','Мэдэгдлүүд','flag',0],['p','Давж заалдах','shield',0],['v','Баталгаажуулалт','badge',0],['l',isA?'Үйлдлийн түүх':'Миний үйлдлүүд','pulse',0],['s','Аюулгүй байдал','lock',1]].filter(x=>isA||!x[3]);
+ const TB=[['o','Тойм','chart',1],['x','biof+','spark',1],['u','Хэрэглэгчид','user',1],['g','Тэмдэг олгох','badge',1],['r','Мэдэгдлүүд','flag',0],['p','Давж заалдах','shield',0],['v','Баталгаажуулалт','badge',0],['l',isA?'Үйлдлийн түүх':'Миний үйлдлүүд','pulse',0],['s','Аюулгүй байдал','lock',1]].filter(x=>isA||!x[3]);
  const stat=(n,l)=>`<div><b>${n??'–'}</b><span>${l}</span></div>`;
  v.innerHTML=`<div class="dash"><h1 class="sec2" style="margin:12px 0">${isA?'Админ самбар':'Модератор самбар'}</h1>${isA?'':`<div class="tip">${ic('shield',18)}<span>Модератор: мэдэгдэл, давж заалдах, баталгаажуулалтыг шийднэ. Таны хориг өгөгдлийг устгахгүй (түр хорих) бөгөөд бүх үйлдэл админд харагдана. Өдөрт 15 хориг хүртэл.</span></div>`}<div class="tabs2">${TB.map((x,i)=>`<button type="button" class="${i?'':'on'}" data-t="${x[0]}">${ic(x[2],18)}<span>${x[1]}</span><em class="cn" data-cn="${x[0]}"></em></button>`).join('')}</div>
  <section data-s="o"><div class="cd"><div class="stg">${stat(d.total,'Нийт бүртгэл')}${stat(d.today,'Өнөөдөр шинэ бүртгэл')}${stat(d.live,'Идэвхтэй хуудас')}${stat(d.banned,'Хаасан хэрэглэгч')}</div><div class="stg" style="margin-top:10px">${stat(d.blocked,'Хаасан сэжигтэй хүсэлт')}${stat(sr.reg_open===false?'Түр хаалттай':'Хэвийн','Бүртгэл')}${stat(sr.uploads_open===false?'Түр хаалттай':'Хэвийн','Файл оруулалт')}${stat(sr.email_open===false?'Хаалттай':'Нээлттэй','Имэйл нэвтрэлт')}${stat(sr.daily_cap??300,'Өдрийн дээд бүртгэл')}</div></div>
@@ -34,6 +34,7 @@ async function admin(v){
  <section data-s="p" hidden><div class="cd"><div id="aps"></div></div></section>
  <section data-s="v" hidden><div class="cd"><div id="vrs"></div></div></section>
  <section data-s="l" hidden><div class="cd"><div id="lgs"></div></div></section>
+ <section data-s="x" hidden><div class="cd"><div class="stg" id="pxs"></div><div class="tabs3" style="margin:12px 0"><button type="button" class="on" data-px="open">Хүлээгдэж буй</button><button type="button" data-px="all">Бүгд</button></div><p class="mu" style="font-size:13px">Банкны аппаас орлогоо шалгаад, гүйлгээний утга дахь кодтой тулгаад баталгаажуулна уу. Баталгаажуулмагц хэрэглэгчид мэдэгдэл очно.</p><div id="pxl"><p class="mu">Ачаалж байна…</p></div></div></section>
  <section data-s="s" hidden><div class="cd">
  <div class="fl"><label>Өдөрт шинээр бүртгүүлэх дээд хязгаар (ботоос хамгаална)</label><div class="act" style="justify-content:flex-start"><input id="dc" type="number" min="1" max="5000" style="width:110px;margin:0" value="${sr.daily_cap??300}"><button class="g" id="dcb">Хадгалах</button></div></div>
  <div class="fl"><label>Автоматаар нуух босго (өөр өөр мэдэгдэгчийн тоо)</label><div class="act" style="justify-content:flex-start"><input id="fh" type="number" min="2" max="1000" style="width:110px;margin:0" value="${sr.flag_hide??5}"><button class="g" id="fhb">Хадгалах</button></div></div>
@@ -45,6 +46,24 @@ async function admin(v){
  tbs.forEach(b=>b.onclick=()=>{tbs.forEach(x=>x.classList.toggle('on',x==b));v.querySelectorAll('section[data-s]').forEach(x=>x.hidden=x.dataset.s!=b.dataset.t)});
  tbs[0].click();
  const cnt=(k,n)=>{const x=Q('[data-cn="'+k+'"]');if(x)x.textContent=n?n:''};
+ /* biof+ төлбөр баталгаажуулах */
+ let pxMode='open';
+ async function loadPlus(){
+  const L=Q('#pxl'),S0=Q('#pxs');if(!L)return;
+  const[r,st]=await Promise.all([sb.rpc('plus_admin_list',{p_status:pxMode}),sb.rpc('plus_admin_stats')]);
+  if(r.error){L.innerHTML='<p class="mu">v21.sql ажиллуулаагүй байна.</p>';return}
+  const s1=st.data||{};S0.innerHTML=stat(s1.open,'Хүлээгдэж буй')+stat(s1.active,'Идэвхтэй biof+')+stat(s1.founders,'Үүсгэн байгуулагч')+stat((s1.month_sum||0).toLocaleString()+'₮','Энэ сарын орлого');cnt('x',s1.open||0);
+  const rows=r.data||[];
+  L.innerHTML=rows.length?rows.map(x=>`<div class="rep pxr"><div class="act" style="justify-content:flex-start;gap:8px"><b class="sel pcode">${e(x.code)}</b><span class="tag ${x.status=='claimed'?'ok':x.status=='paid'?'ok':x.status=='rejected'?'bad':'warn'}">${{pending:'Төлөөгүй байж магадгүй',claimed:'Төлсөн гэж мэдэгдсэн',paid:'Баталгаажсан',rejected:'Татгалзсан',expired:'Хугацаа дууссан'}[x.status]||e(x.status)}</span><b style="margin-left:auto">${Number(x.amount).toLocaleString()}₮</b></div><small class="mu">@${e(x.username||'?')}${x.gift_username?' → 🎁 @'+e(x.gift_username):''} · ${x.days} хоног · ${e(new Date(x.created_at).toLocaleString())}</small>${['pending','claimed'].includes(x.status)?`<div class="act" style="justify-content:flex-start;margin-top:8px"><button type="button" data-pok="${x.id}" data-c="${e(x.code)}" data-a="${x.amount}">${ic('check',16)}Баталгаажуулах</button><button type="button" class="g" data-pno="${x.id}">${ic('x',16)}Татгалзах</button></div>`:''}</div>`).join(''):'<p class="mu" style="text-align:center;padding:12px">Одоогоор хүлээгдэж буй төлбөр алга.</p>';
+ }
+ Q('section[data-s="x"]').addEventListener('click',async ev=>{
+  const m=ev.target.closest('[data-px]');if(m){pxMode=m.dataset.px;Q('section[data-s="x"]').querySelectorAll('[data-px]').forEach(b=>b.classList.toggle('on',b==m));return loadPlus()}
+  const ok=ev.target.closest('[data-pok]'),no=ev.target.closest('[data-pno]');if(!ok&&!no)return;
+  if(ok&&!(await dlg({icon:'check',title:'Төлбөр орсон уу?',body:ok.dataset.c+' кодтой '+Number(ok.dataset.a).toLocaleString()+'₮ таны дансанд орсон бол баталгаажуулна уу.',ok:'Тийм, орсон',cancel:'Болих'})))return;
+  if(no&&!(await dlg({icon:'x',danger:true,title:'Татгалзах уу?',body:'Төлбөр ороогүй эсвэл дүн буруу бол татгалзана. Хэрэглэгчид "Татгалзсан" гэж харагдана.',ok:'Татгалзах',cancel:'Болих'})))return;
+  const{data,error}=await sb.rpc('plus_decide',{p_id:+(ok||no).dataset[ok?'pok':'pno'],p_ok:!!ok,p_note:null});
+  toast(error?error.message:data=='ok'?(ok?'biof+ идэвхжлээ':'Татгалзлаа'):data=='done'?'Аль хэдийн шийдсэн байна':String(data));loadPlus()});
+ if(isA)loadPlus();
  bpWire(Q('#bkp'));bpWire(Q('#rgp'));
  const bulkUi=()=>{Q('#bk').hidden=!sel.size;Q('#bkn').textContent=sel.size+' хэрэглэгч сонгосон'};
  const loadList=async()=>{

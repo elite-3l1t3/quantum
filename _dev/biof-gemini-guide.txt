@@ -541,3 +541,16 @@ v15.sql (локал Postgres дээр v8→v15, 2 удаа ажиллуулж т
   Алдаа гарвал like/дагах гацахгүй (exception барина). GitHub push.yml нөөц болж үлдэнэ.
 - Мэдэгдэл асаахад туршилтын мэдэгдэл (registration.showNotification) шууд гарна.
 Хувилбар: V='31', version.json 31, sw 'biof-sw-32'.
+
+36. V28 — biof+ (2026-12-05)
+- SQL: _dev/v21.sql (v20-ийн дараа). profiles.plus_until, plus_founder (зөвхөн серверээс өөрчлөгдөнө — zz_profile_guard хамгаална).
+  plus_orders хүснэгт + RPC: plus_order(plan, gift) → BIOF-XXXXX код; plus_claim, plus_cancel; админ: plus_decide, plus_admin_list, plus_admin_stats.
+  Үнэ серверт (biof_plus_plan): intro 7х/990₮ (нэг удаа), d7 1500₮, d14 2500₮, m1 30х/3900₮, m3 90х/9900₮. Үнэ өөрчлөх бол SQL + js/ui.js PLANS + tos.html 14 хэсгийг хамт.
+  Сунгавал үлдсэн хоног дээр нэмэгдэнэ. Дуусснаас хойш 3 хоног "grace". Анхны 100 төлөгч → plus_founder.
+- Төлбөр: гарын авлагаар (gateway-гүй). Хэрэглэгч данс руу код бичээд шилжүүлнэ → "Би төлсөн" → Админ → biof+ табаас баталгаажуулна → push мэдэгдэл.
+  Хүлээн авах данс: js/ui.js дахь PAY (ACC тогтмол, holder).
+- Давуу тал (зөвхөн гоё харагдах/тав тух, pay-to-win БИШ): biof+ ба Үүсгэн байгуулагч тэмдэг, 6 хүрээ (FRAMES 3-р утга 2), 3 нэрийн эффект (NAMEFX 2),
+  25 холбоос (12 биш), 8 embed (3 биш), "biof" тамга ба зочны сурталчилгаа арилна, холбоосын CTR %. Тэргүүлэгчид/хайлт/баталгаажуулалтад нөлөөгүй.
+- Шалгалт: isPlus(p) (core.js). Серверт biof_plus_on(until) — guard нь plus биш хүний plus хүрээ/эффектийг хасаж, 12-оос олон холбоосыг хориглоно.
+- Push төрөл: plus, plus_gift, plus_exp (pg_cron 'biof-plus-remind' өдөр бүр).
+- Хууль: tos.html 14 хэсэг (#plus, #plus-en, #plus-ru), privacy.html 3 ба 11 хэсэг.

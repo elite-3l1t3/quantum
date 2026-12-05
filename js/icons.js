@@ -61,6 +61,8 @@ const platFor=u=>{if(/^mailto:/i.test(u||''))return'email';try{return HOST[new U
 const has=(p,k)=>(p.badges||[]).some(x=>String(x).toLowerCase()==k);
 const BADGES=[
 ['admin','Админ','Сайтын удирдагч',p=>p.role=='admin','shield'],
+['plus','biof+','biof+ гишүүн — biof-ийг дэмжигч',p=>isPlus(p),'spark'],
+['founder','Үүсгэн байгуулагч','biof+-ийн анхны 100 дэмжигчийн нэг',p=>!!p.plus_founder,'trophy'],
 ['mod','Модератор','biof-ийн модератор',p=>p.role=='moderator','shield'],
 ['og','OG','Анхны 100 хэрэглэгчийн нэг',p=>p.bid<=100||has(p,'og'),'star'],
 ['verified','Баталгаажсан','Админ баталгаажуулсан бүртгэл. Платформын дүрсээ өөрчилж болно.',p=>has(p,'verified'),'badge'],
@@ -151,9 +153,9 @@ function embInfo(u){
 }
 
 /* Профайл зургийн хүрээ. v=1 бол зөвхөн баталгаажсан хэрэглэгчид (сервер ч шалгана) */
-const FRAMES=[['none','Байхгүй',0],['gold','Алт',0],['silver','Мөнгө',0],['neon','Неон',0],['fire','Гал',1],['ice','Мөс',1],['sakura','Сакура',1],['galaxy','Галактик',1]];
+const FRAMES=[['none','Байхгүй',0],['gold','Алт',0],['silver','Мөнгө',0],['neon','Неон',0],['fire','Гал',1],['ice','Мөс',1],['sakura','Сакура',1],['galaxy','Галактик',1],['aurora','Туйлын гэрэл',2],['prism','Призм',2],['pulse','Цохилт',2],['sunset','Нар жаргах',2],['plat','Платин',2],['orbit','Тойрог зам',2]];
 /* Нэрний эффект */
-const NAMEFX=[['none','Байхгүй'],['glow','Гэрэлтэх'],['sparkle','Гялбаа'],['rainbow','Солонго'],['neon','Неон анивчих'],['glitch','Glitch'],['type','Бичигдэх']];
+const NAMEFX=[['none','Байхгүй'],['glow','Гэрэлтэх'],['sparkle','Гялбаа'],['rainbow','Солонго'],['neon','Неон анивчих'],['glitch','Glitch'],['type','Бичигдэх'],['aurora','Туйлын гэрэл',2],['holo','Голограм',2],['goldfx','Алтан гялбаа',2]];
 /* Хөдөлгөөнт дэвсгэр */
 const BGFX=[['none','Байхгүй'],['snow','Цас'],['ember','Оч'],['bubbles','Бөмбөлөг'],['stars','Од'],['rain','Бороо'],['hearts','Зүрх'],['matrix','Matrix']];
 

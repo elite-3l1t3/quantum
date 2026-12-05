@@ -136,13 +136,13 @@ async function profile(v,name){
   v.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>{const x=PRE.find(y=>y[0]==b.dataset.dp);DEMO.accent=x[2].ac;Object.assign(DEMO.theme,{tc:x[2].tc,bgc:x[2].bgc,cc:x[2].cc,ic:x[2].ic,bgg:{a:x[2].ic,b:x[2].bgc,d:160}});route()});
  }
  /* Анх удаа орж ирсэн, нэвтрээгүй зочинд "өөрийнхөөрөө үүсгэх үү" гэсэн жижиг санал (нэг удаа, хаагдана). Эзэн нь унтрааж болно (theme.noad). */
- if(!demo&&!own&&!user&&!t.noad){let seen=1;try{seen=localStorage.adSeen}catch{}if(!seen){const shw=()=>{if(document.querySelector('#ent,.dlgb,.bad3')||!v.isConnected)return setTimeout(shw,1500);
+ if(!demo&&!own&&!user&&!t.noad&&!isPlus(p)){let seen=1;try{seen=localStorage.adSeen}catch{}if(!seen){const shw=()=>{if(document.querySelector('#ent,.dlgb,.bad3')||!v.isConnected)return setTimeout(shw,1500);
    try{localStorage.adSeen=1}catch{}const a=document.createElement('div');a.className='bad3';a.setAttribute('role','complementary');
    a.innerHTML=`<span class="bai">b</span><span class="bat"><b>Танд ч ийм хуудас хэрэгтэй юу?</b><small>biof дээр үнэгүй, 1 минутад үүсгэнэ.</small></span><a href="/?ref=${e(p.username)}" class="bago">Үүсгэх</a><button type="button" class="g bax" aria-label="Хаах">${ic('x',14)}</button>`;
    document.body.append(a);requestAnimationFrame(()=>a.classList.add('in'));
    const bye=()=>{a.classList.remove('in');setTimeout(()=>a.remove(),400)};a.querySelector('.bax').onclick=bye;setTimeout(()=>{if(a.isConnected)bye()},14000)};
   setTimeout(shw,7000)}}
- if(!demo){const w=document.createElement('a');w.className='wm';w.href='/';w.textContent='biof';w.style.color=k.tc;document.body.append(w)}
+ if(!demo&&!isPlus(p)){const w=document.createElement('a');w.className='wm';w.href='/';w.textContent='biof';w.style.color=k.tc;document.body.append(w)}
  if(PRESENCE_ON&&p.presence_id)presence(v.querySelector('#pres'),p.presence_id);
  const cdEl=v.querySelector('.cdn[data-at]');if(cdEl){const at=cdEl.dataset.at,cv=cdEl.querySelector('.cdv');clearInterval(window.CDI);window.CDI=setInterval(()=>{if(!cv.isConnected){clearInterval(window.CDI);return}cv.innerHTML=cdInner(at);if(!cdParts(at))clearInterval(window.CDI)},1000)}
  if(!RM&&TRAILS.some(x=>x[0]==t.trail&&x[0]!='none')&&matchMedia('(pointer:fine)').matches)trail(t.trail,k.ac);

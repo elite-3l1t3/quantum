@@ -29,6 +29,9 @@ const cu=u=>OKH.some(x=>(u||'').startsWith(x))&&/^https?:\/\/[^\s"'()\\]+$/i.tes
 /* Холбоосын өөрийн дүрс: links[].img = "lk_xxxxxxxx.webp?v=..." (эзэмшигчийн хавтсанд) */
 const LKIMG=/^lk_[a-z0-9]{8}\.(webp|png|jpg|gif)(\?v=\d{1,15})?$/;
 const limg=(p,l)=>l&&l.img&&p&&p.id&&LKIMG.test(l.img)?MEDIA+p.id+'/'+l.img:'';
+/* biof+: идэвхтэй эсэх (3 хоногийн хөнгөлөлттэй) — гадаад төрх, тав тух л өгнө (pay-to-win биш) */
+const isPlus=p=>!!(p&&p.plus_until&&Date.parse(p.plus_until)+3*864e5>Date.now());
+const plusDays=p=>p&&p.plus_until?Math.ceil((Date.parse(p.plus_until)-Date.now())/864e5):0;
 const canIco=p=>!!p&&(p.role=='admin'||(p.badges||[]).some(x=>String(x).toLowerCase()=='verified'));
 /* Discord төлөв (Lanyard) түр засвартай. Засвар дуусвал true болго. */
 const PRESENCE_ON=false;

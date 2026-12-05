@@ -120,7 +120,7 @@ const secC=()=>`<h2 class="sh">Загварууд</h2><div class="cd" id="tplc">
 <h2 class="sh">Файл оруулах</h2><div class="cd">${['bg','music','avatar','cursor'].map(dzW).join('')}${ip('Дууны нэр (тоглуулагчийн хажууд)','mt','music','Жишээ: Artist — Song',50)}</div>
 <h2 class="sh">Ерөнхий тохиргоо</h2><div class="cd">
 ${ip('Тайлбар (bio)','bi','text','Өөрийнхөө тухай товч бичнэ үү',200)}${ip('Одоогийн статус','st','spark','Жишээ: Дизайнер | Хөгжимчин',60)}<small class="mu" style="display:block;margin:-6px 0 10px">Хэд хэдэн статусыг | тэмдгээр тусгаарлавал ээлжилж солигдоно.</small>${ip('Байршил','loc','pin','Жишээ нь: Улаанбаатар',30)}${tg('Орох дэлгэц','ento','Хуудас нээгдэхэд эхлээд "дарж орох" дэлгэц гарна. Дуу автоматаар тоглоход хэрэгтэй.')}<div data-w="en">${ip('Орох дэлгэцийн бичвэр','en','spark','Орохын тулд дарна уу',40)}</div>
-${sl('Фонт','font',Object.keys(FONTS).map(k=>[k,FONTS[k][0]]))}${sl('Дэвсгэрийн эффект','bfx',BGFX)}${sl('Нэрний эффект','fx',NAMEFX)}${sl('Хулганы мөр (компьютер)','trail',TRAILS)}${slx('Профайл зургийн хүрээ','frame',FRAMES.map(f=>[f[0],f[1]+(f[2]&&!canIco(me)?' (баталгаажсан)':''),f[2]&&!canIco(me)]))}
+${sl('Фонт','font',Object.keys(FONTS).map(k=>[k,FONTS[k][0]]))}${sl('Дэвсгэрийн эффект','bfx',BGFX)}${slx('Нэрний эффект','fx',NAMEFX.map(f=>[f[0],f[1]+(f[2]==2?' ✦ biof+':''),f[2]==2&&!isPlus(me)]))}${sl('Хулганы мөр (компьютер)','trail',TRAILS)}${slx('Профайл зургийн хүрээ','frame',FRAMES.map(f=>{const lk=f[2]==1?!canIco(me):f[2]==2?!isPlus(me):false;return[f[0],f[1]+(f[2]==2?' ✦ biof+':f[2]==1&&lk?' (баталгаажсан)':''),lk]}))}
 ${sl('Профайл зургийн хэлбэр','sh',[['circle','Дугуй'],['round','Зөөлөн дөрвөлжин'],['square','Дөрвөлжин'],['blob','Дусал (blob)'],['leaf','Навч']])}${sl('Холбоосын загвар','ls',[['fill','Дүүрэн'],['outline','Хүрээтэй'],['pill','Дугуйрсан'],['icons','Зөвхөн дүрс (эгнээ)']])}${sl('Хуудасны хэлбэр','lay',[['card','Хайрцагтай'],['clean','Хайрцаггүй (дэвсгэр дээр шууд)']])}${sl('Текстийн байрлал','al',[['center','Голдоо'],['left','Зүүн тийш']])}
 ${rg('Дэвсгэрийг харанхуйлах','bdim',0,80,5,'%','Дэвсгэр зураг, видео тод байвал бичиг илүү уншигдана')}${rg('Дэвсгэрийг бүдгэрүүлэх','bblur',0,20,1,'px')}${rg('Хайрцгийн тунгалаг байдал','op',20,100,5,'%')}${rg('Хайрцгийн бүдгэрүүлэлт','bl',0,20,1,'px','Утсан дээр удаан ажиллаж болзошгүй')}${rg('Булангийн дугуйрал','r',0,40,1,'px')}
 ${tg('Нэрэнд гэрэл нэмэх','gn')}${tg('Холбоосуудад гэрэл нэмэх','gs')}${tg('Тэмдгүүдэд гэрэл нэмэх','gb')}</div>
@@ -185,7 +185,7 @@ async function save(v){
   const un=S.un.trim().toLowerCase();
   if(un&&un!=me.username){const{data,error}=await sb.rpc('claim_username',{u:un});if(error)throw error;if(data!='ok'){openTab('a');toast(ERR[data]||String(data));return}}
   const ci=canIco(me);
-  const links=S.links.filter(l=>l.mode!='hdr'||String(l.label||'').trim()).map(l=>l.mode=='hdr'?{icon:'hdr',label:String(l.label).trim().slice(0,40),url:''}:l.mode=='bank'?{label:(l.label.trim()||bankName(l.bank)).slice(0,40),icon:'bank',url:'',bank:BANKS.some(b=>b[0]==l.bank)?l.bank:'other',acc:String(l.acc).trim().slice(0,34),...(l.holder.trim()?{holder:l.holder.trim().slice(0,40)}:{})}:({label:(l.label.trim()||PL[l.icon][0]).slice(0,40),url:linkUrl(l),icon:l.icon,...(l.mode=='emb'?{emb:1}:{}),...(l.mode=='id'&&TPL[l.icon]&&l.id?{id:idFrom(l.icon,l.id).slice(0,60)}:{}),...(l.img&&(l.icon=='web'||ci)?{img:l.img}:{}),...(l.hl?{hl:1}:{}),...(String(l.ds||'').trim()?{ds:String(l.ds).trim().slice(0,60)}:{}),...(DTRX.test(l.sf||'')?{sf:l.sf}:{}),...(DTRX.test(l.su||'')?{su:l.su}:{}),...(/^\d{4}-\d{2}-\d{2}$/.test(l.at||'')?{at:l.at}:{})})).filter(l=>l.icon=='bank'||l.icon=='hdr'||safe(l.url)!='#').slice(0,12);
+  const links=S.links.filter(l=>l.mode!='hdr'||String(l.label||'').trim()).map(l=>l.mode=='hdr'?{icon:'hdr',label:String(l.label).trim().slice(0,40),url:''}:l.mode=='bank'?{label:(l.label.trim()||bankName(l.bank)).slice(0,40),icon:'bank',url:'',bank:BANKS.some(b=>b[0]==l.bank)?l.bank:'other',acc:String(l.acc).trim().slice(0,34),...(l.holder.trim()?{holder:l.holder.trim().slice(0,40)}:{})}:({label:(l.label.trim()||PL[l.icon][0]).slice(0,40),url:linkUrl(l),icon:l.icon,...(l.mode=='emb'?{emb:1}:{}),...(l.mode=='id'&&TPL[l.icon]&&l.id?{id:idFrom(l.icon,l.id).slice(0,60)}:{}),...(l.img&&(l.icon=='web'||ci)?{img:l.img}:{}),...(l.hl?{hl:1}:{}),...(String(l.ds||'').trim()?{ds:String(l.ds).trim().slice(0,60)}:{}),...(DTRX.test(l.sf||'')?{sf:l.sf}:{}),...(DTRX.test(l.su||'')?{su:l.su}:{}),...(/^\d{4}-\d{2}-\d{2}$/.test(l.at||'')?{at:l.at}:{})})).filter(l=>l.icon=='bank'||l.icon=='hdr'||safe(l.url)!='#').slice(0,isPlus(me)?25:12);
   const theme=themeObj(),avatar=S.disc&&dav()?dav():S.as.avatar;
   const{error}=await sb.from('profiles').update({display_name:S.dn.slice(0,40),bio:S.bi.slice(0,200),avatar_url:avatar||null,bg_url:S.as.bg||null,accent:S.ac,links,theme}).eq('id',me.id);
   if(error)throw error;
@@ -210,7 +210,7 @@ function settings(v,tab){
  ${me.hidden?`<div class="tip warn">${ic('alert',18)}<span>Таны хуудас олон мэдэгдэл авсан тул түр нуугдсан байна. Админ шалгаад шийднэ. Дүрэм зөрчсөн зүйл байвал засна уу.</span></div>`:''}
  ${localStorage.tipx?'':'<div class="tip" id="tip">'+ic('spark',18)+'<span>Шинээр орж ирсэн үү? <a href="/tutorial">Заавар үзэх</a></span><button class="g" type="button" id="tx" aria-label="Хаах">'+ic('x',14)+'</button></div>'}${TABS.map(t=>`<section data-s="${t[0]}"${t[0]==curT?'':' hidden'}>${{h:secH,c:secC,l:secL,a:secA,b:secB}[t[0]]()}</section>`).join('')}
  <div class="sbar" id="sbar" hidden><b>Хадгалаагүй өөрчлөлт байна!</b><button class="g ur" type="button" id="und" title="Нэг алхам буцаах (Ctrl+Z)" aria-label="Нэг алхам буцаах">${ic('undo',16)}</button><button class="g ur" type="button" id="rdo" title="Дахин хийх (Ctrl+Y)" aria-label="Дахин хийх">${ic('redo',16)}</button><button class="g" type="button" id="rs">Буцаах</button><button type="button" id="sv">Хадгалах</button></div></div><aside class="pvside" id="pvside"><button class="g pvx" type="button" id="pvx">${ic('x',16)}Хаах</button><div class="pvl">Урьдчилан харах</div><div class="pvw" id="pvw"></div></aside></div>`;
- bindAll(v);wireDz(v);paintLinks();updPrev();homeInit(v);if(restored){mark();toast('Хадгалаагүй өөрчлөлтийг сэргээлээ. Хадгалахаа мартуузай!')}showNotice(v.querySelector('.dash'));tplInit(v);loadVerify();
+ bindAll(v);wireDz(v);paintLinks();updPrev();homeInit(v);plusCard();if(restored){mark();toast('Хадгалаагүй өөрчлөлтийг сэргээлээ. Хадгалахаа мартуузай!')}showNotice(v.querySelector('.dash'));tplInit(v);loadVerify();
  const tx=v.querySelector('#tx');if(tx)tx.onclick=()=>{localStorage.tipx=1;const t0=v.querySelector('#tip');if(t0)t0.remove()};
  v.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const p=PRE.find(x=>x[0]==b.dataset.pre);Object.assign(S,p[2]);S.tchg=true;refresh(v);mark()});
  const tb=[...v.querySelectorAll('.tabs2 button[data-t]')];
@@ -221,11 +221,11 @@ function settings(v,tab){
  document.getElementById('pvx').onclick=()=>document.getElementById('pvside').classList.remove('show');
  document.getElementById('ck').onclick=ev=>{if(ev.target.closest('#cks')){try{navigator.clipboard.writeText(location.origin+'/'+me.username)}catch{}localStorage.shared=1;toast('Холбоос хуулагдлаа');updPrev()}};
  v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
-  if(S.links.length>=12)return toast('Хамгийн ихдээ 12 холбоос нэмнэ');
+  const LMAX=isPlus(me)?25:12;if(S.links.length>=LMAX)return isPlus(me)?toast('Хамгийн ихдээ 25 холбоос нэмнэ'):plusUp('Хамгийн ихдээ 12 холбоос нэмнэ. biof+ авбал 25 хүртэл нэмж болно.');
   const k=b.dataset.add;
   if(k=='bank'){if(S.links.filter(l=>l.mode=='bank').length>=3)return toast('Хамгийн ихдээ 3 данс нэмнэ');S.links.push({icon:'bank',label:'',bank:'khan',acc:'',holder:'',url:'',id:'',mode:'bank',img:'',chk:''})}
   else if(k=='hdr'){if(S.links.filter(l=>l.mode=='hdr').length>=4)return toast('Хамгийн ихдээ 4 гарчиг нэмнэ');S.links.push({icon:'hdr',label:'',url:'',id:'',mode:'hdr',img:'',chk:''});paintLinks();mark();setTimeout(()=>{const a=document.querySelectorAll('#llist .hdr input');const x=a[a.length-1];if(x){x.focus();x.scrollIntoView({block:'center'})}},60);return}
-  else if(k=='emb'){if(S.links.filter(l=>l.mode=='emb').length>=3)return toast('Хамгийн ихдээ 3 видео/дуу оруулна');S.links.push({icon:'youtube',label:'',url:'',id:'',mode:'emb',img:'',chk:''})}
+  else if(k=='emb'){if(S.links.filter(l=>l.mode=='emb').length>=(isPlus(me)?8:3))return isPlus(me)?toast('Хамгийн ихдээ 8 видео/дуу оруулна'):plusUp('Хамгийн ихдээ 3 видео/дуу оруулна. biof+ авбал 8 хүртэл.');S.links.push({icon:'youtube',label:'',url:'',id:'',mode:'emb',img:'',chk:''})}
   else S.links.push({icon:k,label:k=='web'?'':PL[k][0],url:'',id:'',mode:TPL[k]?'id':'url',img:'',chk:'',at:new Date().toISOString().slice(0,10)});paintLinks();mark();
   setTimeout(()=>{const a=document.querySelectorAll('#llist input[data-lf=url],#llist input[data-lf=id]');const x=a[a.length-1];if(x){x.focus();x.scrollIntoView({block:'center'})}},60)});
  const L=document.getElementById('llist'),LIF=document.getElementById('lif');let lt=0,lifI=-1;
@@ -282,7 +282,7 @@ const themeObj=()=>({lay:S.lay,al:S.al,mt:String(S.mt||'').trim().slice(0,50),bg
 function pObj(){
  return{id:me.id,username:S.un||'username',display_name:S.dn||S.un||'Нэр',bid:me.bid,bio:S.bi,avatar_url:S.disc&&dav()?dav():S.as.avatar,bg_url:S.as.bg,accent:S.ac,
   links:S.links.filter(l=>l.mode=='hdr'?String(l.label||'').trim():l.mode=='bank'?l.acc:linkUrl(l)).map(l=>l.mode=='hdr'?{icon:'hdr',label:l.label}:l.mode=='bank'?{icon:'bank',label:l.label,bank:l.bank,acc:l.acc,holder:l.holder}:({label:l.label||(l.mode=='emb'?'':PL[l.icon][0]),url:linkUrl(l),icon:l.icon,img:l.img,emb:l.mode=='emb'?1:0,hl:l.hl?1:0,ds:l.ds,sf:l.sf,su:l.su,at:l.at})),
-  badges:me.badges,role:me.role,views:me.views,likes:me.likes,presence_id:null,theme:themeObj()};
+  badges:me.badges,role:me.role,views:me.views,likes:me.likes,presence_id:null,plus_until:me.plus_until,plus_founder:me.plus_founder,theme:themeObj()};
 }
 function ckHTML(){
  const it=ckItems();
@@ -313,6 +313,7 @@ function xpHTML(){
 const TILES=[['c','image','Хуудсаа чимэх','Зураг, өнгө, дуу сонгоно'],['l','link','Холбоос нэмэх','Instagram, YouTube гэх мэт'],['a','user','Миний мэдээлэл','Нэр, хаяг, Discord'],['b','badge','Тэмдгүүд','Авсан тэмдгүүдээ хар']];
 function secH(){
  return`<div class="cd hello"><h3>${ic('spark',20)}Сайн уу, ${e(me.display_name||me.username||'найз')}!</h3><p class="mu" style="margin:6px 0 14px">Энд хуудсаа гараараа чимнэ. Хэн ч ойлгохоор хялбар. Зүгээр л товчнуудыг дар.</p><div class="act" style="justify-content:flex-start"><button type="button" id="tourb">${ic('play',16)}Заавар эхлүүлэх</button>${me.username?`<a href="/${e(me.username)}" target="_blank"><button type="button" class="g">${ic('eye',16)}Хуудсаа үзэх</button></a>`:''}</div></div>
+<div class="cd plusc" id="plusc" style="margin-top:14px"></div>
 <div class="cd" id="xpb" style="margin-top:14px"></div>
 <div class="cd" id="ck" style="margin-top:14px"></div>
 ${me.username?`<div class="cd" style="margin-top:14px"><h3>${ic('qr',20)}Хуудсаа хуваалцах</h3><p class="mu">QR код эсвэл бэлэн Story зургаа татаад Instagram, Facebook story-доо тавиарай.</p><div class="act" style="justify-content:flex-start"><button type="button" id="qrs">${ic('qr',16)}QR код</button><button type="button" class="g" id="shs">${ic('share',16)}Хуваалцах</button><button type="button" class="g" id="sts">${ic('story',16)}Story зураг</button><button type="button" class="g only-install" data-install="1">${ic('phone',16)}Апп суулгах</button></div></div>`:''}
@@ -330,7 +331,7 @@ async function loadStats(){
  const m={};(r.data||[]).forEach(x=>m[x.day]=x.n);
  const days=[];for(let i=13;i>=0;i--){const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);days.push([d,m[d]||0])}
  const mx=Math.max(1,...days.map(x=>x[1]));
- el.innerHTML=`<div class="stg"><div><b>${me.views}</b><span>Нийт үзэлт</span></div><div><b>${me.likes}</b><span>Нийт like</span></div><div><b>${me.followers??0}</b><span>Дагагч</span></div><div><b>${bdg(me).length}</b><span>Тэмдэг</span></div></div>${r.error?'<p class="mu">Статистик одоохондоо байхгүй.</p>':`<div class="chart">${days.map(x=>`<div class="bar" title="${x[0]}: ${x[1]}"><i style="height:${Math.max(4,x[1]/mx*100)}%"></i><small>${x[0].slice(8)}</small></div>`).join('')}</div><p class="mu" style="margin-top:8px">Сүүлийн 14 өдрийн үзэлт</p>`}${clkHTML(cr)}${folHTML(fl)}`;
+ el.innerHTML=`<div class="stg"><div><b>${me.views}</b><span>Нийт үзэлт</span></div><div><b>${me.likes}</b><span>Нийт like</span></div><div><b>${me.followers??0}</b><span>Дагагч</span></div><div><b>${bdg(me).length}</b><span>Тэмдэг</span></div></div>${r.error?'<p class="mu">Статистик одоохондоо байхгүй.</p>':`<div class="chart">${days.map(x=>`<div class="bar" title="${x[0]}: ${x[1]}"><i style="height:${Math.max(4,x[1]/mx*100)}%"></i><small>${x[0].slice(8)}</small></div>`).join('')}</div><p class="mu" style="margin-top:8px">Сүүлийн 14 өдрийн үзэлт</p>`}${clkHTML(cr,days.reduce((a,x)=>a+x[1],0))}${folHTML(fl)}`;
 }
 const TOUR=[
  {t:'Тавтай морил!',x:'Би чамд хуудсаа хэрхэн хийхийг алхам алхмаар үзүүлье. "Дараах" товчийг дарж үргэлжлүүлээрэй.'},
@@ -386,7 +387,7 @@ function applyTpl(v,theme,accent){
  const th={...TBASE,...(theme&&typeof theme=='object'?theme:{})},pic=th.pic;
  Object.assign(S,{ac:hx(accent)?accent:S.ac,tc:hx(th.tc)?th.tc:TBASE.tc,bgc:hx(th.bgc)?th.bgc:TBASE.bgc,cc:hx(th.cc)?th.cc:TBASE.cc,
   op:Math.round(clampN(th.op,.2,1,.93)*100),bl:clampN(th.bl,0,20,0),r:clampN(th.r,0,40,20),sh:oneOf(th.sh,['circle','round','square'],'circle'),
-  fx:oneOf(th.fx,NAMEFX.map(x=>x[0]),'none'),ls:oneOf(th.ls,['fill','outline','pill'],'fill'),bfx:oneOf(th.bfx,BGFX.map(x=>x[0]),'none'),frame:(()=>{const f=FRAMES.find(x=>x[0]==th.frame);return f&&(!f[2]||canIco(me))?f[0]:S.frame})(),
+  fx:oneOf(th.fx,NAMEFX.filter(x=>!x[2]||isPlus(me)).map(x=>x[0]),'none'),ls:oneOf(th.ls,['fill','outline','pill'],'fill'),bfx:oneOf(th.bfx,BGFX.map(x=>x[0]),'none'),frame:(()=>{const f=FRAMES.find(x=>x[0]==th.frame);return f&&(!f[2]||(f[2]==1&&canIco(me))||(f[2]==2&&isPlus(me)))?f[0]:S.frame})(),
   grad:!!th.grad,gn:!!th.gn,gs:!!th.gs,gb:!!th.gb,swap:!!th.swap,font:FONTS[th.font]?th.font:'def',
   picm:hx(pic)?'custom':oneOf(pic,['brand','text'],'text'),pcc:hx(pic)?pic:S.pcc,tchg:true});
  if('tw' in th)S.tw=!!th.tw;if('tl' in th)S.tl=!!th.tl;
@@ -468,12 +469,12 @@ async function exportMe(){
 
 /* Холбоос бүрийн дарсан тоо (сүүлийн 14 хоног) */
 const hk=u=>{let h=5381;for(const c of String(u))h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)};
-function clkHTML(r){
+function clkHTML(r,vt){
  if(!r||r.error)return'';
  const T={};(r.data||[]).forEach(x=>T[x.k]=(T[x.k]||0)+x.n);
  const L=(me.links||[]).filter(l=>l.url&&!l.emb).map(l=>{let u=l.url;try{u=upU(u)}catch{}return{l,n:T[hk(u)]||T[hk(l.url)]||0}}).sort((a,b)=>b.n-a.n);
  if(!L.length)return'';const mx=Math.max(1,...L.map(x=>x.n));
- return`<h3 style="margin-top:16px">${ic('link',18)} Холбоос дарсан тоо <small class="mu">(14 хоног)</small></h3><div class="clk">${L.map(x=>`<div class="clr">${plat(PL[x.l.icon]?x.l.icon:platFor(x.l.url),26)}<span>${e(x.l.label||x.l.url)}</span><i style="width:${Math.max(3,x.n/mx*100)}%"></i><b>${x.n}</b></div>`).join('')}</div>`;
+ return`<h3 style="margin-top:16px">${ic('link',18)} Холбоос дарсан тоо <small class="mu">(14 хоног)</small></h3><div class="clk">${L.map(x=>`<div class="clr">${plat(PL[x.l.icon]?x.l.icon:platFor(x.l.url),26)}<span>${e(x.l.label||x.l.url)}</span><i style="width:${Math.max(3,x.n/mx*100)}%"></i><b>${x.n}${isPlus(me)&&vt?` <small class="ctr">${Math.round(x.n/vt*1000)/10}%</small>`:''}</b></div>`).join('')}</div>${isPlus(me)?'<small class="mu">% = дарсан тоо / үзэлт (14 хоног)</small>':'<button type="button" class="lnk" data-plus="1">✦ biof+: холбоос бүрийн дарсан хувийг харах</button>'}`;
 }
 function folHTML(r){
  if(!r||r.error)return'';const L=r.data||[];
@@ -594,4 +595,23 @@ async function pushCard(){
   }catch(x){toast('Мэдэгдэл асаах боломжгүй байна: '+(x&&x.message||x))}
   pushCard()};
  c.querySelectorAll('[data-pp]').forEach(x=>x.onchange=async()=>{const p={};c.querySelectorAll('[data-pp]').forEach(y=>p[y.dataset.pp]=y.checked);const{data,error}=await sb.rpc('set_push_prefs',{p});toast(error||data!='ok'?'Хадгалж чадсангүй':'Хадгаллаа')});
+}
+
+/* ---------- biof+ карт (Нүүр таб) ---------- */
+const PST={pending:['Төлбөр хүлээж байна','warn'],claimed:['Шалгаж байна','warn'],paid:['Идэвхжсэн','ok'],rejected:['Татгалзсан','bad'],expired:['Хугацаа дууссан','']};
+async function plusCard(){
+ const c=document.getElementById('plusc');if(!c||!me)return;
+ const on=isPlus(me),dl=plusDays(me);
+ c.innerHTML=(on?`<div class="pst on"><span class="pdi">${ic('spark',20)}</span><div><b>biof+ идэвхтэй ✦</b><small>${dl>0?`Дуусах: ${e(new Date(me.plus_until).toLocaleDateString())} · ${dl} хоног үлдлээ`:'Хугацаа дууссан. 3 хоногийн дотор сунгавал бүх тохиргоо хэвээр үлдэнэ.'}</small></div>${me.plus_founder?`<span class="tag ok">${ic('trophy',12)} Үүсгэн байгуулагч</span>`:''}</div>`
+  :`<h3>${ic('spark',20)}biof+</h3><p class="mu">biof-ийг дэмжээд хуудсандаа онцгой төрх аваарай. 7 хоног 1,500₮-өөс.</p><ul class="pk">${PERKS.slice(0,4).map(x=>`<li>${ic(x[0],16)}<span>${x[1]}</span></li>`).join('')}</ul>`)+
+  `<div class="act" style="justify-content:flex-start"><button type="button" data-plus="1">${ic('spark',16)}${on?'Сунгах':'biof+ авах'}</button><button type="button" class="g" id="pgiftb">🎁 Найздаа бэлэглэх</button></div><div id="pords"></div>`;
+ c.querySelector('#pgiftb').onclick=()=>plusDlg({gift:1});
+ const old=document.querySelector('.pexp');if(old)old.remove();
+ if(on&&dl<=3){const dash=document.querySelector('.dash');if(dash)dash.insertAdjacentHTML('afterbegin',`<div class="tip warn pexp">${ic('spark',18)}<span><span>${dl>0?`biof+ ${dl} хоногийн дараа дуусна.`:'biof+-ийн хугацаа дууссан.'}</span> <span>Сунгавал үлдсэн хоног алдагдахгүй.</span></span><button type="button" data-plus="1">Сунгах</button></div>`)}
+ const L=await plusOrders();if(!L||!c.isConnected)return;
+ const now=Date.now(),open=L.filter(x=>x.user_id==me.id&&['pending','claimed'].includes(x.status)&&now-Date.parse(x.created_at)<48*36e5),hist=L.filter(x=>!open.includes(x)).slice(0,5);
+ const P=c.querySelector('#pords');if(!open.length&&!hist.length)return;
+ P.innerHTML=`<h4 class="ph4">Миний төлбөрүүд</h4>`+[...open,...hist].map(x=>{const s=PST[x.status]||['',''];return`<div class="por"><div><b>${e(x.code)}</b><small class="mu">${e((PLANS.find(p=>p[0]==x.plan)||[])[3]||x.plan)} · ${tg2(x.amount)}${x.gift_to?(x.user_id==me.id?' · 🎁 бэлэг':' · 🎁 танд бэлэглэсэн'):''}</small></div><span class="tag ${s[1]}">${s[0]}</span>${x.status=='pending'&&x.user_id==me.id&&open.includes(x)?`<button type="button" class="g" data-pay="${x.id}">Төлөх</button><button type="button" class="g" data-pcx="${x.id}" aria-label="Цуцлах">${ic('x',14)}</button>`:''}</div>`}).join('');
+ P.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{const x=L.find(y=>y.id==b.dataset.pay);plusDlg({order:x})});
+ P.querySelectorAll('[data-pcx]').forEach(b=>b.onclick=async()=>{if(!(await dlg({icon:'x',title:'Захиалгыг цуцлах уу?',body:'Төлөөгүй бол цуцалж болно. Төлсөн бол цуцлахгүй, админ шалгах хүртэл хүлээнэ үү.',ok:'Цуцлах',cancel:'Болих'})))return;const{data}=await sb.rpc('plus_cancel',{p_id:+b.dataset.pcx});toast(data=='ok'?'Цуцлагдлаа':'Цуцлах боломжгүй');plusCard()});
 }

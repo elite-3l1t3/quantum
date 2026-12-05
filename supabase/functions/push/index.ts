@@ -20,9 +20,9 @@ type Sub = { id: number; endpoint: string; p256dh: string; auth: string; lang: s
 type Row = { user_id: string; kind: string; n: number; actor: string | null; username: string | null; subs: Sub[] };
 
 const T: Record<string, any> = {
-  mn: { someone: "Хэн нэгэн", follow: (a: string, n: number) => n > 1 ? `${a} болон өөр ${n - 1} хүн таныг дагалаа` : `${a} таныг дагалаа`, like: (a: string, n: number) => n > 1 ? `${a} болон өөр ${n - 1} хүн таны хуудсанд ❤ дарлаа` : `${a} таны хуудсанд ❤ дарлаа`, verify: () => "Баяр хүргэе! Таны хуудас баталгаажлаа ✓", tf: "Шинэ дагагч", tl: "Шинэ like", tv: "Баталгаажлаа" },
-  en: { someone: "Someone", follow: (a: string, n: number) => n > 1 ? `${a} and ${n - 1} others followed you` : `${a} followed you`, like: (a: string, n: number) => n > 1 ? `${a} and ${n - 1} others liked your page ❤` : `${a} liked your page ❤`, verify: () => "Congratulations! Your page is verified ✓", tf: "New follower", tl: "New like", tv: "Verified" },
-  ru: { someone: "Кто-то", follow: (a: string, n: number) => n > 1 ? `${a} и ещё ${n - 1} подписались на вас` : `${a} подписался(ась) на вас`, like: (a: string, n: number) => n > 1 ? `${a} и ещё ${n - 1} лайкнули вашу страницу ❤` : `${a} лайкнул(а) вашу страницу ❤`, verify: () => "Поздравляем! Ваша страница подтверждена ✓", tf: "Новый подписчик", tl: "Новый лайк", tv: "Подтверждено" },
+  mn: { someone: "Хэн нэгэн", follow: (a: string, n: number) => n > 1 ? `${a} болон өөр ${n - 1} хүн таныг дагалаа` : `${a} таныг дагалаа`, like: (a: string, n: number) => n > 1 ? `${a} болон өөр ${n - 1} хүн таны хуудсанд ❤ дарлаа` : `${a} таны хуудсанд ❤ дарлаа`, verify: () => "Баяр хүргэе! Таны хуудас баталгаажлаа ✓", tf: "Шинэ дагагч", tl: "Шинэ like", tv: "Баталгаажлаа", plus: () => "biof+ идэвхжлээ ✦ Дэмжсэнд баярлалаа!", plus_gift: (a: string) => `${a} танд biof+ бэлэглэлээ 🎁`, plus_exp: () => "biof+ 3 хоногийн дараа дуусна. Сунгах уу?" },
+  en: { someone: "Someone", follow: (a: string, n: number) => n > 1 ? `${a} and ${n - 1} others followed you` : `${a} followed you`, like: (a: string, n: number) => n > 1 ? `${a} and ${n - 1} others liked your page ❤` : `${a} liked your page ❤`, verify: () => "Congratulations! Your page is verified ✓", tf: "New follower", tl: "New like", tv: "Verified", plus: () => "biof+ is active ✦ Thank you for your support!", plus_gift: (a: string) => `${a} gifted you biof+ 🎁`, plus_exp: () => "Your biof+ ends in 3 days. Renew?" },
+  ru: { someone: "Кто-то", follow: (a: string, n: number) => n > 1 ? `${a} и ещё ${n - 1} подписались на вас` : `${a} подписался(ась) на вас`, like: (a: string, n: number) => n > 1 ? `${a} и ещё ${n - 1} лайкнули вашу страницу ❤` : `${a} лайкнул(а) вашу страницу ❤`, verify: () => "Поздравляем! Ваша страница подтверждена ✓", tf: "Новый подписчик", tl: "Новый лайк", tv: "Подтверждено", plus: () => "biof+ активирован ✦ Спасибо за поддержку!", plus_gift: (a: string) => `${a} подарил(а) вам biof+ 🎁`, plus_exp: () => "biof+ закончится через 3 дня. Продлить?" },
 };
 const clip = (s: unknown, n: number) => String(s ?? "").replace(/[\u0000-\u001f]/g, " ").slice(0, n);
 
@@ -46,8 +46,8 @@ Deno.serve(async (req) => {
     for (const r of rows) {
       for (const s of r.subs || []) {
         const L = T[s.lang] || T.mn, a = clip(r.actor, 40) || L.someone;
-        const body = r.kind === "follow" ? L.follow(a, r.n) : r.kind === "like" ? L.like(a, r.n) : L.verify();
-        const title = "biof · " + (r.kind === "follow" ? L.tf : r.kind === "like" ? L.tl : L.tv);
+        const body = r.kind === "follow" ? L.follow(a, r.n) : r.kind === "like" ? L.like(a, r.n) : r.kind === "plus" ? L.plus() : r.kind === "plus_gift" ? L.plus_gift(a) : r.kind === "plus_exp" ? L.plus_exp() : L.verify();
+        const title = r.kind.startsWith("plus") ? "biof+" : "biof · " + (r.kind === "follow" ? L.tf : r.kind === "like" ? L.tl : L.tv);
         const url = r.kind === "verify" && r.username ? "/" + r.username : "/settings";
         try {
           await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },

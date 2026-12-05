@@ -35,17 +35,17 @@ const rows = await rpc('push_take', { p_limit: 300 });
 if (!rows || !rows.length) { console.log('Илгээх мэдэгдэл алга'); process.exit(0); }
 
 const T = {
-  mn: { someone: 'Хэн нэгэн', follow: (a, n) => n > 1 ? `${a} болон өөр ${n - 1} хүн таныг дагалаа` : `${a} таныг дагалаа`, like: (a, n) => n > 1 ? `${a} болон өөр ${n - 1} хүн таны хуудсанд ❤ дарлаа` : `${a} таны хуудсанд ❤ дарлаа`, verify: () => 'Баяр хүргэе! Таны хуудас баталгаажлаа ✓', tf: 'Шинэ дагагч', tl: 'Шинэ like', tv: 'Баталгаажлаа' },
-  en: { someone: 'Someone', follow: (a, n) => n > 1 ? `${a} and ${n - 1} others followed you` : `${a} followed you`, like: (a, n) => n > 1 ? `${a} and ${n - 1} others liked your page ❤` : `${a} liked your page ❤`, verify: () => 'Congratulations! Your page is verified ✓', tf: 'New follower', tl: 'New like', tv: 'Verified' },
-  ru: { someone: 'Кто-то', follow: (a, n) => n > 1 ? `${a} и ещё ${n - 1} подписались на вас` : `${a} подписался(ась) на вас`, like: (a, n) => n > 1 ? `${a} и ещё ${n - 1} лайкнули вашу страницу ❤` : `${a} лайкнул(а) вашу страницу ❤`, verify: () => 'Поздравляем! Ваша страница подтверждена ✓', tf: 'Новый подписчик', tl: 'Новый лайк', tv: 'Подтверждено' }
+  mn: { someone: 'Хэн нэгэн', follow: (a, n) => n > 1 ? `${a} болон өөр ${n - 1} хүн таныг дагалаа` : `${a} таныг дагалаа`, like: (a, n) => n > 1 ? `${a} болон өөр ${n - 1} хүн таны хуудсанд ❤ дарлаа` : `${a} таны хуудсанд ❤ дарлаа`, verify: () => 'Баяр хүргэе! Таны хуудас баталгаажлаа ✓', tf: 'Шинэ дагагч', tl: 'Шинэ like', tv: 'Баталгаажлаа', plus: () => 'biof+ идэвхжлээ ✦ Дэмжсэнд баярлалаа!', plus_gift: a => `${a} танд biof+ бэлэглэлээ 🎁`, plus_exp: () => 'biof+ 3 хоногийн дараа дуусна. Сунгах уу?' },
+  en: { someone: 'Someone', follow: (a, n) => n > 1 ? `${a} and ${n - 1} others followed you` : `${a} followed you`, like: (a, n) => n > 1 ? `${a} and ${n - 1} others liked your page ❤` : `${a} liked your page ❤`, verify: () => 'Congratulations! Your page is verified ✓', tf: 'New follower', tl: 'New like', tv: 'Verified', plus: () => 'biof+ is active ✦ Thank you for your support!', plus_gift: a => `${a} gifted you biof+ 🎁`, plus_exp: () => 'Your biof+ ends in 3 days. Renew?' },
+  ru: { someone: 'Кто-то', follow: (a, n) => n > 1 ? `${a} и ещё ${n - 1} подписались на вас` : `${a} подписался(ась) на вас`, like: (a, n) => n > 1 ? `${a} и ещё ${n - 1} лайкнули вашу страницу ❤` : `${a} лайкнул(а) вашу страницу ❤`, verify: () => 'Поздравляем! Ваша страница подтверждена ✓', tf: 'Новый подписчик', tl: 'Новый лайк', tv: 'Подтверждено', plus: () => 'biof+ активирован ✦ Спасибо за поддержку!', plus_gift: a => `${a} подарил(а) вам biof+ 🎁`, plus_exp: () => 'biof+ закончится через 3 дня. Продлить?' }
 };
 const clip = (s, n) => String(s || '').replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
 const gone = [], err = []; let sent = 0;
 for (const r of rows) {
   for (const s of r.subs || []) {
     const L = T[s.lang] || T.mn, a = clip(r.actor, 40) || L.someone;
-    const body = r.kind === 'follow' ? L.follow(a, r.n) : r.kind === 'like' ? L.like(a, r.n) : L.verify();
-    const title = 'biof · ' + (r.kind === 'follow' ? L.tf : r.kind === 'like' ? L.tl : L.tv);
+    const body = r.kind === 'follow' ? L.follow(a, r.n) : r.kind === 'like' ? L.like(a, r.n) : r.kind === 'plus' ? L.plus() : r.kind === 'plus_gift' ? L.plus_gift(a) : r.kind === 'plus_exp' ? L.plus_exp() : L.verify();
+    const title = r.kind.startsWith('plus') ? 'biof+' : 'biof · ' + (r.kind === 'follow' ? L.tf : r.kind === 'like' ? L.tl : L.tv);
     const url = r.kind === 'verify' && r.username ? '/' + r.username : '/settings';
     const payload = JSON.stringify({ t: clip(title, 60), b: clip(body, 180), u: url, tag: 'biof-' + r.kind });
     try {
