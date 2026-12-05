@@ -516,3 +516,18 @@ v15.sql (локал Postgres дээр v8→v15, 2 удаа ажиллуулж т
 - iPhone: зөвхөн нүүр дэлгэцэнд суулгасан (PWA) үед ажиллана (iOS 16.4+).
 - SEO статик профайл хүмүүст харагдахгүй: эхлээд skeleton, 4 сек-ээс удаавал л статик гарна (CSS main.seo).
 Хувилбар: V='29', version.json 29, sw 'biof-sw-30'.
+
+
+34. V26 (2026-12-05) — АЮУЛГҮЙ БАЙДЛЫН АУДИТ (SQL: _dev/v19.sql, v18-ийн дараа)
+-----------------------------------------------------------------------------
+Шалгасан, асуудалгүй: бүх HTML-д хэрэглэгчийн өгөгдөл e()-ээр escape, URL safe()/cu()/okImg, өнгө hx(), embed regex, toast textContent,
+  SEO build (esc + JSON-LD </ escape + username regex), frame-busting (core.js эхэнд), git түүхэнд зөвхөн anon түлхүүр.
+  Халдлагын тест: 20+ XSS payload-тай профайл (scratchpad t36) — нэг ч ажиллаагүй.
+Зассан:
+  - v19: storage зөвхөн зураг/видео/дуу (bucket allowed_mime_types + media_ok өргөтгөлийн allowlist; html/svg/js хориглоно). mov (iPhone) зөвшөөрнө.
+  - v19: flag_profile автоматаар нуухад 24 цагаас дээш настай, хориглогдоогүй бүртгэлийг л тоолно.
+  - v19: search_path-гүй SECURITY DEFINER функцуудад автоматаар search_path=public.
+  - v19: RLS — likes (зөвхөн өөрийнхөө), views_daily (эзэн/админ), site (админ), reserved (хаалттай). Тайланд tables_without_rls.
+  - JS: PL/GL/HOST/TPL/FONTS/BANK* /ERR prototype-гүй (constructor/__proto__ түлхүүрээс хамгаална). upload extOf: mov, audio/mp3.
+  - CSP: upgrade-insecure-requests. seo.yml: pages:write эрх хассан.
+Хувилбар: V='30', version.json 30, sw 'biof-sw-31'.

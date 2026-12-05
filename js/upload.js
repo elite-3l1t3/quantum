@@ -21,7 +21,7 @@ async function fitImage(src,max,lim){
  return b;
 }
 const pathOf=u=>((u||'').split('/media/')[1]||'').split('?')[0];
-const extOf=t=>({'image/webp':'webp','image/jpeg':'jpg','image/png':'png','image/gif':'gif','video/webm':'webm','video/mp4':'mp4','audio/webm':'webm','audio/ogg':'ogg','audio/mpeg':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac','audio/wav':'wav','audio/x-wav':'wav'})[(t||'').split(';')[0]];
+const extOf=t=>({'image/webp':'webp','image/jpeg':'jpg','image/png':'png','image/gif':'gif','video/webm':'webm','video/mp4':'mp4','video/quicktime':'mov','audio/mp3':'mp3','audio/webm':'webm','audio/ogg':'ogg','audio/mpeg':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac','audio/wav':'wav','audio/x-wav':'wav'})[(t||'').split(';')[0]];
 /* Supabase Storage руу хуулах. body нь Blob, kind = avatar|bg|video|music|cursor|lk */
 async function putFile(kind,body,ct){
  ct=(ct||body.type||'application/octet-stream').split(';')[0];

@@ -175,3 +175,6 @@ function bankSvg(k,s=36){
 
 /* Хулганы мөр (профайл дээр, зөвхөн хулгана/тачпад) */
 const TRAILS=[['none','Байхгүй'],['sparkle','Гялбаа'],['hearts','Зүрх'],['stars','Од'],['bubbles','Бөмбөлөг']];
+/* Аюулгүй байдал: хэрэглэгчийн өгөгдлөөр (icon, bank, font, hostname) хайдаг объектуудыг prototype-гүй болгоно —
+   "constructor", "__proto__" гэх мэт түлхүүр ирэхэд Object-ийн функц буцаахгүй. */
+[PL,GL,HOST,TPL,FONTS,BANKMARK,BANKLOGO,BANKFULL].forEach(o=>Object.setPrototypeOf(o,null));

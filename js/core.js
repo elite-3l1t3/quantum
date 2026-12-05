@@ -213,3 +213,4 @@ async function banPage(v){
    if(error)return toast(error.message);
    if(data=='ok'){toast('Хүсэлт илгээгдлээ. Админ шалгана.');banPage(v)}else toast(ERR[data]||String(data))}}
 }
+Object.setPrototypeOf(ERR,null);
