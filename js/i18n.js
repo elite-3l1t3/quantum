@@ -499,7 +499,22 @@ const I18N=[
 ["Шинэ имэйлээ бичнэ үү. Тэр хаяг руу 4 оронтой код очно.", "Enter your new email. A 4-digit code will be sent there.", "Введите новый email. На него придёт 4-значный код."],
 ["Код илгээх", "Send code", "Отправить код"],
 ["Шинэ имэйлээ шалгана уу", "Check your new email", "Проверьте новый email"],
-["Код", "Code", "Код"]
+["Код", "Code", "Код"],
+["Үнэгүй · Нууц үггүй · 1 минут", "Free · No password · 1 minute", "Бесплатно · Без пароля · 1 минута"],
+["Энгийн 3 алхам", "3 simple steps", "3 простых шага"],
+["Нэг минутад хуудсаа бэлэн болгоно.", "Get your page ready in a minute.", "Страница готова за минуту."],
+["Боломжууд", "Features", "Возможности"],
+["Хуудсаа өөрийнхөөрөө, хүссэнээрээ чимээрэй.", "Make your page truly yours.", "Оформите страницу так, как хотите."],
+["Олны дуртай", "Most loved", "Самые популярные"],
+["Хамгийн их үзэлттэй, идэвхтэй хуудсууд.", "The most viewed and active pages.", "Самые просматриваемые и активные страницы."],
+["Асуулт хариулт", "Q&A", "Вопросы и ответы"],
+["Хариултаа олохгүй бол support@biof.site хаягаар бичээрэй.", "Can't find your answer? Write to support@biof.site.", "Не нашли ответ? Напишите на support@biof.site."],
+["Үнэгүй юу?", "Is it free?", "Это бесплатно?"],
+["Тийм, biof бүрэн үнэгүй. Хүсвэл сайн дураараа дэмжиж болно.", "Yes, biof is completely free. You can support it voluntarily if you like.", "Да, biof полностью бесплатный. При желании можно поддержать добровольно."],
+["Discord-оороо эсвэл имэйлээрээ нэвтэрнэ. Имэйл сонговол таны хаяг руу богино код очно. Нууц үг санах шаардлагагүй.", "Sign in with Discord or email. With email, a short code is sent to you. No password to remember.", "Войдите через Discord или email. Для email придёт короткий код. Пароль запоминать не нужно."],
+["Instagram, YouTube, TikTok, Discord-оо нэг хуудсанд цуглуулна.", "Collect Instagram, YouTube, TikTok and Discord on one page.", "Соберите Instagram, YouTube, TikTok и Discord на одной странице."],
+["Хуудсандаа гоё зураг, өөрийн бичвэр, GIF оруулна.", "Add beautiful images, your own text and GIFs.", "Добавляйте красивые фото, свой текст и GIF."],
+["Өнгө, фонт, дэвсгэрээ өөрөө сонгож хуудсаа чимнэ.", "Pick your own colours, font and background.", "Выбирайте цвета, шрифт и фон сами."]
 ];
 if(LANG!='mn'){
  const IX=LANG=='ru'?2:1,M=new Map();I18N.forEach(r=>M.set(r[0],r[IX]));
