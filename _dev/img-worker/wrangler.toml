@@ -1,0 +1,12 @@
+name = "biof-img"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+routes = [{ pattern = "img.biof.site", custom_domain = true }]
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "biof-media"
+
+[vars]
+# Supabase-ийн НИЙТИЙН (anon) түлхүүр — js/core.js доторх SB_KEY-тэй ижил. Нууц биш.
+SUPABASE_ANON = ""

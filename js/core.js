@@ -26,14 +26,36 @@ const $=s=>document.querySelector(s), app=$('#app');
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=u=>/^(https?:\/\/|mailto:)/i.test(u||'')?u:'#';
 const MEDIA=SB_URL+'/storage/v1/object/public/media/';
-const OKH=[MEDIA,'https://cdn.discordapp.com/'];
+/* Зураг/файл хадгалах 2 дахь газар: Cloudflare R2 (img.biof.site, _dev/img-worker). Ажиллаж байвал шинэ файлууд тийшээ очно
+   (үнэгүй 10GB, татахад төлбөргүй → Supabase-ийн хязгаар хэмнэнэ). R2 дээрх файлын нэр r_, lr_, vr_-ээр эхэлнэ. */
+const IMGH='https://img.biof.site',MEDIA_R=IMGH+'/media/';
+const isR=p=>/(^|\/)(r|lr|vr)_[^/]*$/.test(String(p||'').split('?')[0]);
+const mUrl=(id,n)=>(isR(n)?MEDIA_R:MEDIA)+id+'/'+n;
+let r2ok=null;
+async function r2On(){if(r2ok!==null)return r2ok;try{const c=sessionStorage.r2;if(c)return r2ok=c=='1'}catch{}
+ try{const r=await Promise.race([fetch(IMGH+'/health',{cache:'no-store'}),new Promise((_,j)=>setTimeout(()=>j(0),4000))]);r2ok=!!r.ok}catch{r2ok=false}
+ try{sessionStorage.r2=r2ok?'1':'0'}catch{}return r2ok}
+async function r2(path,opt={}){const{data:{session}}=await sb.auth.getSession();return fetch(IMGH+path,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+(session&&session.access_token||'')}})}
+const store={
+ async list(uid){const out=[];try{const{data}=await sb.storage.from('media').list(uid,{limit:100});(data||[]).forEach(f=>out.push({name:f.name,size:f.metadata&&f.metadata.size,url:MEDIA+uid+'/'+f.name}))}catch{}
+  if(await r2On())try{const r=await r2('/list/'+encodeURIComponent(uid));if(r.ok)(await r.json()).forEach(f=>out.push({name:f.name,size:f.size,url:MEDIA_R+uid+'/'+f.name}))}catch{}
+  return out},
+ async rm(paths){paths=[...new Set(paths.filter(Boolean).map(p=>String(p).split('?')[0]))];const a=paths.filter(p=>!isR(p)),b=paths.filter(isR);
+  if(a.length)await sb.storage.from('media').remove(a).catch(()=>{});
+  if(b.length&&await r2On())await r2('/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paths:b})}).catch(()=>{})},
+ async purge(uid){for(let k=0;k<10;k++){const f=await store.list(uid);if(!f.length)break;await store.rm(f.map(x=>uid+'/'+x.name));if(f.length<100)break}}
+};;
+const OKH=[MEDIA,MEDIA_R,'https://cdn.discordapp.com/'];
 const cu=u=>u=='/icon-512.png'?u:OKH.some(x=>(u||'').startsWith(x))&&/^https?:\/\/[^\s"'()\\]+$/i.test(u)?u:'';
 /* Холбоосын өөрийн дүрс: links[].img = "lk_xxxxxxxx.webp?v=..." (эзэмшигчийн хавтсанд) */
-const LKIMG=/^lk_[a-z0-9]{8}\.(webp|png|jpg|gif)(\?v=\d{1,15})?$/;
-const limg=(p,l)=>l&&l.img&&p&&p.id&&LKIMG.test(l.img)?MEDIA+p.id+'/'+l.img:'';
+/* Төрсөн өдөр (сар-өдөр, он хадгалахгүй) */
+const BDRX=/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const bdToday=t=>{if(!t||!BDRX.test(t.bd||''))return false;try{return new Intl.DateTimeFormat('en-CA',{timeZone:typeof tzOk=='function'&&tzOk(t.tz)?t.tz:'Asia/Ulaanbaatar',month:'2-digit',day:'2-digit'}).format(new Date())==t.bd}catch{return false}};
+const LKIMG=/^l[kr]_[a-z0-9]{8}\.(webp|png|jpg|gif)(\?v=\d{1,15})?$/;
+const limg=(p,l)=>l&&l.img&&p&&p.id&&LKIMG.test(l.img)?mUrl(p.id,l.img):'';
 /* Видео блок: links[].vid = "vb_xxxxxxxx.webm?v=..." (эзэмшигчийн хавтсанд) */
-const VBRX=/^vb_[a-z0-9]{8}\.(webm|mp4)(\?v=\d{1,15})?$/;
-const vsrc=(p,l)=>l&&l.vid&&p&&p.id&&VBRX.test(l.vid)?MEDIA+p.id+'/'+l.vid:'';
+const VBRX=/^v[br]_[a-z0-9]{8}\.(webm|mp4)(\?v=\d{1,15})?$/;
+const vsrc=(p,l)=>l&&l.vid&&p&&p.id&&VBRX.test(l.vid)?mUrl(p.id,l.vid):'';
 const BLK=['txt','pic','vid'];
 const canIco=p=>!!p&&(p.role=='admin'||(p.badges||[]).some(x=>String(x).toLowerCase()=='verified'));
 /* Discord төлөв (Lanyard) түр засвартай. Засвар дуусвал true болго. */
@@ -63,8 +85,8 @@ async function loadMe(){
 }
 const LGN={mn:'MN',en:'EN',ru:'RU'};
 /* Үйлчилгээний нөхцөл / Нууцлалын бодлогын хувилбар. Баримтыг өөрчлөх бүрд нэмэгдүүлж, TERMS_CHANGES-д товч бичнэ. */
-const TERMS_VER=2,TERMS_DATE='2026-11-20';
-const TERMS_CHANGES=['Бүртгүүлэхэд зөвшөөрлөө чагтлах ба таны зөвшөөрлийг (огноо, хувилбар) хадгална','Мэдээлэл Монголоос гадуурх серверт (Supabase) хадгалагддаг тухай','16 хүрээгүй бол эцэг эх, асран хамгаалагчийн зөвшөөрөл','Мэдээлэл алдагдвал мэдэгдэх, таны эрх, хэрхэн гомдол гаргах'];
+const TERMS_VER=3,TERMS_DATE='2026-12-15';
+const TERMS_CHANGES=['Шинэ зураг, видео, дуу Cloudflare (R2) дээр хадгалагдана','Төрсөн өдөр (сар, өдөр) оруулбал нийтэд харагдана','Тэмдэг бүр зөвхөн харагдах байдлын гоёлтой (давуу эрх биш)','Шинэ хэрэглэгч хуудасны хаягаа заавал сонгоно'];
 /* Нэвтэрсэн хэрэглэгч шинэ нөхцөлийг зөвшөөрөөгүй бол асууна (хуулийн шаардлага). SQL (v14) байхгүй бол асуухгүй. */
 /* Зөвшөөрлийн чагт дутуу бол цонхон дотроо улаан анхааруулга (toast цонхны ард нуугдахгүй) */
 function cnErr(root){
@@ -78,10 +100,9 @@ function cnErr(root){
 async function nameCheck(){
  if(!me||me.username||me.banned||document.querySelector('.ndlg')||document.body.dataset.p=='doc')return;
  if(document.querySelector('.tdlg,.lgd,.tour')){setTimeout(()=>nameCheck(),900);return}
- try{if(sessionStorage.nameLater)return}catch{}
  const d=document.createElement('div');d.className='dlgb ndlg';let ok=false,t=0;
  const sug=String((user&&user.user_metadata&&(user.user_metadata.user_name||user.user_metadata.name||user.user_metadata.full_name))||(user&&user.email||'').split('@')[0]||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20);
- d.innerHTML=`<div class="dlg lgbox" role="dialog" aria-modal="true" aria-labelledby="ndt"><div class="dlgi">${ic('user',26)}</div><h3 id="ndt">Хуудасныхаа хаягийг сонгоорой</h3><p class="mu">Таны хуудасны хаяг: <b>biof.site/таны-нэр</b>. Энэ хаягаар найзууд чинь хуудсыг тань олно.</p><div class="lgu"><span>biof.site/</span><input id="nun" maxlength="20" placeholder="таны нэр" autocomplete="off" autocapitalize="none" spellcheck="false" value="${e(sug.length>=3?sug:'')}"></div><small class="lgst mu" id="nst">Зөвхөн англи жижиг үсэг, тоо, _ (3-20 тэмдэгт)</small><div class="act dla"><button type="button" class="g" id="nlt">Дараа</button><button type="button" id="nok" disabled>Энэ нэрийг авах</button></div><small class="mu" style="display:block;margin-top:10px">Нэрээ 7 хоногт нэг удаа сольж болно.</small></div>`;
+ d.innerHTML=`<div class="dlg lgbox" role="dialog" aria-modal="true" aria-labelledby="ndt"><div class="dlgi">${ic('user',26)}</div><h3 id="ndt">Хуудасныхаа хаягийг сонгоно уу</h3><p class="mu">Үргэлжлүүлэхийн тулд хаягаа заавал сонгоно уу. Энэ хаягаар найзууд чинь хуудсыг тань олно.</p><div class="lgu"><span>biof.site/</span><input id="nun" maxlength="20" placeholder="таны нэр" autocomplete="off" autocapitalize="none" spellcheck="false" value="${e(sug.length>=3?sug:'')}"></div><small class="lgst mu" id="nst">Зөвхөн англи жижиг үсэг, тоо, _ (3-20 тэмдэгт)</small><div class="nsg" id="nsg" hidden><span class="mu">Сул нэрүүд:</span></div><div class="act dla"><button type="button" class="g" id="nlt">Гарах</button><button type="button" id="nok" disabled>Энэ нэрийг авах</button></div><small class="mu" style="display:block;margin-top:10px">Нэрээ 7 хоногт нэг удаа сольж болно.</small></div>`;
  document.body.append(d);
  const i=d.querySelector('#nun'),st=d.querySelector('#nst'),b=d.querySelector('#nok');
  const set=(c,h)=>{st.className='lgst '+c;st.innerHTML=h;b.disabled=!ok};
@@ -91,7 +112,11 @@ async function nameCheck(){
   t=setTimeout(async()=>{const{data}=await sb.rpc('username_status',{u});if(u!=i.value)return;ok=data=='available';set(ok?'okk':'bad2',ok?ic('check',14)+' biof.site/'+e(u)+' сул байна':e(ERR[data]||'Энэ нэрийг авах боломжгүй'))},350)};
  i.oninput=()=>{i.value=i.value.toLowerCase().replace(/[^a-z0-9_]/g,'');chk()};
  i.onkeydown=ev=>{if(ev.key=='Enter'&&!b.disabled)b.click()};
- d.querySelector('#nlt').onclick=()=>{try{sessionStorage.nameLater=1}catch{}d.classList.add('out');setTimeout(()=>d.remove(),180);toast('Хаягаа дараа нь "Миний самбар → Миний мэдээлэл" хэсгээс сонгож болно.')};
+ d.querySelector('#nlt').onclick=async()=>{try{await pushOff()}catch{}await sb.auth.signOut();go('/')};
+ /* Сул нэрийн санал (3 хүртэл) */
+ (async()=>{const b0=sug.length>=3?sug.slice(0,15):'user',r=()=>Math.floor(10+Math.random()*89),c=[...new Set([sug.length>=3?sug:'',b0+'_mn',b0+r(),b0+'_'+r()+r()].filter(x=>/^[a-z0-9_]{3,20}$/.test(x)))].slice(0,4);
+  const ok2=(await Promise.all(c.map(u=>sb.rpc('username_status',{u}).then(x=>x.data=='available'?u:null).catch(()=>null)))).filter(Boolean).slice(0,3);
+  const g=d.querySelector('#nsg');if(!g||!ok2.length)return;g.hidden=false;ok2.forEach(u=>{const x=document.createElement('button');x.type='button';x.className='g sm';x.textContent=u;x.onclick=()=>{i.value=u;chk();i.focus()};g.append(x)})})();
  b.onclick=async()=>{if(!ok||!cool('claim',1500))return;b.disabled=true;b.innerHTML='<span class="spin sm"></span>Хадгалж байна…';
   const{data,error}=await sb.rpc('claim_username',{u:i.value});
   if(error||data!='ok'){ok=false;set('bad2',e(error?error.message:(ERR[data]||String(data))));b.textContent='Энэ нэрийг авах';return}

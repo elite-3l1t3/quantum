@@ -598,3 +598,16 @@ v15.sql (локал Postgres дээр v8→v15, 2 удаа ажиллуулж т
   хэрэглэгч байхгүй бол) жишээ хуудсыг харуулна.
 - SEO: гарчиг "Нэр (@user) · biof", тайлбар = bio-ийн эхний ~155 тэмдэгт (cutW, үгийн дундуур тасдахгүй). Профайл нээгдэхэд setMeta()
   meta description/og-г шинэчилж, өөр хуудас руу шилжихэд буцаана. Анимацитай гарчиг bot-д (isBot) ажиллахгүй.
+
+40. V33 — тэмдгийн гоёл, төрсөн өдөр, R2, XSS (2026-12-15)
+- Тэмдгийн гоёл: icons.js FRAMES/NAMEFX-ийн 3 дахь утга (lock): 0 бүгдэд, 1 баталгаажсан, 'og'/'vip'/... тухайн тэмдэгтэй хүнд.
+  bOK(p,lock), lockLbl(lock), perksOf(badge). Сервер: v24.sql biof_profile_guard (fmap/xmap, biof_perk_ok). Зөвхөн харагдах байдал.
+- Төрсөн өдөр: theme.bd = "MM-DD" (BDRX, bdToday в core.js). Онцлох тэмдэг: theme.pb (card.js .pbd).
+- Шинэ хэрэглэгч: nameCheck() заавал (Дараа товч алга, "Гарах" л бий), сул нэрийн санал (.nsg). Профайл хуудсан дээр ч гарна.
+- Файл хадгалах: store.list/rm/purge (core.js) — Supabase + Cloudflare R2 (img.biof.site, _dev/img-worker). R2 файлын нэр r_, lr_, vr_.
+  putFile R2 ажиллахгүй бол Supabase руу. Worker deploy: .github/workflows/img-worker.yml (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID).
+- XSS: v24.sql biof_clean_links/biof_clean_theme — javascript:/data:/vbscript: хасна; холбоос https/http/mailto; img/vid нэр эсвэл https.
+  build.mjs: .replace(..., () => head) — "$'" орлуулалтын алдаа засагдсан.
+- login-code функц deploy: .github/workflows/functions.yml (SUPABASE_ACCESS_TOKEN), RESEND_KEY-г хүчинтэй бол функцийн нууц болгоно.
+- Шалгалт: .github/workflows/health.yml (гараар) — функц, Resend түлхүүр, SQL.
+- TERMS_VER=3 (2026-12-15).

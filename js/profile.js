@@ -163,6 +163,8 @@ async function profile(v,name){
  if(t.tw){const el=v.querySelector('#bio'),s=p.bio||'';let i=0;const iv=setInterval(()=>{if(!el||!el.isConnected){clearInterval(iv);return}el.textContent=s.slice(0,++i);if(i>=s.length)clearInterval(iv)},40)}
  if(t.tl&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const c=v.querySelector('#pcard');if(c)tilt(c,t.tlm)}
  let lc=+p.likes;
+ /* Төрсөн өдөр: өнөөдөр бол нэг удаа конфетти */
+ if(bdToday(p.theme)&&!RM){let k2='bd'+(p.id||p.username);try{if(!sessionStorage[k2]){sessionStorage[k2]=1;const a=document.querySelector('#pcard .av');if(a)setTimeout(()=>{confetti(a,k.ac);setTimeout(()=>confetti(a,k.ac),350)},700)}}catch{}}
  $('#lk').onclick=async()=>{
   const was0=!$('#lk').classList.contains('g');if(!was0&&(demo||user)&&!RM)confetti($('#lk'),k.ac);
   const b=$('#lk'),c=$('#lc');

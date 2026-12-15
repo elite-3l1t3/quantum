@@ -13,7 +13,7 @@ const MAN = path.join(ROOT, '_dev/seo/pages.json');
 const MEDIA = SB + '/storage/v1/object/public/media/';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const okImg = u => typeof u === 'string' && (u.startsWith(MEDIA) || u.startsWith('https://cdn.discordapp.com/')) && /^https:\/\/[^\s"'<>()\\]+$/.test(u) ? u : '';
+const okImg = u => typeof u === 'string' && (u.startsWith(MEDIA) || u.startsWith('https://img.biof.site/media/') || u.startsWith('https://cdn.discordapp.com/')) && /^https:\/\/[^\s"'<>()\\]+$/.test(u) ? u : '';
 const okUrl = u => typeof u === 'string' && /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : '';
 
 async function get(q) {
@@ -72,9 +72,9 @@ function page(p, rel) {
   const loc = p.theme && typeof p.theme.loc === 'string' ? p.theme.loc.slice(0, 30) : '';
   const body = `<div id="app"><main class="seo"><article class="seoc"><img class="av" src="${esc(img)}" alt="${esc(name)}" width="96" height="96" fetchpriority="high"><h1>${esc(name)}</h1>${st ? `<p class="seos">${esc(st)}</p>` : ''}<p class="seou">@${esc(p.username)} · biof.site/${esc(p.username)}${loc ? ' · ' + esc(loc) : ''}</p>${bio ? `<p class="seob">${esc(bio)}</p>` : ''}${txts.map(t => `<p class="seob">${esc(t)}</p>`).join('')}<ul class="seol">${links.map(l => `<li><a href="${esc(l.url)}" rel="nofollow noopener" target="_blank">${esc(l.label || l.url)}</a>${l.ds ? `<small>${esc(String(l.ds).slice(0, 60))}</small>` : ''}</li>`).join('')}</ul>${ab.length ? `<p class="seoa">${ab.map(esc).join(' · ')}</p>` : ''}<p class="seoi">${esc(name)} — biof дээрх хуудас. Instagram, TikTok, YouTube зэрэг бүх холбоос нэг дор.</p></article>${rel.length ? `<nav class="seor" aria-label="Бусад хуудсууд"><h2>Бусад хуудсууд</h2>${rel.map(r => `<a href="/${esc(r.username)}/">${esc(r.display_name || r.username)}</a>`).join('')}</nav>` : ''}<p class="seof"><a href="/">biof — өөрийн хуудсаа үнэгүй үүсгэх</a> · <a href="/leaderboard">Тэргүүлэгчид</a></p></main></div>`;
   return base
-    .replace(/<title>[^<]*<\/title>/, head)
+    .replace(/<title>[^<]*<\/title>/, () => head) // функц: bio доторх "$'" г.м тэмдэгтийг орлуулах загвар гэж ойлгохгүй
     .replace(/<meta name="description"[^>]*>/, '')
-    .replace('<div id="app"></div>', body);
+    .replace('<div id="app"></div>', () => body);
 }
 
 const LM = {};

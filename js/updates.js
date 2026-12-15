@@ -1,6 +1,15 @@
 /* Шинэчлэлт: шинэ боломж, засвар, аюулгүй байдал. Өгөгдлийн сан ашиглахгүй (квот 0).
    Шинэ хувилбар гаргах бүрд ЭХЭНД нь нэмнэ. [төрөл, mn, en, ru]; төрөл: new | fix | sec | legal */
 const UPDATES=[
+{d:'2026-12-15',v:'v33',t:['Тэмдгийн гоёл, төрсөн өдөр, аюулгүй байдал','Badge looks, birthdays, security','Оформление значков, дни рождения, безопасность'],i:[
+ ["new", "Тэмдэг бүр өөрийн онцгой гоёлтой боллоо: OG, VIP, Бүтээгч, Алдаа олсон зэрэг тэмдэгт тусгай хүрээ, нэрний эффект. Зөвхөн харагдах байдал, давуу эрх биш", "Every badge now has its own special look: OG, VIP, Creator, Bug hunter and more unlock unique frames and name effects. Cosmetic only, no advantages", "У каждого значка теперь своё оформление: OG, VIP, Автор, Охотник за багами и другие открывают особые рамки и эффекты имени. Только внешний вид, без преимуществ"],
+ ["new", "Төрсөн өдөр: тухайн өдөр хуудсан дээр баярын тэмдэг, конфетти гарна", "Birthday: your page shows a celebration badge and confetti on the day", "День рождения: в этот день на странице появляются праздничный значок и конфетти"],
+ ["new", "Дуртай тэмдгээ нэрнийхээ доор онцолж харуулах", "Feature your favourite badge under your name", "Покажите избранный значок под именем"],
+ ["new", "Шинэ хэрэглэгч хуудасныхаа хаягийг заавал сонгоно, сул нэрүүдийг санал болгоно", "New users must choose their page address, with available names suggested", "Новые пользователи обязательно выбирают адрес страницы, свободные имена подсказываются"],
+ ["new", "Зураг, видео, дуу хадгалах шинэ газар (Cloudflare R2) — илүү хурдан, илүү их зай", "New storage for images, videos and music (Cloudflare R2): faster, with more space", "Новое хранилище для фото, видео и музыки (Cloudflare R2): быстрее и больше места"],
+ ["fix", "Аюулгүй байдал: javascript: зэрэг аюултай холбоосыг сервер дээр цэвэрлэдэг боллоо (XSS хамгаалалт)", "Security: dangerous links such as javascript: are now removed on the server (XSS protection)", "Безопасность: опасные ссылки вроде javascript: теперь удаляются на сервере (защита от XSS)"],
+ ["fix", "Нүүр хуудаснаас шар жижиг гарчгуудыг хасаж, илүү цэвэрхэн болголоо", "Removed the small yellow labels from the home page for a cleaner look", "Убраны маленькие жёлтые подписи с главной: стало чище"],
+ ["fix", "Bio-д $ тэмдэг байхад Google-д зориулсан хуудас эвдэрдэг алдааг засав", "Fixed search pages breaking when a bio contained the $ sign", "Исправлена поломка страниц для поиска, если в био был знак $"]]},
 {d:'2026-12-06',v:'v32',t:['Шинэ нүүр хуудас','New home page','Новая главная'],i:[
  ["new", "Нүүр хуудас шинэ, цэгцтэй бүтэцтэй боллоо: хэсэг бүр гарчиг, товч тайлбартай", "The home page has a new, tidier layout: every section has a title and a short explanation", "Главная страница стала аккуратнее: у каждого раздела заголовок и короткое описание"],
  ["new", "\"Яаж ажилладаг вэ?\" 3 алхам хажуу хажуудаа, боломжууд утсан дээр 2 баганаар", "\"How it works\" shows 3 steps side by side; features use 2 columns on phones", "«Как это работает» — 3 шага в ряд; возможности на телефоне в 2 колонки"],

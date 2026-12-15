@@ -514,7 +514,42 @@ const I18N=[
 ["Discord-оороо эсвэл имэйлээрээ нэвтэрнэ. Имэйл сонговол таны хаяг руу богино код очно. Нууц үг санах шаардлагагүй.", "Sign in with Discord or email. With email, a short code is sent to you. No password to remember.", "Войдите через Discord или email. Для email придёт короткий код. Пароль запоминать не нужно."],
 ["Instagram, YouTube, TikTok, Discord-оо нэг хуудсанд цуглуулна.", "Collect Instagram, YouTube, TikTok and Discord on one page.", "Соберите Instagram, YouTube, TikTok и Discord на одной странице."],
 ["Хуудсандаа гоё зураг, өөрийн бичвэр, GIF оруулна.", "Add beautiful images, your own text and GIFs.", "Добавляйте красивые фото, свой текст и GIF."],
-["Өнгө, фонт, дэвсгэрээ өөрөө сонгож хуудсаа чимнэ.", "Pick your own colours, font and background.", "Выбирайте цвета, шрифт и фон сами."]
+["Өнгө, фонт, дэвсгэрээ өөрөө сонгож хуудсаа чимнэ.", "Pick your own colours, font and background.", "Выбирайте цвета, шрифт и фон сами."],
+["Тэмдэг ба гоёл", "Badges & perks", "Значки и оформление"],
+["Тэмдэг бүр онцгой хүрээ, нэрний эффект нээнэ.", "Each badge unlocks a special frame and name effect.", "Каждый значок открывает особую рамку и эффект имени."],
+["Хуудасныхаа хаягийг сонгоно уу", "Choose your page address", "Выберите адрес страницы"],
+["Үргэлжлүүлэхийн тулд хаягаа заавал сонгоно уу. Энэ хаягаар найзууд чинь хуудсыг тань олно.", "Choose an address to continue. Your friends will find your page with it.", "Чтобы продолжить, выберите адрес. По нему друзья найдут вашу страницу."],
+["Сул нэрүүд:", "Available:", "Свободны:"],
+["OG ретро", "OG retro", "OG ретро"],
+["biof баг", "biof team", "Команда biof"],
+["Хос цагираг", "Double ring", "Двойное кольцо"],
+["Студи", "Studio", "Студия"],
+["Зүрхний цохилт", "Heartbeat", "Сердцебиение"],
+["Алмаз", "Diamond", "Алмаз"],
+["Матриц", "Matrix", "Матрица"],
+["Пастел", "Pastel", "Пастель"],
+["Гэрэл тусгал", "Spotlight", "Прожектор"],
+["Сарнай", "Rose", "Роза"],
+["Ретро", "Retro", "Ретро"],
+["biof алт", "biof gold", "Золото biof"],
+["Бүтээгчийн солонго", "Creator rainbow", "Радуга автора"],
+["Дулаан туяа", "Warm glow", "Тёплое сияние"],
+["Алмазан гялбаа", "Diamond shine", "Алмазный блеск"],
+["Терминал", "Terminal", "Терминал"],
+["25 холбоос", "25 links", "25 ссылок"],
+["Платформын дүрс солих", "Custom platform icons", "Свои иконки платформ"],
+["Тэмдэг бүр өөрийн онцгой гоёлтой (хүрээ, нэрний эффект). Зөвхөн харагдах байдал, давуу эрх биш. Авсан гоёлоо \"Чимэх → Зураг ба нэр\" хэсгээс сонгоно.", "Every badge comes with its own special look (frame, name effect). Cosmetic only, no advantages. Pick the ones you've unlocked in \"Customize → Photo & name\".", "У каждого значка своё особое оформление (рамка, эффект имени). Только внешний вид, без преимуществ. Выберите открытое в «Оформление → Фото и имя»."],
+["Төрсөн сар", "Birth month", "Месяц рождения"],
+["Төрсөн өдөр", "Birthday", "День рождения"],
+["Он бичихгүй. Төрсөн өдрөөрөө хуудсан дээр тань баярын тэмдэг, конфетти гарна.", "No year needed. On your birthday your page shows a celebration badge and confetti.", "Год не нужен. В день рождения на странице появятся праздничный значок и конфетти."],
+["Онцлох тэмдэг (нэрний хажууд)", "Featured badge (next to your name)", "Избранный значок (рядом с именем)"],
+["jpg, png, gif, webp. Сонгоод тайрч тааруулна.", "jpg, png, gif, webp. Pick one, then crop to fit.", "jpg, png, gif, webp. Выберите и обрежьте."],
+["Би чамд хуудсаа хэрхэн хийхийг алхам алхмаар үзүүлье. \"Дараах\" товчийг дарж үргэлжлүүлээрэй.", "I'll show you step by step how to build your page. Press \"Next\" to continue.", "Я покажу шаг за шагом, как сделать страницу. Нажимайте «Далее», чтобы продолжить."],
+["Дуртай загвар алга. Зүрхэн дээр дарж хадгалаарай.", "No favourite templates yet. Tap the heart to save one.", "Избранных шаблонов нет. Нажмите на сердце, чтобы сохранить."],
+["Өнөөдөр миний төрсөн өдөр!", "It's my birthday today!", "Сегодня мой день рождения!"],
+["VIP", "VIP", "VIP"],
+["OG", "OG", "OG"],
+["50 like", "50 likes", "50 лайков"]
 ];
 if(LANG!='mn'){
  const IX=LANG=='ru'?2:1,M=new Map();I18N.forEach(r=>M.set(r[0],r[IX]));
@@ -524,6 +559,7 @@ if(LANG!='mn'){
   [/^Имэйл амжилттай солигдлоо: (.+)$/,"Email changed: $1","Email изменён: $1"],
   [/^Таны имэйл Discord-той адил шинэчлэгдлээ: (.+)$/,"Your email was updated to match Discord: $1","Ваш email обновлён как в Discord: $1"],
   [/^хаяг руу 4 оронтой код илгээлээ\. Ирэхгүй бол Spam хавтсаа шалгаарай\.$/,"— we sent a 4-digit code to this address. If it doesn't arrive, check your Spam folder.","— на этот адрес отправлен 4-значный код. Если его нет, проверьте папку «Спам»."],
+  [/^(\d+)-р сар$/,'Month $1','Месяц $1'],
   [/^Бусад платформ \((\d+)\)$/,'More platforms ($1)','Другие платформы ($1)'],
   [/^Шахаж байна… (\d+)%$/,'Compressing… $1%','Сжатие… $1%'],
   [/^Дуусах: (.+) · (\d+) хоног үлдлээ$/,'Ends: $1 · $2 days left','Окончание: $1 · осталось дней: $2'],[/^biof\+ (\d+) хоногийн дараа дуусна\.$/,'biof+ ends in $1 days.','biof+ закончится через $1 дн.'],
@@ -551,6 +587,8 @@ if(LANG!='mn'){
   [/^Сүүлд шинэчлэгдсэн: (\d+) сек өмнө$/,'Updated $1 sec ago','Обновлено $1 сек назад'],[/^(\d{4}-\d{2}-\d{2})-ны өөрчлөлт:$/,'Changes on $1:','Изменения от $1:']];
  const T=s=>{const k=s.trim();if(!k)return s;let v=M.get(k);
   if(!v){for(const r of RX){if(r[0].test(k)){v=k.replace(r[0],r[IX]);break}}}
+  if(!v){const m=/^(.+) (хүрээ|нэрний эффект)$/.exec(k);if(m&&M.get(m[1]))v=M.get(m[1])+(IX==2?(m[2]=='хүрээ'?' — рамка':' — эффект имени'):(m[2]=='хүрээ'?' frame':' name effect'))}
+  if(!v){const m=/^(.*?) \((.+) тэмдэгтэй\)$/.exec(k);if(m&&M.get(m[1])){const bn=M.get(m[2])||m[2];v=M.get(m[1])+(IX==2?' (значок «'+bn+'»)':' ('+bn+' badge)')}}
   if(!v){const m=/^(.*?)( ×\d+| \(баталгаажсан\))$/.exec(k);if(m&&M.get(m[1]))v=M.get(m[1])+(m[2].includes('×')?m[2]:(IX==2?' (подтверждённым)':' (verified)'))}
   return v?s.replace(k,v):s};
  const AT=['placeholder','aria-label','title','data-d'];

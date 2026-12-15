@@ -133,6 +133,7 @@ Deno.serve(async (req) => {
   const act = String(b.act || "");
   try {
     /* ---- Discord-ын имэйл өөрчлөгдсөн бол biof бүртгэлийн имэйлийг шинэчлэх ---- */
+    if (act === "ping") return out(req, { ok: true, mail: !!RESEND });
     if (act === "sync") {
       const u = await authUser(req);
       if (!u) return out(req, { ok: false, error: "auth" });

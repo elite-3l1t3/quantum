@@ -78,6 +78,11 @@ const BADGES=[
 ['fol100','100 дагагч','100 хүн дагасан',p=>(p.followers||0)>=100,'users'],
 ['views','1K үзэлт','Хуудас 1000 удаа үзэгдэх',p=>p.views>=1000,'eye'],
 ['likes','50 like','Хуудас 50 like авах',p=>p.likes>=50,'heart']];
+/* Тэмдгийн гоёл (perk): тэмдэг бүр өөрийн онцгой хүрээ/нэрний эффекттэй. Зөвхөн харагдах байдал — давуу эрх (pay-to-win) биш.
+   lock: 0 = бүгдэд, 1 = баталгаажсан, 'og' г.м = тухайн тэмдэгтэй хүнд. Админ бүгдийг ашиглана. Сервер (v24.sql) ч мөн шалгана. */
+const bOK=(p,k)=>!k||!!p&&(k==1?canIco(p):p.role=='admin'||!!(BADGES.find(b=>b[0]==k)||[0,0,0,()=>0])[3](p));
+const lockLbl=k=>k==1?' (баталгаажсан)':' ('+((BADGES.find(b=>b[0]==k)||[0,k])[1])+' тэмдэгтэй)';
+const perksOf=k=>{const m=f=>f[2]===k||(k=='verified'&&f[2]===1);return[...FRAMES.filter(m).map(f=>f[1]+' хүрээ'),...NAMEFX.filter(m).map(f=>f[1]+' нэрний эффект'),...(k=='verified'?['25 холбоос','Платформын дүрс солих']:[])]};
 /* Админ гараар олгож болох тэмдгүүд */
 const MANUAL=['verified','staff','partner','creator','supporter','vip','bughunter','og'];
 const bdg=p=>[...BADGES.filter(b=>b[3](p)).map(b=>[b[1],b[4],b[2]]),...(p.badges||[]).filter(x=>!BADGES.some(b=>b[0]==String(x).toLowerCase())).map(x=>[String(x),'star','Админ олгосон тэмдэг'])];
@@ -153,9 +158,9 @@ function embInfo(u){
 }
 
 /* Профайл зургийн хүрээ. v=1 бол зөвхөн баталгаажсан хэрэглэгчид (сервер ч шалгана) */
-const FRAMES=[['none','Байхгүй',0],['gold','Алт',0],['silver','Мөнгө',0],['neon','Неон',0],['fire','Гал',1],['ice','Мөс',1],['sakura','Сакура',1],['galaxy','Галактик',1],['aurora','Туйлын гэрэл',1],['prism','Призм',1],['pulse','Цохилт',1],['sunset','Нар жаргах',1],['plat','Платин',1],['orbit','Тойрог зам',1]];
+const FRAMES=[['none','Байхгүй',0],['gold','Алт',0],['silver','Мөнгө',0],['neon','Неон',0],['fire','Гал',1],['ice','Мөс',1],['sakura','Сакура',1],['galaxy','Галактик',1],['aurora','Туйлын гэрэл',1],['prism','Призм',1],['pulse','Цохилт',1],['sunset','Нар жаргах',1],['plat','Платин',1],['orbit','Тойрог зам',1],['ogf','OG ретро','og'],['bteam','biof баг','staff'],['duo','Хос цагираг','partner'],['studio','Студи','creator'],['heart','Зүрхний цохилт','supporter'],['diamond','Алмаз','vip'],['matrix','Матриц','bughunter'],['pastel','Пастел','friend'],['spot','Гэрэл тусгал','views'],['rose','Сарнай','likes']];
 /* Нэрний эффект */
-const NAMEFX=[['none','Байхгүй'],['glow','Гэрэлтэх'],['sparkle','Гялбаа'],['rainbow','Солонго'],['neon','Неон анивчих'],['glitch','Glitch'],['type','Бичигдэх'],['aurora','Туйлын гэрэл',1],['holo','Голограм',1],['goldfx','Алтан гялбаа',1]];
+const NAMEFX=[['none','Байхгүй'],['glow','Гэрэлтэх'],['sparkle','Гялбаа'],['rainbow','Солонго'],['neon','Неон анивчих'],['glitch','Glitch'],['type','Бичигдэх'],['aurora','Туйлын гэрэл',1],['holo','Голограм',1],['goldfx','Алтан гялбаа',1],['retro','Ретро','og'],['brand','biof алт','staff'],['cfx','Бүтээгчийн солонго','creator'],['warm','Дулаан туяа','supporter'],['diam','Алмазан гялбаа','vip'],['term','Терминал','bughunter']];
 /* Хөдөлгөөнт дэвсгэр */
 const BGFX=[['none','Байхгүй'],['snow','Цас'],['ember','Оч'],['bubbles','Бөмбөлөг'],['stars','Од'],['rain','Бороо'],['hearts','Зүрх'],['matrix','Matrix']];
 

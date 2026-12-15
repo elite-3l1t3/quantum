@@ -1,5 +1,5 @@
 async function purgeFiles(uid){
- try{const b=sb.storage.from('media'),{data}=await b.list(uid,{limit:100});if(data&&data.length)await b.remove(data.map(f=>uid+'/'+f.name))}catch(x){console.warn('purge',x)}
+ try{await store.purge(uid)}catch(x){console.warn('purge',x)}
 }
 /* Тэмдэг сонгогч: бэлэн товчнууд дээр дарж олныг нь зэрэг сонгоно. Өөр нэртэй тэмдэг ч нэмж болно. */
 const BINFO=k=>{const b=BADGES.find(x=>x[0]==k);return b?[b[1],b[4]]:[k,'star']};

@@ -1,4 +1,4 @@
-const V='36';const T0=document.title;
+const V='37';const T0=document.title;
 const NEED={home:['board','home'],settings:['card','upload','tour','settings'],admin:['admin'],board:['board'],tutorial:['tutorial'],updates:['updates'],status:['status'],profile:['card','profile']};
 const PROBE={card:'cardHTML',upload:'up',tour:'startTour',settings:'settings',home:'home',profile:'profile',admin:'admin',board:'board',tutorial:'tutorial',updates:'updates',status:'statusPage'};
 const loadJs=s=>new Promise((ok,no)=>{const x=document.createElement('script');x.src='/js/'+s+'.js?v='+V;x.onload=ok;x.onerror=()=>no(Error('Файл олдсонгүй: /js/'+s+'.js. GitHub дээр js хавтас руу оруулсан эсэхээ шалгана уу.'));document.head.append(x)});
@@ -49,7 +49,7 @@ if(document.body.dataset.p!='doc'&&!app.querySelector('main.seo'))app.innerHTML=
  ready=true;route();
  if(me)setTimeout(()=>pushAuto(!['doc','profile'].includes(P0)).catch(()=>{}),4000);
  if(user)setTimeout(()=>emailSync().catch(()=>{}),3000);
- if(me&&!['doc','profile'].includes(P0))setTimeout(()=>termsCheck().catch(()=>{}).then(()=>nameCheck()),1200);
+ if(me&&P0!='doc')setTimeout(()=>termsCheck().catch(()=>{}).then(()=>nameCheck()),1200);
  if(!lm)hp.then(h=>{if(!h&&P0!='status'&&P0!='doc'&&!DOWN){DOWN=true;downPage('db')}});
 })();
 /* Апп (PWA): service worker бүртгэх, суулгах товч */

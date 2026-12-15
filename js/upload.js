@@ -22,10 +22,13 @@ async function fitImage(src,max,lim){
 }
 const pathOf=u=>((u||'').split('/media/')[1]||'').split('?')[0];
 const extOf=t=>({'image/webp':'webp','image/jpeg':'jpg','image/png':'png','image/gif':'gif','video/webm':'webm','video/mp4':'mp4','video/quicktime':'mov','audio/mp3':'mp3','audio/webm':'webm','audio/ogg':'ogg','audio/mpeg':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac','audio/wav':'wav','audio/x-wav':'wav'})[(t||'').split(';')[0]];
-/* Supabase Storage руу хуулах. body нь Blob, kind = avatar|bg|video|music|cursor|lk|pic (зургийн блок)|vb (видео блок) */
+/* Файл хуулах (R2 эсвэл Supabase Storage). body нь Blob, kind = avatar|bg|video|music|cursor|lk|pic (зургийн блок)|vb (видео блок) */
 async function putFile(kind,body,ct){
  ct=(ct||body.type||'application/octet-stream').split(';')[0];
  const ext=extOf(ct)||'bin',rnd=()=>Math.random().toString(36).slice(2,10).padEnd(8,'0'),name=kind=='lk'||kind=='pic'||kind=='gif'?'lk_'+rnd()+'.'+ext:kind=='vb'?'vb_'+rnd()+'.'+ext:kind+'.'+ext;
+ /* R2 (img.biof.site) ажиллаж байвал тийшээ, алдаа гарвал Supabase руу */
+ if(await r2On())try{const n2=(name.startsWith('lk_')?'lr_'+name.slice(3):name.startsWith('vb_')?'vr_'+name.slice(3):'r_'+name),p2=me.id+'/'+n2;
+  const r=await r2('/media/'+p2,{method:'PUT',headers:{'Content-Type':ct},body});if(r.ok)return{url:MEDIA_R+p2+'?v='+Date.now(),name:n2};console.warn('R2',r.status)}catch(x){console.warn('R2',x)}
  const path=me.id+'/'+name;
  const{error}=await sb.storage.from('media').upload(path,body,{upsert:true,contentType:ct,cacheControl:'31536000'});
  if(error)throw error;
