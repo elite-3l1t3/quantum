@@ -22,10 +22,13 @@ jobs:
         id: t
         run: |
           if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then echo "SUPABASE_ACCESS_TOKEN secret алга — алгаслаа."; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
-      - uses: supabase/setup-cli@v1
+      - uses: actions/setup-node@v4
         if: steps.t.outputs.skip != '1'
         with:
-          version: latest
+          node-version: 22
+      - name: Install Supabase CLI
+        if: steps.t.outputs.skip != '1'
+        run: npm install -g --no-audit --no-fund supabase@3.6.0 && supabase --version
       - name: Deploy login-code
         if: steps.t.outputs.skip != '1'
         run: supabase functions deploy login-code --project-ref "$REF" --no-verify-jwt --use-api --yes
