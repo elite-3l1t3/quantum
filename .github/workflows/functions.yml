@@ -28,11 +28,11 @@ jobs:
           version: latest
       - name: Deploy login-code
         if: steps.t.outputs.skip != '1'
-        run: supabase functions deploy login-code --project-ref "$REF" --no-verify-jwt --use-api
+        run: supabase functions deploy login-code --project-ref "$REF" --no-verify-jwt --use-api --yes
       - name: Set RESEND_KEY (only if valid)
         if: steps.t.outputs.skip != '1'
         run: |
           if [ -z "$RESEND_KEY" ]; then echo "RESEND_KEY secret алга"; exit 0; fi
           body=$(curl -s -H "Authorization: Bearer $RESEND_KEY" https://api.resend.com/domains)
           if echo "$body" | grep -q '"API key is invalid"'; then echo "::warning::GitHub RESEND_KEY хүчингүй байна — resend.com дээр шинэ түлхүүр үүсгээд GitHub Secret-ээ шинэчилнэ үү."; exit 0; fi
-          supabase secrets set --project-ref "$REF" RESEND_KEY="$RESEND_KEY" >/dev/null && echo "RESEND_KEY тавигдлаа"
+          supabase secrets set --project-ref "$REF" --yes RESEND_KEY="$RESEND_KEY" >/dev/null && echo "RESEND_KEY тавигдлаа"
