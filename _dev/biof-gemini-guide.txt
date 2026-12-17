@@ -611,3 +611,15 @@ v15.sql (локал Postgres дээр v8→v15, 2 удаа ажиллуулж т
 - login-code функц deploy: .github/workflows/functions.yml (SUPABASE_ACCESS_TOKEN), RESEND_KEY-г хүчинтэй бол функцийн нууц болгоно.
 - Шалгалт: .github/workflows/health.yml (гараар) — функц, Resend түлхүүр, SQL.
 - TERMS_VER=3 (2026-12-15).
+
+41. V34 — Шинэ жилийн захидал (2026-12-17)
+- SQL: _dev/v25.sql — ny_letters хүснэгт (RLS, шууд хандалт хаалттай), ny_cfg() огноо: нээгдэх 2027-01-01 00:00+08,
+  бичих хугацаа 2027-01-08 00:00+08 хүртэл, устах 2027-03-01 00:00+08. RPC: ny_send, ny_inbox (нээгдэхээс өмнө body/илгээгч NULL),
+  ny_sent, ny_read, ny_delete (хүлээн авагч хэзээ ч, илгээгч уншаагүй үед), ny_report, ny_reports/ny_mod (is_mod).
+  Хязгаар: нэг хүнд 3, өдөрт 30 (IP 40), хүлээн авагч 500. theme.nyoff=true бол хүлээж авахгүй.
+  Push: 'letter' (илгээгчгүй), 'ny_open' (cron biof-ny-open 12-31 16:01 UTC). Устгал: cron biof-ny-purge.
+- Frontend: core.js NY{open,until,purge}, nyOn(), nySeason(). js/letters.js (main.js-ээр lazy): nyWrite(p), letters(v), nyOpen(x).
+  letters.html (data-p="letters", noindex). Профайл: .nyb товч, ?ny=1 бол автоматаар нээнэ. Тохиргоо: "Захидал хүлээж авах" (nyon).
+  Нүүр: .nyban баннер. Цэс: /letters (nySeason үед). Админ → Мэдэгдлүүд: "Захидлын мэдэгдэл".
+- Push текст: _dev/push/send.mjs (letter, ny_open → /letters). TERMS_VER=4 (2026-12-17), ToS 15-р зүйл, Privacy 3, 11-р зүйл.
+- Улирал дууссаны дараа (2027-03-01-ээс хойш) бүх товч, баннер автоматаар алга болно. Дараа жил ашиглах бол NY болон ny_cfg()-ийн огноог солино.

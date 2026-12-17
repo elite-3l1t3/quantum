@@ -186,6 +186,11 @@ async function profile(v,name){
  $('#sh').onclick=()=>shareUrl(location.origin+'/'+p.username,(p.display_name||p.username)+' · biof');
  const qb=v.querySelector('#qrb');if(qb)qb.onclick=()=>qrDlg(location.origin+'/'+p.username,p.username,k.ac);
  const rp=v.querySelector('#rp');if(rp)rp.onclick=()=>reportDlg(p);
+ /* Шинэ жилийн захидал (letters.js-ийг дарахад л ачаална) */
+ if(!demo&&p.id&&nySeason()&&(own||!(p.theme&&p.theme.nyoff))){const pc=v.querySelector('#pcard');if(pc){
+  pc.insertAdjacentHTML('beforeend',own?`<a class="nyb" href="/letters">${ic('mail',18)}<span>Миний шинэ жилийн захидлууд</span>${ic('arrow',14)}</a>`:nyOn()?`<button type="button" class="nyb" id="nyw">${ic('mail',18)}<span>Шинэ жилийн захидал бичих</span>${ic('arrow',14)}</button>`:'');
+  const w=pc.querySelector('#nyw'),nw=()=>(typeof nyWrite=='function'?Promise.resolve():loadJs('letters')).then(()=>nyWrite(p)).catch(x=>toast(x.message));
+  if(w){w.onclick=nw;if(new URLSearchParams(location.search).get('ny')=='1'){if(user)history.replaceState(0,'',location.pathname);setTimeout(nw,700)}}}}
  const sts=v.querySelector('.stt2[data-sts]');if(sts&&!RM){let L=[];try{L=JSON.parse(sts.dataset.sts)}catch{}let i=0;clearInterval(window.STI);window.STI=setInterval(()=>{if(!sts.isConnected){clearInterval(window.STI);return}sts.classList.add('swp2');setTimeout(()=>{i=(i+1)%L.length;sts.textContent=L[i];sts.classList.remove('swp2')},260)},3200)}
  const tzb=v.querySelector('[data-tz]');if(tzb){clearInterval(window.TZI);window.TZI=setInterval(()=>{if(!tzb.isConnected){clearInterval(window.TZI);return}tzb.textContent=tzNow(tzb.dataset.tz)},15000)}
  /* Дуу: хуудас нээгдмэгц урьдчилан ачаална; орох дэлгэц дарахад видео ба дууг 0-ээс зэрэг эхлүүлнэ.

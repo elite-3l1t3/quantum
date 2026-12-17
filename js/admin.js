@@ -30,7 +30,7 @@ async function admin(v){
  <div class="cd bulk" id="bk" style="margin-top:14px" hidden><div class="act" style="justify-content:space-between"><b id="bkn"></b><button class="g" type="button" id="bkc">Сонголт цуцлах</button></div><p class="mu" style="margin:6px 0 8px">Олгох эсвэл авах тэмдгүүдээ сонгоно уу (олныг зэрэг сонгож болно):</p><div id="bkp">${bpHTML([])}</div><div class="act" style="justify-content:flex-start;margin-top:10px"><button id="bka">${ic('plus',16)}Олгох</button><button class="g" id="bkr">${ic('x',16)}Авах</button></div></div></section>
  <section data-s="g" hidden><div class="cd"><h3>${ic('badge',20)}bid-ийн мужид олгох</h3><p class="mu" style="margin:6px 0 12px">Жишээ нь анхны 100 хэрэглэгчид "OG" тэмдэг: 1-ээс 100 хүртэл.</p><div class="act" style="justify-content:flex-start"><input id="rf" type="number" min="1" placeholder="Эхлэх bid" style="width:130px;margin:0"><input id="rt" type="number" min="1" placeholder="Дуусах bid" style="width:130px;margin:0"></div><p class="mu" style="margin:12px 0 8px">Тэмдгүүд:</p><div id="rgp">${bpHTML([])}</div><div class="act" style="justify-content:flex-start;margin-top:10px"><button id="rga">${ic('plus',16)}Олгох</button><button class="g" id="rgr">${ic('x',16)}Авах</button></div></div>
  <div class="cd" style="margin-top:14px"><h3>${ic('user',20)}Хэрэглэгчдийг сонгож олгох</h3><p class="mu" style="margin-top:6px">"Хэрэглэгчид" таб дээр хүмүүсийн өмнөх нүдийг чагтлахад доор нь олон тэмдэг зэрэг олгох хэсэг гарч ирнэ.</p></div></section>
- <section data-s="r" hidden><div class="cd"><p class="mu" style="margin-bottom:8px">${ic('alert',14)} Нэвтэрсэн <b>${sr.flag_hide??5}</b> өөр хүн 3 хоногт мэдэгдвэл хуудас автоматаар <b>түр нуугдана</b> (устгахгүй, хорихгүй). Та шалгаад "Ил гаргах" эсвэл "Хориглох"-г сонгоно.</p><div id="rps"></div></div></section>
+ <section data-s="r" hidden><div class="cd"><p class="mu" style="margin-bottom:8px">${ic('alert',14)} Нэвтэрсэн <b>${sr.flag_hide??5}</b> өөр хүн 3 хоногт мэдэгдвэл хуудас автоматаар <b>түр нуугдана</b> (устгахгүй, хорихгүй). Та шалгаад "Ил гаргах" эсвэл "Хориглох"-г сонгоно.</p><div id="rps"></div></div>${nySeason()?`<div class="cd" style="margin-top:14px"><h3>${ic('mail',20)}Захидлын мэдэгдэл</h3><div id="nyrs"><p class="mu">Ачаалж байна…</p></div></div>`:''}</section>
  <section data-s="p" hidden><div class="cd"><div id="aps"></div></div></section>
  <section data-s="v" hidden><div class="cd"><div id="vrs"></div></div></section>
  <section data-s="l" hidden><div class="cd"><div id="lgs"></div></div></section>
@@ -162,5 +162,14 @@ async function admin(v){
  if(isA){sb.from('site_content').select('body').eq('k','notice').maybeSingle().then(r=>{const x=Q('#ntx');if(x&&r.data)x.value=r.data.body||''},()=>{});
   const setN=async b=>{const{data,error}=await sb.rpc('admin_set_notice',{p_body:b});toast(error?error.message+' (v13.sql)':data=='ok'?(b?'Мэдэгдэл нийтлэгдлээ':'Мэдэгдэл арилгалаа'):data);try{sessionStorage.removeItem('ntc')}catch{}};
   Q('#nts').onclick=()=>setN(Q('#ntx').value.trim());Q('#ntc').onclick=()=>{Q('#ntx').value='';setN('')}}
- if(isA)loadList();loadRep();loadAp();loadVr();loadLog();
+ if(isA)loadList();loadRep();loadAp();loadVr();loadLog();loadNy();
+ /* Шинэ жилийн захидлын мэдэгдэл (v25.sql): илгээгчийг зөвхөн модератор харна */
+ async function loadNy(){
+  const el=Q('#nyrs');if(!el)return;const{data,error}=await sb.rpc('ny_reports');
+  if(error){el.innerHTML='<p class="mu">'+e(error.message)+' (v25.sql)</p>';return}
+  if(!data||!data.length){el.innerHTML='<p class="mu">Захидлын мэдэгдэл алга</p>';return}
+  el.innerHTML=data.map(x=>`<div class="row" style="flex-wrap:wrap;align-items:flex-start;gap:8px"><div style="flex:1;min-width:220px"><small class="mu"><span>Илгээгч:</span> <a class="sel" href="/${e(x.from_user||'')}">@${e(x.from_user||'—')}</a> → <span>Хүлээн авагч:</span> <a class="sel" href="/${e(x.to_user||'')}">@${e(x.to_user||'—')}</a> · ${new Date(x.created_at).toLocaleString()}</small><p class="sel" style="white-space:pre-wrap;word-break:break-word;margin:6px 0 0">${e(x.body)}</p></div><div class="act"><button type="button" class="g sm" data-nk="${x.id}">Хэвээр үлдээх</button><button type="button" class="sm dng" data-nd="${x.id}">${ic('trash',14)}Устгах</button></div></div>`).join('');
+  el.onclick=async ev=>{const b=ev.target.closest('[data-nk],[data-nd]');if(!b)return;const del=!!b.dataset.nd;
+   const{data:r,error:er}=await sb.rpc('ny_mod',{p_id:+(b.dataset.nd||b.dataset.nk),p_del:del});toast(er?er.message:r=='ok'?'Амжилттай':(ERR[r]||r));if(!er&&r=='ok')loadNy()};
+ }
 }

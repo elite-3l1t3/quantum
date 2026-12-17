@@ -48,6 +48,9 @@ const store={
 const OKH=[MEDIA,MEDIA_R,'https://cdn.discordapp.com/'];
 const cu=u=>u=='/icon-512.png'?u:OKH.some(x=>(u||'').startsWith(x))&&/^https?:\/\/[^\s"'()\\]+$/i.test(u)?u:'';
 /* Холбоосын өөрийн дүрс: links[].img = "lk_xxxxxxxx.webp?v=..." (эзэмшигчийн хавтсанд) */
+/* Шинэ жилийн захидал (v25.sql): нээгдэх (2027-01-01 00:00 УБ), бичих эцсийн хугацаа, бүгд устах */
+const NY={open:Date.parse('2026-12-31T16:00:00Z'),until:Date.parse('2027-01-07T16:00:00Z'),purge:Date.parse('2027-02-28T16:00:00Z')};
+const nyOn=()=>Date.now()<NY.until,nySeason=()=>Date.now()<NY.purge;
 /* Төрсөн өдөр (сар-өдөр, он хадгалахгүй) */
 const BDRX=/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const bdToday=t=>{if(!t||!BDRX.test(t.bd||''))return false;try{return new Intl.DateTimeFormat('en-CA',{timeZone:typeof tzOk=='function'&&tzOk(t.tz)?t.tz:'Asia/Ulaanbaatar',month:'2-digit',day:'2-digit'}).format(new Date())==t.bd}catch{return false}};
@@ -85,8 +88,8 @@ async function loadMe(){
 }
 const LGN={mn:'MN',en:'EN',ru:'RU'};
 /* Үйлчилгээний нөхцөл / Нууцлалын бодлогын хувилбар. Баримтыг өөрчлөх бүрд нэмэгдүүлж, TERMS_CHANGES-д товч бичнэ. */
-const TERMS_VER=3,TERMS_DATE='2026-12-15';
-const TERMS_CHANGES=['Шинэ зураг, видео, дуу Cloudflare (R2) дээр хадгалагдана','Төрсөн өдөр (сар, өдөр) оруулбал нийтэд харагдана','Тэмдэг бүр зөвхөн харагдах байдлын гоёлтой (давуу эрх биш)','Шинэ хэрэглэгч хуудасны хаягаа заавал сонгоно'];
+const TERMS_VER=4,TERMS_DATE='2026-12-17';
+const TERMS_CHANGES=['Шинэ жилийн захидал: битүүмжлэгдэж 2027-01-01-нд нээгдэнэ, 2027-03-01-нд бүгд устна','Нэргүй захидлыг мэдэгдвэл модератор илгээгчийг харна','Тохиргооноос захидал хүлээж авахыг унтраах боломжтой'];
 /* Нэвтэрсэн хэрэглэгч шинэ нөхцөлийг зөвшөөрөөгүй бол асууна (хуулийн шаардлага). SQL (v14) байхгүй бол асуухгүй. */
 /* Зөвшөөрлийн чагт дутуу бол цонхон дотроо улаан анхааруулга (toast цонхны ард нуугдахгүй) */
 function cnErr(root){
