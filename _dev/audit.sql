@@ -12,6 +12,8 @@ from pg_policies
 where schemaname = 'public'
   and tablename in ('profile_private', 'appeals', 'login_codes', 'login_fails', 'ny_letters', 'push_subs', 'push_keys', 'push_queue', 'verify_req', 'plus_orders')
   and cmd in ('SELECT', 'ALL') and ('anon' = any(roles) or 'public' = any(roles))
+  -- auth.uid()/is_mod()/is_admin() шалгадаг бодлого нэвтрээгүй хүнд юу ч өгөхгүй тул алгасна
+  and coalesce(qual, 'true') !~* 'auth\.uid\(\)|is_mod\(\)|is_admin\(\)'
 union all
 -- 3) anon/authenticated ажиллуулж болох SECURITY DEFINER функц, дотроо auth.uid()/is_mod()/is_admin шалгалтгүй, бичдэг
 select 'DEFINER NO AUTH CHECK', p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')'
@@ -20,6 +22,9 @@ where n.nspname = 'public' and p.prosecdef
   and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))
   and p.prosrc ~* '\m(insert|update|delete)\M'
   and p.prosrc !~* 'auth\.uid\(\)|is_mod\(\)|is_admin'
+  -- санаатай нийтийн, хурд хязгаартай RPC (үзэлт, дарсан тоо, статусын кэш)
+  and not (p.proname in ('add_view', 'add_click') and p.prosrc ~* 'rl_hit|rl2_ok')
+  and p.proname <> 'site_status'
 union all
 -- 4) search_path тохируулаагүй SECURITY DEFINER функц (search_path халдлагаас хамгаалах)
 select 'DEFINER NO search_path', p.proname

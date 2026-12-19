@@ -639,3 +639,6 @@ v15.sql (локал Postgres дээр v8→v15, 2 удаа ажиллуулж т
 - UX/a11y: unFix() — нэрнээс хасагдсан тэмдэгтийг toast-оор хэлнэ. scroll-padding-top. Нүүрний "өнөөдөр 0" нуусан. Тохиргоонд өнгөний
   ялгаа (contrast) шалгагч + "Автоматаар засах". Профайлын "Энд дар" — <button>, ард нь inert. role=tab/aria-selected. Marquee давхар aria-hidden.
   /status: "Хаасан сэжигтэй хүсэлт" нуусан, график sessionStorage-д хадгалагдана. ui.js ACCN — дансны эзэмшигчийн нэр (хоосон бол нуугдана).
+- _dev/v27.sql: counters, reports, rl, status_cache, vlog-оос anon/authenticated-ийн шууд эрхийг хасна (RPC-ээр л). Тухайн хүснэгт рүү
+  бичдэг SECURITY INVOKER функц байвал алгасна. audit.sql: auth.uid()/is_mod()/is_admin() шалгадаг бодлого болон санаатай нийтийн
+  add_view/add_click/site_status-ийг алдаа гэж тооцохгүй.
