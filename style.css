@@ -1151,5 +1151,5 @@ details.acc>.cd{border:0;border-radius:0;background:transparent;animation:none;p
 html{scroll-padding-top:84px}input,textarea,select,[contenteditable]{scroll-margin-top:84px;scroll-margin-bottom:24px}
 .acn{display:block;margin-top:4px}
 .ctw{display:flex;gap:10px;align-items:center;margin:10px 0;padding:10px 12px;border:1px solid #6b5420;background:rgba(226,184,88,.08);border-radius:12px;color:#f1d58a}.ctw>span{flex:1;display:flex;flex-direction:column}.ctw small{color:var(--m)}.ctw svg{flex:none}
-button.ent{border:0;font:inherit;cursor:pointer;padding:0;width:100%;text-align:center}button.ent:focus-visible{outline:3px solid var(--a);outline-offset:-6px}
+.ent:focus-visible{outline:none}
 main.pre{display:block;min-height:calc(100vh - 64px)}
