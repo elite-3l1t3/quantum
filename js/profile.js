@@ -181,7 +181,7 @@ async function profile(v,name){
   const set=on=>{fw.className=on?'g':'';fw.innerHTML=ic(on?'check':'plus',16)+'<span>'+(on?'Дагаж байна':'Дагах')+'</span>'};
   set(!was);
   const{data,error}=await sb.rpc('toggle_follow',{p_pid:p.id});
-  if(error||data==null){set(was);return toast(error?'Дагах боломжгүй (v12.sql)':ERR.rate)}
+  if(error||data==null){set(was);return toast(error?'Одоогоор дагах боломжгүй байна':ERR.rate)}
   set(data);p.followers=Math.max(0,(p.followers||0)+(data?1:-1));if(fc)fc.textContent=p.followers;else if(data){const ch=v.querySelector('.chip');if(ch)ch.insertAdjacentHTML('afterend',`<span class="chip">${ic('users',16)}<span id="fc">${p.followers}</span></span>`)}};
  $('#sh').onclick=()=>shareUrl(location.origin+'/'+p.username,(p.display_name||p.username)+' · biof');
  const qb=v.querySelector('#qrb');if(qb)qb.onclick=()=>qrDlg(location.origin+'/'+p.username,p.username,k.ac);
@@ -215,9 +215,11 @@ async function profile(v,name){
    if(bv){try{bv.currentTime=0;bv.addEventListener('seeked',sync,{once:true})}catch{}}
    if(aud){try{aud.currentTime=0}catch{}aud.muted=false;if(aud.paused)aud.play().catch(()=>{})}
    setTimeout(sync,600)})};
- if(hasEnt){const d=document.createElement('div');d.id='ent';d.className='ent';d.style.background=k.bgc;d.style.color=k.tc;d.innerHTML='<span>'+e(t.enter||'Орохын тулд дарна уу')+'</span>';
+ if(hasEnt){const d=document.createElement('button');d.type='button';d.id='ent';d.className='ent';d.style.background=k.bgc;d.style.color=k.tc;d.innerHTML='<span>'+e(t.enter||'Орохын тулд дарна уу')+'</span>';
   const pc0=v.querySelector('#pcard.go');if(pc0)pc0.classList.remove('go');
-  d.onclick=async()=>{if(d.dataset.on)return;d.dataset.on=1;await startAll(d);d.classList.add('out');setTimeout(()=>d.remove(),350);if(pc0)pc0.classList.add('go')};document.body.append(d)}
+  /* Хаалт нээгдэхээс өмнө ард байгаа холбоосууд Tab-аар сонгогдохгүй (inert) */
+  const ap=document.getElementById('app');if(ap)ap.inert=true;
+  d.onclick=async()=>{if(d.dataset.on)return;d.dataset.on=1;if(ap)ap.inert=false;await startAll(d);d.classList.add('out');setTimeout(()=>d.remove(),350);if(pc0)pc0.classList.add('go')};document.body.append(d);setTimeout(()=>{try{d.focus({preventScroll:true})}catch{}},50)}
  else if(aud){/* орох дэлгэцгүй: хөтөч зөвшөөрвөл шууд, үгүй бол эхний товшилтоор */
   aud.play().then(sync).catch(()=>{const go1=()=>{if(aud&&aud.paused)aud.play().then(sync).catch(()=>{})};document.addEventListener('pointerdown',go1,{once:true,signal:window.RC?window.RC.signal:undefined})})}
  if(!demo){

@@ -43,7 +43,7 @@ async function nyWrite(p){
   const a=d.querySelector('#nya');anon=a?a.checked:true;
   b.disabled=true;b.innerHTML='<span class="spin sm"></span>Илгээж байна…';
   const{data,error}=await sb.rpc('ny_send',{p_to:p.username,p_body:body,p_anon:anon,p_env:env,p_stamp:stamp});
-  if(error||data!='ok'){b.disabled=false;b.innerHTML=ic('send',16)+'Илгээх';return toast(error?(/ny_send|PGRST202|schema cache/.test(error.message)?'Захидлын боломж хараахан идэвхжээгүй байна (v25.sql)':error.message):(NYERR[data]||String(data)))}
+  if(error||data!='ok'){b.disabled=false;b.innerHTML=ic('send',16)+'Илгээх';return toast(error?(/ny_send|PGRST202|schema cache/.test(error.message)?'Захидлын боломж түр ажиллахгүй байна. Дараа дахин оролдоно уу.':error.message):(NYERR[data]||String(data)))}
   try{localStorage.removeItem(DK)}catch{}
   const box=d.querySelector('.nybox');box.innerHTML=`<div class="nydone">${nyEnvHTML(env,stamp,'fly')}<h3>Захидал илгээгдлээ!</h3>${self?'':`<p class="sel nyto">${e(nm)}</p>`}<p class="mu">Шинэ жилийн шөнө 00:00-д нээгдэнэ.</p><div class="act dla"><button type="button" class="g" id="nyk">Хаах</button><a href="/letters"><button type="button">${ic('mail',16)}Миний захидлууд</button></a></div></div>`;
   box.querySelector('#nyk').onclick=close};
@@ -64,7 +64,7 @@ async function letters(v){
  if(!me||!me.username){v.innerHTML=top;if(typeof nameCheck=='function')nameCheck();return}
  const link=location.origin+'/'+me.username+'?ny=1';
  v.innerHTML=top+`<div class="card nyshare"><div><b>Надад захидал бичээрэй!</b><small class="mu">Энэ холбоосыг найзууддаа хуваалцаад шинэ жилийн захидал аваарай.</small><code class="sel">${e(link.replace(/^https?:\/\//,''))}</code></div><div class="act"><button type="button" id="nycp">${ic('copy',16)}Хуулах</button><button type="button" class="g" id="nysh">${ic('share',16)}Хуваалцах</button><button type="button" class="g" id="nyme">${ic('mail',16)}Өөртөө бичих</button></div></div>
-  <div class="lgt nytabs" role="tablist"><button type="button" class="on" data-t="in">Ирсэн <span id="nyc1"></span></button><button type="button" data-t="out">Илгээсэн <span id="nyc2"></span></button></div>
+  <div class="lgt nytabs" role="tablist"><button type="button" role="tab" aria-selected="true" class="on" data-t="in">Ирсэн <span id="nyc1"></span></button><button type="button" role="tab" aria-selected="false" data-t="out">Илгээсэн <span id="nyc2"></span></button></div>
   <div id="nyl"><div class="card sk"></div></div>
   <p class="mu nyft">${ic('shield',14)}<span>Захидлууд зөвхөн танд харагдана. 2027 оны 3-р сарын 1-нд бүгд автоматаар устна.</span> ${me.theme&&me.theme.nyoff?'<b>Та захидал хүлээж авахыг унтраасан байна.</b> ':''}<a href="/settings">Тохиргоо</a></p>`;
  if(sealed){clearInterval(window.CDI);window.CDI=setInterval(()=>{const c=v.querySelector('#nycd');if(!c){clearInterval(window.CDI);return}if(Date.now()>=NY.open){clearInterval(window.CDI);route();return}c.innerHTML=cdHTML()},1000)}
@@ -74,7 +74,7 @@ async function letters(v){
  let tab='in',IN=[],OUT=[];
  const[r1,r2]=await Promise.all([sb.rpc('ny_inbox'),sb.rpc('ny_sent')]);
  const L=v.querySelector('#nyl');
- if(r1.error){L.innerHTML=`<div class="card mu">${/ny_inbox|PGRST202|schema cache/.test(r1.error.message)?'Захидлын боломж хараахан идэвхжээгүй байна (v25.sql).':e(r1.error.message)}</div>`;return}
+ if(r1.error){L.innerHTML=`<div class="card mu">${/ny_inbox|PGRST202|schema cache/.test(r1.error.message)?'Захидлын боломж түр ажиллахгүй байна. Дараа дахин оролдоно уу.':e(r1.error.message)}</div>`;return}
  IN=r1.data||[];OUT=(r2&&r2.data)||[];
  const cnt=()=>{v.querySelector('#nyc1').textContent=IN.length?'('+IN.length+')':'';v.querySelector('#nyc2').textContent=OUT.length?'('+OUT.length+')':''};
  const draw=()=>{cnt();
@@ -85,7 +85,7 @@ async function letters(v){
    if(!OUT.length){L.innerHTML=`<div class="card nyempty"><p class="mu">Та захидал бичээгүй байна. Найзынхаа biof хуудсан дээр "Захидал бичих" товчийг дараарай.</p></div>`;return}
    L.innerHTML=`<div class="nysent">${OUT.map((x,i)=>`<div class="card nyso"><div class="nysm" style="--ec:${nyCol(x.env)}">${ic(nyStamp(x.stamp),16)}</div><div class="nysb"><a href="/${e(x.to_user)}" class="sel"><b>${e(x.to_name)}</b> @${e(x.to_user)}</a><p class="sel">${e(x.body)}</p><small class="mu"><span>${nyDate(x.created_at)} · </span><span>${x.opened?'Уншсан':'Битүүмжтэй'}</span>${x.anon?'<span> · </span><span>Нэргүй</span>':''}</small></div>${x.opened?'':`<button type="button" class="g sm" data-un="${i}">Буцааж авах</button>`}</div>`).join('')}</div>`;
   }};
- v.querySelector('.nytabs').onclick=ev=>{const b=ev.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;v.querySelectorAll('.nytabs [data-t]').forEach(z=>z.classList.toggle('on',z==b));draw()};
+ v.querySelector('.nytabs').onclick=ev=>{const b=ev.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;v.querySelectorAll('.nytabs [data-t]').forEach(z=>{z.classList.toggle('on',z==b);z.setAttribute('aria-selected',z==b)});draw()};
  L.onclick=async ev=>{
   const u=ev.target.closest('[data-un]');
   if(u){const x=OUT[+u.dataset.un];if(!(await dlg({icon:'trash',danger:true,title:'Захидлаа буцааж авах уу?',body:'Захидал устгагдаж, хүлээн авагчид очихгүй.',ok:'Буцааж авах',cancel:'Үгүй'})))return;

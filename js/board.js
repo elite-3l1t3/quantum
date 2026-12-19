@@ -15,7 +15,7 @@ async function lbFetch(by,n){
 const ago=t=>{const s=(Date.now()-new Date(t).getTime())/1e3;if(!(s>=0))return'';if(s<60)return'Дөнгөж сая';if(s<3600)return Math.floor(s/60)+' мин өмнө';if(s<86400)return Math.floor(s/3600)+' цагийн өмнө';if(s<2592e3)return Math.floor(s/86400)+' өдрийн өмнө';return new Date(t).toLocaleDateString()};
 const lbVal=(p,by)=>by=='upd'?(p.edited_at?[ic('clock',16),ago(p.edited_at)]:[ic('eye',16),p.views]):by=='new'?[ic('eye',16),p.views]:by=='week'?[ic('eye',16),p.week]:[ic(by=='views'?'eye':'heart',16),p[by]];
 const lbRowsHTML=(rows,by)=>(rows||[]).map((p,i)=>{const v=lbVal(p,by);return`<a class="row lbr" href="/${e(p.username)}"><b class="rk r${i+1}">${i+1}</b>${av(p)}<span class="nm2">${e(p.display_name||p.username)} <small class="mu">@${e(p.username)}</small></span><b class="val">${v[0]}${v[1]??0}</b></a>`}).join('')||'<p class="mu" style="text-align:center;padding:14px">Одоогоор хуудас алга.</p>';
-const lbTabsHTML=by=>`<div class="lbt" role="tablist">${LB_TABS.map(t=>`<button type="button" class="${by==t[0]?'on':''}" data-by="${t[0]}">${ic(t[1],18)}<span>${t[2]}</span></button>`).join('')}</div>`;
+const lbTabsHTML=by=>`<div class="lbt" role="tablist">${LB_TABS.map(t=>`<button type="button" role="tab" aria-selected="${by==t[0]}" class="${by==t[0]?'on':''}" data-by="${t[0]}">${ic(t[1],18)}<span>${t[2]}</span></button>`).join('')}</div>`;
 async function board(v,by){
  const auto=!by;by=LB_TABS.some(t=>t[0]==by)?by:'week';
  let rows=await lbFetch(by,50);

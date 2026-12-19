@@ -10,7 +10,10 @@
 //   {act:"send",   email, purpose:"login"|"change", lang}  → {ok:true} | {ok:false, error}
 //   {act:"verify", email, code, purpose}                    → {ok:true, token_hash, type} (login) | {ok:true} (change) | {ok:false, error, left?}
 //   {act:"sync"}  (нэвтэрсэн) — Discord дээрх имэйл өөрчлөгдсөн бол biof бүртгэлийн имэйлийг шинэчилнэ → {ok:true, changed}
-// Аюулгүй байдал: код өөрөө хадгалагдахгүй (HMAC hash), 10 минут хүчинтэй, 5 удаа буруу → хүчингүй, өдөрт 15 буруу → 24 цаг түгжинэ.
+// Аюулгүй байдал (_dev/v26.sql): код өөрөө хадгалагдахгүй (HMAC hash), 10 минут хүчинтэй, нэг кодонд 3 оролдлого.
+// Имэйлд 1 цагт 6 / өдөрт 10 / 7 хоногт 25 буруу → түгжинэ. IP-д 1 цагт 15 / өдөрт 40 буруу → түгжинэ.
+// Код илгээх: имэйлд 1/мин, 5/цаг, 10/өдөр; IP-д 12/цаг, 30/өдөр; сайтад нийт 80/өдөр (Resend квот).
+// Буруу код бүрт хариуг 0.6–1 сек удаашруулна (brute-force-ийг удаашруулна).
 
 const SB = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -161,13 +164,15 @@ Deno.serve(async (req) => {
       uid = u.id;
     }
 
+    const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+    const ipH = ip ? (await hmac("ip|" + ip)).slice(0, 24) : null;
+
     if (act === "send") {
       if (!RESEND) return out(req, { ok: false, error: "nomail" }, 503);
-      const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
       const code = newCode();
       const r = await rpc("login_code_new", {
         p_email: email, p_hash: await hmac(purpose + "|" + email + "|" + code), p_purpose: purpose, p_user: uid,
-        p_ip: ip ? (await hmac("ip|" + ip)).slice(0, 24) : null,
+        p_ip: ipH,
       });
       if (r !== "ok") return out(req, { ok: false, error: r });
       const lang = ["mn", "en", "ru"].includes(b.lang) ? b.lang : "mn";
@@ -178,8 +183,14 @@ Deno.serve(async (req) => {
     if (act === "verify") {
       const code = String(b.code || "").replace(/\D/g, "");
       if (!/^\d{4}$/.test(code)) return out(req, { ok: false, error: "bad", left: null });
-      const r = await rpc("login_code_check", { p_email: email, p_hash: await hmac(purpose + "|" + email + "|" + code), p_purpose: purpose, p_user: uid });
-      if (r?.r !== "ok") return out(req, { ok: false, error: r?.r || "bad", left: r?.left ?? null });
+      const ch = { p_email: email, p_hash: await hmac(purpose + "|" + email + "|" + code), p_purpose: purpose, p_user: uid };
+      // v26.sql: IP-тэй хувилбар. SQL хараахан ажиллаагүй бол хуучин 4 параметртэй рүү.
+      let r: any;
+      try { r = await rpc("login_code_check", { ...ch, p_ip: ipH }); } catch { r = await rpc("login_code_check", ch); }
+      if (r?.r !== "ok") {
+        if (r?.r === "bad" || r?.r === "expired") await new Promise((ok) => setTimeout(ok, 600 + Math.random() * 400));
+        return out(req, { ok: false, error: r?.r || "bad", left: r?.left ?? null });
+      }
       if (purpose === "change") {
         const u = await admin(`users/${uid}`, "PUT", { email, email_confirm: true });
         return out(req, u.ok ? { ok: true } : { ok: false, error: u.status === 422 ? "taken" : "update" });

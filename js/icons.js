@@ -51,12 +51,13 @@ web:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-widt
 const SI=['discord','youtube','instagram','x','tiktok','telegram','spotify','soundcloud','github','twitch','snapchat','facebook','reddit','linkedin','steam','paypal','pinterest','threads','bluesky','vk','patreon','kofi','roblox','xbox','playstation','applemusic','gitlab'];
 const PLORD=['facebook','instagram','tiktok','youtube','discord','telegram','x','spotify','snapchat','twitch','github','linkedin','reddit','threads','pinterest','steam','soundcloud','paypal','patreon','kofi','bluesky','vk','roblox','xbox','playstation','applemusic','gitlab','email'];
 /* Платформын дүрс: дэвсгэргүй, зөвхөн дүрс (өнгө нь --pic эсвэл текстийн өнгө). img = өөрийн оруулсан дүрс */
-const SIU=k=>'https://cdn.jsdelivr.net/npm/simple-icons@11.14.0/icons/'+k+'.svg';
+/* Simple Icons (CC0) — өөрийн сайтаас (img/si), гадны CDN-ээс хамааралгүй */
+const SIU=k=>'/img/si/'+k+'.svg';
 const plat=(k,s=36,img,col)=>{
  const d=PL[k]||PL.web,w=Math.round(s*.74),st=`width:${s}px;height:${s}px${col?';color:'+col:''}`;
  if(img)return`<span class="pt pti" style="${st}"><img src="${e(img)}" alt="" draggable="false" loading="lazy"></span>`;
  const m=d[2],g=GL[k]||`<text x="12" y="16.2" text-anchor="middle" font-size="${m&&m.length>1?10:13}" font-weight="800" fill="currentColor" font-family="system-ui,sans-serif">${m||''}</text>`;
- const si=SI.includes(k)?`<i class="sim" style="width:${w}px;height:${w}px;-webkit-mask-image:url(${SIU(k)});mask-image:url(${SIU(k)})"></i><img class="si" src="${SIU(k)}" crossorigin="anonymous" alt="" width="1" height="1" draggable="false">`:'';
+ const si=SI.includes(k)?`<i class="sim" style="width:${w}px;height:${w}px;-webkit-mask-image:url(${SIU(k)});mask-image:url(${SIU(k)})"></i><img class="si" src="${SIU(k)}" alt="" width="1" height="1" draggable="false">`:'';
  return`<span class="pt" style="${st}"><svg viewBox="0 0 24 24" width="${w}" height="${w}">${g}</svg>${si}</span>`};
 const HOST={'discord.gg':'discord','discord.com':'discord','youtube.com':'youtube','youtu.be':'youtube','instagram.com':'instagram','x.com':'x','twitter.com':'x','tiktok.com':'tiktok','t.me':'telegram','telegram.me':'telegram','open.spotify.com':'spotify','spotify.com':'spotify','soundcloud.com':'soundcloud','github.com':'github','twitch.tv':'twitch','snapchat.com':'snapchat','facebook.com':'facebook','fb.com':'facebook','reddit.com':'reddit','linkedin.com':'linkedin','steamcommunity.com':'steam','paypal.me':'paypal','paypal.com':'paypal','pinterest.com':'pinterest','threads.net':'threads','bsky.app':'bluesky','vk.com':'vk','patreon.com':'patreon','ko-fi.com':'kofi','roblox.com':'roblox','gitlab.com':'gitlab','music.apple.com':'applemusic'};
 const platFor=u=>{if(/^mailto:/i.test(u||''))return'email';try{return HOST[new URL(u).hostname.replace(/^www\./,'')]||'web'}catch{return'web'}};
@@ -74,10 +75,10 @@ const BADGES=[
 ['bughunter','Алдаа олсон','Сайтын алдаа олж мэдэгдсэн',p=>has(p,'bughunter'),'bolt'],
 ['friend','Найз','Найзаа урьсан эсвэл урилгаар нэгдсэн',p=>has(p,'friend'),'heart'],
 ['inviter','5+ найз','5-аас олон найз урьсан',p=>(p.invites||0)>=5,'user'],
-['fol10','10 дагагч','10 хүн дагасан',p=>(p.followers||0)>=10,'users'],
-['fol100','100 дагагч','100 хүн дагасан',p=>(p.followers||0)>=100,'users'],
-['views','1K үзэлт','Хуудас 1000 удаа үзэгдэх',p=>p.views>=1000,'eye'],
-['likes','50 like','Хуудас 50 like авах',p=>p.likes>=50,'heart']];
+['fol10','10+ дагагч','10-аас олон хүн дагасан',p=>(p.followers||0)>=10,'users'],
+['fol100','100+ дагагч','100-аас олон хүн дагасан',p=>(p.followers||0)>=100,'users'],
+['views','1K+ үзэлт','Хуудас 1000-аас олон удаа үзэгдсэн',p=>p.views>=1000,'eye'],
+['likes','50+ like','Хуудас 50-аас олон like авсан',p=>p.likes>=50,'heart']];
 /* Тэмдгийн гоёл (perk): тэмдэг бүр өөрийн онцгой хүрээ/нэрний эффекттэй. Зөвхөн харагдах байдал — давуу эрх (pay-to-win) биш.
    lock: 0 = бүгдэд, 1 = баталгаажсан, 'og' г.м = тухайн тэмдэгтэй хүнд. Админ бүгдийг ашиглана. Сервер (v24.sql) ч мөн шалгана. */
 const bOK=(p,k)=>!k||!!p&&(k==1?canIco(p):p.role=='admin'||!!(BADGES.find(b=>b[0]==k)||[0,0,0,()=>0])[3](p));

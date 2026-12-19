@@ -1,4 +1,5 @@
-// biof SEO: тэргүүлэгчид + баталгаажсан хэрэглэгчдийн хуудсыг жинхэнэ HTML (/<нэр>/index.html) болгон үүсгэнэ.
+// biof SEO: БҮХ хэрэглэгчийн хуудсыг жинхэнэ HTML (/<нэр>/index.html) болгон үүсгэнэ → 200 статус, Discord/FB preview (OG).
+// Тэргүүлэгч/баталгаажсан, агуулгатай хуудсууд л Google-д (sitemap) орно; бусад нь noindex боловч preview зөв гарна.
 // GitHub Pages нь /нэр хаягийг 404 статустай буцаадаг тул Google индексэлдэггүй байсан; энэ файлууд 200 статустай.
 // Ажиллуулах: node _dev/seo/build.mjs   (GitHub Actions 6 цаг тутам автоматаар)
 import fs from 'node:fs';
@@ -27,6 +28,13 @@ const [top, ver] = await Promise.all([
   get(`profiles?${cols}&username=not.is.null&order=views.desc&limit=${TOP}`),
   get(`profiles?${cols}&username=not.is.null&badges=cs.%7Bverified%7D&limit=500`).catch(() => [])
 ]);
+// Бүх хэрэглэгч (1000-аар хуудаслана)
+const everyone = [];
+for (let o = 0; o < 20000; o += 1000) {
+  const r = await get(`profiles?${cols}&username=not.is.null&order=bid.asc&limit=1000&offset=${o}`);
+  everyone.push(...r);
+  if (r.length < 1000) break;
+}
 const seen = new Set(), users = [];
 for (const p of [...top, ...ver]) {
   if (!p.username || seen.has(p.username) || !/^[a-z0-9_]{2,20}$/.test(p.username)) continue;
@@ -44,11 +52,13 @@ const old = Object.keys(PM);
 // Сайтын жинхэнэ файл/хавтастай давхцах нэрийг алгасна
 const own = new Set(fs.readdirSync(ROOT).filter(n => !old.includes(n)).map(n => n.replace(/\.html$/, '').toLowerCase()));
 const list = users.filter(p => !own.has(p.username));
+const IDX = new Set(list.map(p => p.username));
+const rest = everyone.filter(p => p.username && /^[a-z0-9_]{2,20}$/.test(p.username) && !IDX.has(p.username) && !own.has(p.username));
 
 const base = fs.readFileSync(path.join(ROOT, '404.html'), 'utf8');
 const today = new Date().toISOString().slice(0, 10);
 
-function page(p, rel) {
+function page(p, rel, idx = true) {
   const name = p.display_name || p.username, url = `${SITE}/${p.username}/`;
   const bio = (p.bio || '').replace(/\s+/g, ' ').trim();
   // Google-ийн тайлбар: bio-ийн эхний үгс (≈155 тэмдэгт, үгийн дундуур тасдахгүй). Bio байхгүй бол ерөнхий тайлбар.
@@ -64,6 +74,7 @@ function page(p, rel) {
   };
   const head = `<title>${esc(title)}</title><meta name="description" content="${esc(desc.slice(0, 300))}"><link rel="canonical" href="${url}">` +
     `<meta property="og:type" content="profile"><meta property="og:site_name" content="biof"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc.slice(0, 300))}"><meta property="og:url" content="${url}"><meta property="og:image" content="${esc(img)}"><meta property="profile:username" content="${esc(p.username)}">` +
+    (idx ? '' : '<meta name="robots" content="noindex">') +
     `<meta name="twitter:card" content="summary"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
   // Харагдах (noscript биш) статик профайл: Googlebot JS ажиллуулдаг тул noscript-ийг хардаггүй байсан.
   // Сайт ачаалагдмагц main.js бүрэн хувилбараар солино (хүмүүст ч шууд контент харагдана).
@@ -85,19 +96,42 @@ for (const [i, p] of list.entries()) {
   LM[p.username] = same && PM[p.username] ? PM[p.username] : today;
   if (!same) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, html); }
 }
-const now = new Set(list.map(p => p.username));
+// Бусад хэрэглэгч: noindex, sitemap-д орохгүй (агуулга бага эсвэл Google-ээс нуусан)
+for (const [i, p] of rest.entries()) {
+  const rel = list.length ? [1, 2, 3].map(k => list[(i * 7 + k) % list.length]) : [];
+  const dir = path.join(ROOT, p.username), f = path.join(dir, 'index.html'), html = page(p, rel, false);
+  if (!(fs.existsSync(f) && fs.readFileSync(f, 'utf8') === html)) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, html); }
+  LM[p.username] = PM[p.username] || today;
+}
+const now = new Set([...list, ...rest].map(p => p.username));
 for (const n of old) if (!now.has(n) && /^[a-z0-9_]{2,20}$/.test(n)) fs.rmSync(path.join(ROOT, n), { recursive: true, force: true });
 fs.writeFileSync(MAN, JSON.stringify(Object.fromEntries(Object.keys(LM).sort().map(k => [k, LM[k]]))));
+
+// Жишээ хуудас (/a): GitHub Pages дээр 404 статустай байсныг 200 болгоно (Google алдаа гэж үзэхгүй)
+{
+  const demo = base.replace('<title>biof</title>', () => '<title>Жишээ хуудас · biof</title><link rel="canonical" href="' + SITE + '/a">')
+    .replace(/<meta name="description"[^>]*>/, () => '<meta name="description" content="biof жишээ хуудас — холбоос, дуу, тэмдэг, хүрээ бүхий хуудас ямар харагдахыг үзээрэй.">');
+  fs.mkdirSync(path.join(ROOT, 'a'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'a', 'index.html'), demo);
+}
 
 // Хуучин хувилбарын нүүр/тэргүүлэгчдийн жагсаалтыг арилгана (хүмүүст харагдаж байсан)
 for (const f of ['index.html', 'leaderboard.html']) {
   const fp = path.join(ROOT, f), s0 = fs.readFileSync(fp, 'utf8');
   if (s0.includes('<!--SEO-->')) fs.writeFileSync(fp, s0.replace(/<!--SEO-->[\s\S]*?<!--\/SEO-->/, '<div id="app"></div>'));
+  // Шинэ жилийн захидлын улирал дууссан бол нүүрний урьдчилсан баннерыг арилгана
+  const s1 = fs.readFileSync(fp, 'utf8');
+  if (Date.now() >= Date.parse('2027-02-28T16:00:00Z') && s1.includes('<!--NY-->')) fs.writeFileSync(fp, s1.replace(/<!--NY-->[\s\S]*?<!--\/NY-->/, ''));
 }
 
-const stat = [['/', '1.0', 'daily'], ['/leaderboard', '0.8', 'daily'], ['/updates', '0.5', 'weekly'], ['/a', '0.6', 'monthly'], ['/tutorial', '0.5', 'monthly'], ['/status', '0.3', 'hourly'], ['/tos', '0.2', 'yearly'], ['/privacy', '0.2', 'yearly']];
+// [хаяг, priority, changefreq, lastmod] — tos/privacy огноог нөхцөл шинэчлэх бүрд солино (js/core.js TERMS_DATE)
+const TD = (fs.readFileSync(path.join(ROOT, 'js/core.js'), 'utf8').match(/TERMS_DATE='([\d-]+)'/) || [])[1] || today;
+const UD = (fs.readFileSync(path.join(ROOT, 'js/updates.js'), 'utf8').match(/\{d:'([\d-]+)'/) || [])[1] || today;
+const stat = [['/', '1.0', 'daily', today], ['/leaderboard', '0.8', 'daily', today], ['/updates', '0.5', 'weekly', UD], ['/a', '0.6', 'monthly', UD], ['/tutorial', '0.5', 'monthly', UD], ['/status', '0.3', 'hourly', today], ['/tos', '0.2', 'yearly', TD], ['/privacy', '0.2', 'yearly', TD]];
+// Шинэ жилийн захидал: зөвхөн улирлын үеэр (2027-03-01 хүртэл)
+if (Date.now() < Date.parse('2027-02-28T16:00:00Z')) stat.push(['/letters', '0.5', 'daily', today]);
 const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  stat.map(([u, pr, cf]) => `  <url><loc>${SITE}${u}</loc><lastmod>2026-11-14</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join('\n') + '\n' +
+  stat.map(([u, pr, cf, lm]) => `  <url><loc>${SITE}${u}</loc><lastmod>${lm}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join('\n') + '\n' +
   list.map(p => `  <url><loc>${SITE}/${p.username}/</loc><lastmod>${LM[p.username]}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`).join('\n') + '\n</urlset>\n';
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), xml);
 console.log(`SEO: ${list.length} хуудас үүслээ, ${old.filter(n => !now.has(n)).length} устлаа`);

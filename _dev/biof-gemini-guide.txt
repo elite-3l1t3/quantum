@@ -623,3 +623,19 @@ v15.sql (локал Postgres дээр v8→v15, 2 удаа ажиллуулж т
   Нүүр: .nyban баннер. Цэс: /letters (nySeason үед). Админ → Мэдэгдлүүд: "Захидлын мэдэгдэл".
 - Push текст: _dev/push/send.mjs (letter, ny_open → /letters). TERMS_VER=4 (2026-12-17), ToS 15-р зүйл, Privacy 3, 11-р зүйл.
 - Улирал дууссаны дараа (2027-03-01-ээс хойш) бүх товч, баннер автоматаар алга болно. Дараа жил ашиглах бол NY болон ny_cfg()-ийн огноог солино.
+
+42. V35 — Lighthouse, фонт, нэвтрэх хамгаалалт, профайл preview (2026-12-19)
+- Хурд: бүх <script> defer. i18n.js зөвхөн en/ru үед main.js-ээр lazy ачаална (LANG одоо core.js-д). updates.js зөвхөн updates.html-д.
+  index.html-д nav + hero (<!--PRE-->…<!--/PRE-->, main.pre) урьдчилан бичсэн — main.js түүнийг хадгална. #v min-height (CLS 0).
+  Lighthouse (mobile/desktop): бүх хуудас 96–100. settings/admin SEO 63 нь санаатай noindex.
+- Фонт: fonts/playfair-cyrillic*, manrope-cyrillic* (Ө, Ү бүхий cyrillic-ext). 'Playfair Display'/'Bricolage Grotesque' нэрээр unicode-range.
+- Нэвтрэх код 4 оронтой хэвээр. _dev/v26.sql: login_fails (7 хоног), login_lock(): 1 цагт 6 буруу → locked1h, өдөрт 10 → locked,
+  7 хоногт 25 → locked7d, IP 1 цагт 15 / өдөрт 40 → iplock. login_code_new: имэйл 1/мин, 5/цаг, 10/өдөр; IP 12/цаг, 30/өдөр; нийт 80/өдөр (busy).
+  Код бүрт 3 оролдлого. login-code функц p_ip (хэш) дамжуулна, буруу үед 0.6–1 сек саатуулна. Алдартай нэрс reserved-д нэмэгдсэн.
+- Профайл 404 → 200: _dev/seo/build.mjs бүх зөв нэртэй профайлд хуудас үүсгэнэ. Тэргүүлэгч/баталгаажсан — индекслэгдэнэ (sitemap),
+  бусад — noindex (зөвхөн OG preview). /a/index.html жишээ хуудас. hreflang (mn/en/ru), sitemap lastmod хуудас бүрт.
+- Аюулгүй байдал: core.js frame-buster (iframe дотор ачаалахгүй). GitHub Pages header (CSP, HSTS, X-Frame-Options) тавих боломжгүй.
+  _dev/audit.sql — RLS/SECURITY DEFINER шалгах (зөвхөн уншина). health.yml дотор anon түлхүүрээр RLS тест (check.mjs 4-р хэсэг).
+- UX/a11y: unFix() — нэрнээс хасагдсан тэмдэгтийг toast-оор хэлнэ. scroll-padding-top. Нүүрний "өнөөдөр 0" нуусан. Тохиргоонд өнгөний
+  ялгаа (contrast) шалгагч + "Автоматаар засах". Профайлын "Энд дар" — <button>, ард нь inert. role=tab/aria-selected. Marquee давхар aria-hidden.
+  /status: "Хаасан сэжигтэй хүсэлт" нуусан, график sessionStorage-д хадгалагдана. ui.js ACCN — дансны эзэмшигчийн нэр (хоосон бол нуугдана).

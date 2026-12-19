@@ -1,6 +1,14 @@
 /* Апп суулгах: хөтөч "суулгаж болно" гэж хэлмэгц (хамгийн эхэнд) барьж авна — товч дармагц шууд суулгах цонх гарна */
 window.BIP=window.BIP||null;addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();window.BIP=ev;document.documentElement.classList.add('can-install')});
-window.__v=window.__v||{};window.__v.core=9;
+/* Clickjacking хамгаалалт: GitHub Pages X-Frame-Options / frame-ancestors header илгээж чаддаггүй тул
+   өөр сайт biof-ийг iframe дотор нээвэл хуудсыг нууж, biof-ийг бүтэн цонхонд шилжүүлнэ. (Товчнууд JS-ээр зурагддаг тул бүгд хамгаалагдана.) */
+if(window.top!==window.self){document.documentElement.style.cssText='display:none!important';try{window.top.location.replace(window.self.location.href)}catch{}throw Error('framed')}
+window.__v=window.__v||{};window.__v.core=10;
+/* Хэл: Монгол бол орчуулгын толь (i18n.js, ~190KB) огт ачаалахгүй — main.js зөвхөн en/ru үед дуудна */
+/* ?lang=en|ru|mn холбоосоор хэл сонгоно (hreflang, хуваалцсан холбоос) — сонголтыг хадгална */
+const LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(['mn','en','ru'].includes(q))localStorage.lang=q;return['en','ru'].includes(localStorage.lang)?localStorage.lang:'mn'}catch{return'mn'}})();
+{const q=new URLSearchParams(location.search).get('lang'),c=document.querySelector('link[rel=canonical]');if(c&&(q=='en'||q=='ru')){const u=new URL(c.href);u.searchParams.set('lang',q);c.href=u.href}}
+if(LANG!='mn')document.documentElement.lang=LANG;
 if(window.top!==window.self){try{window.top.location=window.self.location}catch{}document.documentElement.style.display='none'}
 const SB_URL='https://zyrpzoqdoorekspavocs.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5cnB6b3Fkb29yZWtzcGF2b2NzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1ODk4OTIsImV4cCI6MjEwODE2NTg5Mn0.ilCd_6g1W7G4S9N3iYXBRwjOEqgYInysBLcH6h233as';
 /* Өгөгдлийн сан (Supabase) унтарсан / холбогдохгүй үед харуулах засварын хуудас. Өөр ямар ч файлаас хамаарахгүй. */
@@ -87,6 +95,8 @@ async function loadMe(){
  if(me&&me.username&&localStorage.ref&&!me.banned){const{data,error}=await sb.rpc('use_ref',{p_ref:localStorage.ref});if(!error&&!['later','rate'].includes(data))localStorage.removeItem('ref');if(data=='ok'){toast('Урилгаар нэгдсэн тул "Найз" тэмдэг авлаа!');me=(await q()).data||me}}
 }
 const LGN={mn:'MN',en:'EN',ru:'RU'};
+/* Хаягийн талбар: буруу тэмдэгтийг хасахдаа чимээгүй биш, юу хасагдсаныг хэлнэ */
+const unFix=el=>{const v=el.value,l=v.toLowerCase(),c=l.replace(/[^a-z0-9_]/g,'');if(c!==l){const bad=[...new Set(l.replace(/[a-z0-9_]/g,'').replace(/ /g,'␣'))].slice(0,6).join(' ');el.value=c;if(cool('unfix',2500))toast('Зөвхөн латин жижиг үсэг (a-z), тоо, _ ашиглана. Хасагдсан: '+bad)}else if(v!==l)el.value=l;return el.value};
 /* Үйлчилгээний нөхцөл / Нууцлалын бодлогын хувилбар. Баримтыг өөрчлөх бүрд нэмэгдүүлж, TERMS_CHANGES-д товч бичнэ. */
 const TERMS_VER=4,TERMS_DATE='2026-12-17';
 const TERMS_CHANGES=['Шинэ жилийн захидал: битүүмжлэгдэж 2027-01-01-нд нээгдэнэ, 2027-03-01-нд бүгд устна','Нэргүй захидлыг мэдэгдвэл модератор илгээгчийг харна','Тохиргооноос захидал хүлээж авахыг унтраах боломжтой'];
@@ -113,7 +123,7 @@ async function nameCheck(){
   if(!/^[a-z0-9_]{3,20}$/.test(u)){set('mu',u?'3-20 тэмдэгт, зөвхөн a-z, 0-9, _':'Зөвхөн англи жижиг үсэг, тоо, _ (3-20 тэмдэгт)');return}
   set('mu','Шалгаж байна…');
   t=setTimeout(async()=>{const{data}=await sb.rpc('username_status',{u});if(u!=i.value)return;ok=data=='available';set(ok?'okk':'bad2',ok?ic('check',14)+' biof.site/'+e(u)+' сул байна':e(ERR[data]||'Энэ нэрийг авах боломжгүй'))},350)};
- i.oninput=()=>{i.value=i.value.toLowerCase().replace(/[^a-z0-9_]/g,'');chk()};
+ i.oninput=()=>{unFix(i);chk()};
  i.onkeydown=ev=>{if(ev.key=='Enter'&&!b.disabled)b.click()};
  d.querySelector('#nlt').onclick=async()=>{try{await pushOff()}catch{}await sb.auth.signOut();go('/')};
  /* Сул нэрийн санал (3 хүртэл) */
@@ -179,7 +189,7 @@ async function termsCheck(){
  d.querySelector('#tno').onclick=async()=>{await pushOff();await sb.auth.signOut();try{localStorage.removeItem('consent')}catch{}go('/')};
  d.querySelector('#tok').onclick=async()=>{if(!d.querySelector('#tcn').checked)return cnErr(d);const a=await sb.rpc('accept_terms',{p_ver:TERMS_VER});if(a.error||a.data!='ok')return toast('Алдаа гарлаа. Дахин оролдоно уу.');try{localStorage.consent=TERMS_VER}catch{}d.remove();toast('Баярлалаа!')};
 }
-const bar=()=>`<nav><b><a href="/" aria-label="biof">biof</a></b><button class="g srb" id="srb" type="button" aria-label="Хайх" title="Хайх">${ic('search',18)}</button><button class="lgs g" id="lgs" type="button" aria-label="Хэл">${ic('globe',16)}<span>${LGN[localStorage.lang||'mn']||'MN'}</span></button>${me?`<a href="/settings"><button type="button" class="pnl">${ic('home',16)}<span>Миний самбар</span></button></a>`:'<button class="lg" type="button">Нэвтрэх</button>'}<button class="mnb g" id="mnb" type="button" aria-label="Цэс" aria-expanded="false">${ic('menu',20)}</button></nav>${me&&me.banned?'<div class="bad">Таны бүртгэлийг хориглосон байна.</div>':''}`;
+const bar=()=>`<nav><b><a href="/" aria-label="biof">biof</a></b><button class="g srb" id="srb" type="button" aria-label="Хайх" title="Хайх">${ic('search',18)}</button><button class="lgs g" id="lgs" type="button" title="Хэл">${ic('globe',16)}<span class="vh">Хэл </span><span>${LGN[localStorage.lang||'mn']||'MN'}</span></button>${me?`<a href="/settings"><button type="button" class="pnl">${ic('home',16)}<span>Миний самбар</span></button></a>`:'<button class="lg" type="button">Нэвтрэх</button>'}<button class="mnb g" id="mnb" type="button" aria-label="Цэс" aria-expanded="false">${ic('menu',20)}</button></nav>${me&&me.banned?'<div class="bad">Таны бүртгэлийг хориглосон байна.</div>':''}`;
 const foot=()=>`<footer><div class="fnav"><a href="/tos">Үйлчилгээний нөхцөл</a><a href="/privacy">Нууцлалын бодлого</a><a href="/updates">Шинэчлэлт</a></div><p>© biof · Bio Flex</p></footer>`;
 
 /* Нэвтрэх: Discord эсвэл имэйл рүү очих код */
@@ -193,7 +203,7 @@ const authErr=(m,st)=>{m=String(m||'');
  if(/Error sending (magic link|confirmation|recovery|email)/i.test(m)||/smtp/i.test(m))return'Имэйл илгээж чадсангүй. Сайтын имэйл (SMTP) тохиргоо буруу байна — админд хэлнэ үү.';
  if(/after \d+ seconds|rate limit|too many/i.test(m)||st==429)return'Хэт олон удаа оролдлоо. Түр хүлээгээд дахин оролдоно уу.';
  if(/registration_closed|daily_limit/i.test(m))return'Одоогоор шинэ бүртгэл авах боломжгүй байна (өдрийн хязгаар эсвэл түр хаалттай).';
- if(/Database error/i.test(m))return'Бүртгэл үүсгэхэд өгөгдлийн сангийн алдаа гарлаа. Админд хэлнэ үү (v8.sql ажиллуулсан эсэх).';
+ if(/Database error/i.test(m))return'Бүртгэл үүсгэхэд алдаа гарлаа. Дахин оролдоно уу, болохгүй бол support@biof.site-д мэдэгдээрэй.';
  if(/signups not allowed|Email signups are disabled|provider is not enabled|email_provider_disabled/i.test(m))return'Имэйлээр бүртгүүлэх түр боломжгүй байна. Discord-оор нэвтэрнэ үү.';
  if(/expired|invalid.*(otp|token)|token.*invalid/i.test(m))return'Код буруу эсвэл хугацаа нь дууссан байна.';
  if(/invalid.*email|unable to validate email/i.test(m))return'Имэйл хаяг буруу байна.';
@@ -211,7 +221,7 @@ function setMeta(d,url){
 }
 /* 4 оронтой нэвтрэх код ("login-code" Edge Function). Функц байхгүй/алдаатай бол Supabase-ийн өөрийн 6 оронтой код руу шилжинэ. */
 async function codeFn(body){try{const r=await Promise.race([sb.functions.invoke('login-code',{body:{...body,lang:typeof LANG!='undefined'?LANG:'mn'}}),new Promise(ok=>setTimeout(()=>ok({error:'timeout'}),12000))]);return r&&!r.error&&r.data&&typeof r.data=='object'?r.data:null}catch{return null}}
-const codeErr=(x,left)=>({wait:'Түр хүлээнэ үү. 1 минутын дараа дахин код авч болно.',rate:'Хэт олон код хүссэн байна. Хэсэг хугацааны дараа дахин оролдоно уу.',locked:'Олон удаа буруу код оруулсан тул 24 цагийн турш түр хаагдлаа.',email:'Имэйл хаягаа зөв бичнэ үү',email_closed:'Имэйлээр бүртгүүлэх түр хаалттай байна. Discord-оор нэвтэрнэ үү.',closed:'Шинэ бүртгэл түр хаалттай байна',taken:'Энэ имэйлийг өөр бүртгэл ашиглаж байна',same:'Энэ бол таны одоогийн имэйл',expired:'Кодын хугацаа дууссан. "Код дахин илгээх" дарна уу.',bad:left?'Код буруу байна. '+left+' оролдлого үлдлээ.':'Код буруу байна',auth:'Дахин нэвтэрнэ үү'})[x]||'Алдаа гарлаа. Дахин оролдоно уу.';
+const codeErr=(x,left)=>({wait:'Түр хүлээнэ үү. 1 минутын дараа дахин код авч болно.',rate:'Хэт олон код хүссэн байна. Хэсэг хугацааны дараа дахин оролдоно уу.',locked:'Олон удаа буруу код оруулсан тул 24 цаг түр хаагдлаа. Discord-оор нэвтэрч болно.',locked1h:'Олон удаа буруу код оруулсан тул 1 цаг түр хаагдлаа. Discord-оор нэвтэрч болно.',locked7d:'Олон удаа буруу код оруулсан тул 7 хоног түр хаагдлаа. Discord-оор нэвтэрч болно.',iplock:'Энэ сүлжээнээс хэт олон буруу оролдлого хийгдлээ. Хэсэг хугацааны дараа оролдоно уу.',busy:'Өнөөдрийн имэйл илгээх хязгаар дүүрсэн. Discord-оор нэвтэрнэ үү эсвэл маргааш оролдоно уу.',email:'Имэйл хаягаа зөв бичнэ үү',email_closed:'Имэйлээр бүртгүүлэх түр хаалттай байна. Discord-оор нэвтэрнэ үү.',closed:'Шинэ бүртгэл түр хаалттай байна',taken:'Энэ имэйлийг өөр бүртгэл ашиглаж байна',same:'Энэ бол таны одоогийн имэйл',expired:'Кодын хугацаа дууссан. "Код дахин илгээх" дарна уу.',bad:left?'Код буруу байна. '+left+' оролдлого үлдлээ.':'Код буруу байна',auth:'Дахин нэвтэрнэ үү'})[x]||'Алдаа гарлаа. Дахин оролдоно уу.';
 /* Discord-оор нэвтэрдэг хүний Discord имэйл өөрчлөгдсөн бол biof бүртгэлийн имэйлийг автоматаар шинэчилнэ */
 async function emailSync(){
  if(!user)return;const ids=user.identities||[],dc=ids.some(x=>x.provider=='discord')||(user.app_metadata&&user.app_metadata.provider=='discord');if(!dc)return;
@@ -225,7 +235,7 @@ function login(mode,name){
  let M=mode=='signup'?'signup':'login',email='',CL=0,un=String(name||localStorage.pending||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20),unOk=null,left=0,tm=0,ut=0;
  const close=()=>{clearInterval(tm);clearTimeout(ut);d.classList.add('out');setTimeout(()=>d.remove(),180);document.removeEventListener('keydown',kd)};
  const kd=ev=>{if(ev.key=='Escape')close()};
- const tabs=()=>`<div class="lgt" role="tablist"><button type="button" class="${M=='signup'?'on':''}" data-m="signup">Бүртгүүлэх</button><button type="button" class="${M=='login'?'on':''}" data-m="login">Нэвтрэх</button></div>`;
+ const tabs=()=>`<div class="lgt" role="tablist"><button type="button" role="tab" aria-selected="${M=='signup'}" class="${M=='signup'?'on':''}" data-m="signup">Бүртгүүлэх</button><button type="button" role="tab" aria-selected="${M=='login'}" class="${M=='login'?'on':''}" data-m="login">Нэвтрэх</button></div>`;
  const steps=n=>`<ol class="lgs2">${['Нэр сонгох','Баталгаажуулах','Бэлэн'].map((x,i)=>`<li class="${i<n?'dn':i==n?'on':''}"><i>${i<n?ic('check',12,3):i+1}</i>${x}</li>`).join('')}</ol>`;
  const cns=()=>`<label class="cns"><input type="checkbox" id="lcn"><span>Би 13-аас дээш настай (16 хүрээгүй бол эцэг эх, асран хамгаалагчийн зөвшөөрөлтэй) бөгөөд <a href="/tos" target="_blank">Үйлчилгээний нөхцөл</a>, <a href="/privacy" target="_blank">Нууцлалын бодлого</a>-ыг уншиж зөвшөөрч, мэдээллээ гадаадын сервер (Supabase) дээр хадгалахыг зөвшөөрч байна.</span></label>`;
  const okC=()=>{const c=d.querySelector('#lcn');if(c&&c.checked){try{localStorage.consent=TERMS_VER}catch{}return true}cnErr(d);return false};
@@ -236,7 +246,7 @@ function login(mode,name){
   d.querySelector('.lgdc').onclick=()=>{if(sign&&!pend())return;if(sign&&!okC())return;d.querySelector('.lgdc').disabled=true;discordLogin()};
   const i=d.querySelector('#lem');if(i){i.onkeydown=ev=>{if(ev.key=='Enter')send()};d.querySelector('#lsend').onclick=send}
   const u=d.querySelector('#lun');
-  if(u){u.oninput=()=>{u.value=u.value.toLowerCase().replace(/[^a-z0-9_]/g,'');un=u.value;unOk=null;chkUn()};chkUn();setTimeout(()=>(un&&i?i:u).focus(),60)}else if(i)setTimeout(()=>i.focus(),60);
+  if(u){u.oninput=()=>{un=unFix(u);unOk=null;chkUn()};chkUn();setTimeout(()=>(un&&i?i:u).focus(),60)}else if(i)setTimeout(()=>i.focus(),60);
  };
  const setSt=(c,t)=>{const s=d.querySelector('#lst');if(s){s.className='lgst '+c;s.innerHTML=t}const w=d.querySelector('#lw');if(w)w.classList.toggle('off',unOk!==true)};
  const chkUn=()=>{clearTimeout(ut);
