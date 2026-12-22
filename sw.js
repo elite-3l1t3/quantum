@@ -3,16 +3,16 @@
    - ?v= хувилбартай JS/CSS, фонт, платформын дүрс: кэшээс (хурдан).
    - Supabase Storage-ийн ЗУРАГ: кэшээс (?v=timestamp тул өөрчлөгддөггүй) → Supabase egress квот хэмнэнэ.
    - Supabase API (rest/auth/rpc), видео/дуу (Range хүсэлт): огт кэшлэхгүй. */
-const SWV = 'biof-sw-42';
+const SWV = 'biof-sw-43';
 const STATIC = SWV + '-static', PAGES = SWV + '-pages', MEDIA = 'biof-media-v2';
 const SB = 'https://zyrpzoqdoorekspavocs.supabase.co';
 const MEDIA_MAX = 120, PAGES_MAX = 60;
 
 self.addEventListener('install', ev => {
-  ev.waitUntil(caches.open(PAGES).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
+  ev.waitUntil(caches.open(PAGES).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', ev => {
-  ev.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== STATIC && k !== PAGES && k !== MEDIA).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  ev.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== STATIC && k !== PAGES && k !== MEDIA).map(k => caches.delete(k)))).then(() => self.registration.navigationPreload && self.registration.navigationPreload.enable()).catch(() => {}).then(() => self.clients.claim()));
 });
 
 const timeout = (p, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(Error('timeout')), ms); p.then(r => { clearTimeout(t); ok(r) }, e => { clearTimeout(t); no(e) }) });
@@ -21,10 +21,11 @@ const SHELL = ['/', '/404.html', '/settings', '/leaderboard', '/favicon.svg', '/
 async function trimPages() { const c = await caches.open(PAGES), k = (await c.keys()).filter(x => !SHELL.includes(new URL(x.url).pathname)); for (let i = 0; i < k.length - PAGES_MAX; i++) await c.delete(k[i]); }
 async function trim(name, max) { const c = await caches.open(name), k = await c.keys(); for (let i = 0; i < k.length - max; i++) await c.delete(k[i]); }
 
-async function page(req) {
-  const c = await caches.open(PAGES), url = new URL(req.url);
+async function page(req, pre) {
+  const c = await caches.open(PAGES), url = new URL(req.url), hit = await c.match(url.pathname.replace(/\/$/, '') || '/');
   try {
-    const r = await timeout(fetch(req), 4000);
+    /* Сүлжээ удаан бол хадгалсан хувилбарыг хурдан харуулна (хувилбар солигдвол version.json мэдэгдэнэ) */
+    const r = await timeout((pre ? Promise.resolve(pre).catch(() => null) : Promise.resolve(null)).then(x => x || fetch(req)), hit ? 1500 : 12000);
     if (r && (r.ok || r.status === 404) && r.type === 'basic') c.put(url.pathname.replace(/\/$/, '') || '/', r.clone()).then(() => trimPages()).catch(() => {});
     return r;
   } catch (e) {
@@ -60,7 +61,7 @@ self.addEventListener('fetch', ev => {
   const url = new URL(req.url);
   try {
     if (url.origin === location.origin) {
-      if (req.mode === 'navigate') return ev.respondWith(page(req));
+      if (req.mode === 'navigate') return ev.respondWith(page(req, ev.preloadResponse));
       if (url.pathname === '/sw.js') return;
       if (url.searchParams.has('v') || url.pathname.startsWith('/js/vendor/') || url.pathname.startsWith('/fonts/')) return ev.respondWith(cacheFirst(req, STATIC));
       if (/\.(png|svg|ico|webmanifest|css|js)$/.test(url.pathname)) return ev.respondWith(swr(req, STATIC));

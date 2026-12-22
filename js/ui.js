@@ -182,7 +182,7 @@ async function qrDlg(url,name,fg){
 /* Сайтын мэдэгдэл (админ бичнэ). 5 мин кэш, хаасныг дахин харуулахгүй */
 async function showNotice(el){
  if(!el)return;let b=null;
- try{const c=JSON.parse(sessionStorage.ntc||'null');if(c&&Date.now()-c.t<3e5)b=c.b}catch{}
+ try{const c=JSON.parse(sessionStorage.ntc||'null');if(c){b=c.b;if(Date.now()-c.t>3e5)sessionStorage.removeItem('ntc')}}catch{}
  if(b==null){const r=await Promise.resolve(sb.from('site_content').select('body').eq('k','notice').maybeSingle()).catch(()=>({}));b=(r&&r.data&&r.data.body)||'';try{sessionStorage.ntc=JSON.stringify({t:Date.now(),b})}catch{}}
  b=String(b||'').trim();if(!b||!el.isConnected)return;
  let h=0;for(const ch of b)h=(h*31+ch.charCodeAt(0))|0;if(localStorage.nd==String(h))return;

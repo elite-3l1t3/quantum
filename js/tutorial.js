@@ -1,8 +1,13 @@
 const TUT0=[{t:'Нэвтэр',x:'"Нэвтрэх" товчийг дараад Discord эсвэл имэйлээ сонгоно. Имэйл сонговол хаяг руу чинь очсон 4 оронтой кодыг оруулна.'},{t:'Нэрээ ав',x:'Өөрийн хаяг болгох нэрээ бичээд "Нэрээ авах" товчийг дарна. Зөвхөн англи жижиг үсэг, тоо, _ ашиглана.'},{t:'Хуудсаа тохируул',x:'Тохируулга хэсэгт профайл зураг, дэвсгэр, дуугаа оруулна. Өнгөө бэлэн загвараас сонгоно.'},{t:'Холбоосоо нэм',x:'"Холбоосууд" таб дээр платформоо сонгоод зөвхөн нэрээ бичнэ. Жишээ нь TikTok дээр зөвхөн "bold".'},{t:'Хадгалаад хуваалц',x:'Доор гарч ирэх "Хадгалах" товчийг дараад biof.site/нэр хаягаа найзуудтайгаа хуваалцана.'}];
 async function tutorial(v){
- const r=await sb.from('site_content').select('body').eq('k','tutorial').maybeSingle();
+ /* Шууд зурж, админ заавраа өөрчилсөн бол л дахин зурна */
+ let b0='';try{b0=localStorage.tutb||''}catch{}tutDraw(v,b0);
+ const r=await sb.from('site_content').select('body').eq('k','tutorial').maybeSingle();if(r.error||!v.isConnected)return;
+ const b=(r.data&&r.data.body)||'';if(b===b0)return;try{localStorage.tutb=b}catch{}document.documentElement.classList.add('still');tutDraw(v,b);
+}
+function tutDraw(v,body){
  let steps=TUT0;
- try{const j=JSON.parse((r.data&&r.data.body)||'');if(Array.isArray(j)&&j.length)steps=j.filter(s=>s&&s.t).slice(0,12)}catch{}
+ try{const j=JSON.parse(body||'');if(Array.isArray(j)&&j.length)steps=j.filter(s=>s&&s.t).slice(0,12)}catch{}
  const adm=me&&me.role=='admin';
  v.innerHTML=`<div class="dash"><h1 class="sec2" style="margin:12px 0 6px">Заавар</h1><p class="mu" style="text-align:center;margin-bottom:6px">Тоглоомын даалгавар шиг алхам алхмаар хийнэ. Алхам бүр +20 XP — XP нь самбар дээрх таны түвшинг ахиулдаг хөгжилтэй оноо, давуу эрх өгөхгүй.</p><div class="act" style="margin-bottom:18px">${me?`<a href="/settings?tour=1"><button type="button">${ic('play',16)}Заавар эхлүүлэх</button></a>`:`<button type="button" class="lg" data-mode="signup">${ic('play',16)}Бүртгүүлж эхлэх</button>`}</div><div class="qline">${steps.map((s,i)=>`<div class="qs rv"><div class="qn">${i+1}</div><div class="qb"><b>${e(s.t)}</b><small>${e(s.x||'')}</small><span class="xp">${ic('bolt',14)}+20 XP</span></div></div>`).join('')}</div>${adm?`<div class="act"><button class="g" type="button" id="te">${ic('text',18)}Заавар засах</button></div>`:''}<div id="ted"></div></div>`;
  const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12}):null;

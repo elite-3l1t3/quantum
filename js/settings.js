@@ -216,8 +216,8 @@ async function save(v){
   if(del.length)await store.rm(del);
   /* хадгалаагүй орхисон блокийн файлуудыг цэвэрлэнэ (хязгаар дүүрэхээс сэргийлнэ) */
   try{const orf=(await store.list(me.id)).map(f=>me.id+'/'+f.name).filter(x=>/\/(lk|lr|vb|vr)_[a-z0-9]{8}\./.test(x)&&!keep.has(x));if(orf.length)await store.rm(orf)}catch{}
-  window.onbeforeunload=null;clearDraft();
-  const y=scrollY;await loadMe();
+  window.onbeforeunload=null;clearDraft();try{sessionStorage.removeItem('pf_'+me.username);sessionStorage.removeItem('pf_'+un)}catch{}
+  const y=scrollY;await loadMe();LK=meKey();document.documentElement.classList.add('still');
   if(!me)return go('/');
   settings(v,curT);scrollTo(0,y);toast('Амжилттай хадгаллаа');
  }catch(x){const xm=x.message||'';if(/^rate$|\brate\b/.test(xm)){toast('Хэт олон удаа хадгаллаа. Хэдэн минут хүлээгээд дахин хадгална уу. Өөрчлөлт тань хадгалагдаагүй ч устахгүй.');return}if(/banned/.test(xm)){toast('Таны бүртгэл түр хориглогдсон тул өөрчлөх боломжгүй.');return}if(/denied/.test(xm)){toast('Энэ өөрчлөлтийг хийх эрхгүй байна.');return}toast(/c_len|check constraint/i.test(x.message||'')?'Хэт урт мэдээлэл байна. Bio 200, нэр 40 тэмдэгтээс ихгүй, холбоос 12-оос ихгүй байна.':/c_media/.test(x.message||'')?'Зургийн хаяг зөвшөөрөгдөөгүй байна.':(x.message||String(x)))}
@@ -374,10 +374,15 @@ ${supportHTML()}`;
 }
 async function loadStats(){
  const el=document.getElementById('stt');if(!el)return;
- const from=new Date(Date.now()-13*864e5).toISOString().slice(0,10);
- const r=await sb.from('views_daily').select('day,n').eq('profile_id',me.id).gte('day',from).order('day');
- const[cr,fl]=await Promise.all([sb.from('link_clicks').select('k,n').eq('profile_id',me.id).gte('day',from),sb.rpc('my_following')]);
- if(!el.isConnected)return;
+ const from=new Date(Date.now()-13*864e5).toISOString().slice(0,10),K='sts_'+me.id;
+ /* Сүүлийн статистикийг шууд харуулж, ард нь шинэчилнэ */
+ let c0='';try{c0=sessionStorage[K]||'';if(c0){const c=JSON.parse(c0);statDraw(el,{data:c[0]},{data:c[1]},{data:c[2]})}}catch{}
+ const[r,cr,fl]=await Promise.all([sb.from('views_daily').select('day,n').eq('profile_id',me.id).gte('day',from).order('day'),sb.from('link_clicks').select('k,n').eq('profile_id',me.id).gte('day',from),sb.rpc('my_following')]);
+ if(!el.isConnected||!me)return;
+ if(!r.error&&!cr.error&&!fl.error){const c=JSON.stringify([r.data,cr.data,fl.data]);if(c===c0)return;try{sessionStorage[K]=c}catch{}}
+ statDraw(el,r,cr,fl);
+}
+function statDraw(el,r,cr,fl){
  const m={};(r.data||[]).forEach(x=>m[x.day]=x.n);
  const days=[];for(let i=13;i>=0;i--){const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);days.push([d,m[d]||0])}
  const mx=Math.max(1,...days.map(x=>x[1]));

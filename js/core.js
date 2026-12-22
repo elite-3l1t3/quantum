@@ -15,7 +15,7 @@ const SB_URL='https://zyrpzoqdoorekspavocs.supabase.co', SB_KEY='eyJhbGciOiJIUzI
 /* Өгөгдлийн сан (Supabase) унтарсан / холбогдохгүй үед харуулах засварын хуудас. Өөр ямар ч файлаас хамаарахгүй. */
 function downPage(why){
  const a=document.getElementById('app');if(!a)return;
- document.body.classList.remove('prof');document.body.style.cssText='';document.title='Засвартай · biof';
+ document.documentElement.style.removeProperty('--bg0');document.body.classList.remove('prof');document.body.style.cssText='';document.title='Засвартай · biof';
  let n=30;
  a.innerHTML=`<div class="w"><div class="dwn"><div class="dwi"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg></div><h1>Түр засвартай байна</h1><p class="mu">${why=='cdn'?'Сайтын нэг хэсэг ачаалагдсангүй. Интернэт холболтоо шалгаад дахин оролдоно уу.':'Өгөгдлийн сан түр хугацаанд идэвхгүй байна. Таны мэдээлэл аюулгүй хадгалагдаж байгаа. Бид удахгүй хэвийн болгоно.'}</p><div class="dws"><div class="srow"><span class="dot ok"></span><b>Вэб сайт</b><em class="ok">Хэвийн</em></div><div class="srow"><span class="dot down"></span><b>${why=='cdn'?'Сангийн холболт':'Өгөгдлийн сан'}</b><em class="down">Саатсан</em></div><div class="srow"><span class="dot down"></span><b>Нэвтрэлт, хуудсууд</b><em class="down">Түр зогссон</em></div></div><p class="mu" style="margin:14px 0">Автоматаар дахин шалгана: <b id="dwn">${n}</b> сек</p><div class="act"><button type="button" id="dwr">Одоо дахин шалгах</button><a href="/status"><button type="button" class="g">Статус хуудас</button></a></div></div></div>`;
  clearInterval(window.DWN);
@@ -88,14 +88,20 @@ const go=p=>{location.href=p};
 const ERR={taken:'Энэ нэр аль хэдийн авагдсан байна',invalid:'Нэр 3-20 тэмдэгт байх ба зөвхөн a-z, 0-9, _ ашиглана',cooldown:'Нэрээ 7 хоногт нэг л удаа солино',banned:'Таньд эрх алга',closed:'Бүртгэл одоогоор түр хаалттай байна',rate:'Хэт олон оролдлого хийлээ. Хэдэн секундийн дараа дахин оролдоно уу.',young:'Бүртгэл үүсгэж чадсангүй. Дахин оролдоно уу.',full:'Өнөөдрийн бүртгэлийн хязгаар дүүрсэн. Маргааш дахин оролдоно уу.',none:'Хуудас олдсонгүй',self:'Өөрийн хуудсыг мэдэгдэх боломжгүй',dup:'Та энэ хуудсыг аль хэдийн мэдэгдсэн байна',short:'Дор хаяж 10 тэмдэгт бичнэ үү',open:'Таны хүсэлт шалгагдаж байна',wait:'24 цагт нэг удаа хүсэлт илгээнэ',max:'Хүсэлтийн хязгаар дууссан',notbanned:'Таны бүртгэл хориглогдоогүй байна'};
 
 try{const r=new URLSearchParams(location.search).get('ref');if(r&&/^[a-z0-9_]{3,20}$/i.test(r)){localStorage.ref=r.toLowerCase();const u=new URL(location.href);u.searchParams.delete('ref');history.replaceState(0,'',u.pathname+u.search+u.hash)}}catch{}
+/* Нэвтэрсэн хэрэглэгчийн мэдээллийг төхөөрөмж дээр санана → refresh хийхэд серверийг хүлээхгүйгээр шууд зөв зурна (ард нь шинэчилнэ) */
+const sessRaw=()=>{try{const t=JSON.parse(localStorage['sb-zyrpzoqdoorekspavocs-auth-token']||'null');return t&&t.user&&t.user.id&&t.refresh_token?t:null}catch{return null}};
+const meCached=()=>{try{const t=sessRaw(),c=JSON.parse(localStorage.biofMe||'null');return t&&c&&c.id===t.user.id&&Date.now()-c.t<30*864e5?(delete c.t,{user:t.user,me:c}):null}catch{return null}};
+const meSave=()=>{try{if(me)localStorage.biofMe=JSON.stringify({...me,t:Date.now()});else localStorage.removeItem('biofMe')}catch{}};
 async function loadMe(){
- const{data:{session}}=await sb.auth.getSession();user=session?.user||null;me=null;
- if(!user)return;
- const q=()=>sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
- const r0=await q();if(r0.error&&(!r0.status||r0.status>=500))throw Error('db');me=r0.data;
+ const{data:{session}}=await sb.auth.getSession(),u0=session?.user||null;
+ if(!u0){user=null;me=null;meSave();return}
+ const q=()=>sb.from('profiles').select('*').eq('id',u0.id).maybeSingle();
+ const r0=await q();if(r0.error&&(!r0.status||r0.status>=500)){if(!me||me.id!==u0.id){user=u0;me=null}throw Error('db')}
+ user=u0;me=r0.data;
  if(!me){const r=await sb.rpc('ensure_profile');me=(await q()).data;if(!me){const m=(r.error&&r.error.message)||'';toast(/registration_closed/.test(m)?'Бүртгэл одоогоор түр хаалттай байна.':/daily_limit/.test(m)?ERR.full:r.data=='rate'?ERR.rate:r.data=='unconfirmed'?'Имэйлээ баталгаажуулна уу (кодоо оруулна уу).':r.data=='email_closed'?'Имэйлээр бүртгүүлэх түр хаалттай байна. Discord-оор нэвтэрнэ үү.':m?'Профайл үүссэнгүй: '+m:'Профайл үүссэнгүй. SQL файлуудыг ажиллуулсан эсэхээ шалгана уу.');return}}
  if(!me.username&&localStorage.pending){const u=localStorage.pending;const{data,error}=await sb.rpc('claim_username',{u});if(!error)localStorage.removeItem('pending');if(data&&data!='ok')toast(ERR[data]||String(data));me=(await q()).data}
  if(me&&me.username&&localStorage.ref&&!me.banned){const{data,error}=await sb.rpc('use_ref',{p_ref:localStorage.ref});if(!error&&!['later','rate'].includes(data))localStorage.removeItem('ref');if(data=='ok'){toast('Урилгаар нэгдсэн тул "Найз" тэмдэг авлаа!');me=(await q()).data||me}}
+ meSave();
 }
 const LGN={mn:'MN',en:'EN',ru:'RU'};
 /* Хаягийн талбар: буруу тэмдэгтийг хасахдаа чимээгүй биш, юу хасагдсаныг хэлнэ */
@@ -193,7 +199,7 @@ async function termsCheck(){
  d.querySelector('#tno').onclick=async()=>{await pushOff();await sb.auth.signOut();try{localStorage.removeItem('consent')}catch{}go('/')};
  d.querySelector('#tok').onclick=async()=>{if(!d.querySelector('#tcn').checked)return cnErr(d);const a=await sb.rpc('accept_terms',{p_ver:TERMS_VER});if(a.error||a.data!='ok')return toast('Алдаа гарлаа. Дахин оролдоно уу.');try{localStorage.consent=TERMS_VER}catch{}d.remove();toast('Баярлалаа!')};
 }
-const bar=()=>`<nav><b><a href="/" aria-label="biof">biof</a></b><button class="g srb" id="srb" type="button" aria-label="Хайх" title="Хайх">${ic('search',18)}</button><button class="lgs g" id="lgs" type="button" title="Хэл">${ic('globe',16)}<span class="vh">Хэл </span><span>${LGN[localStorage.lang||'mn']||'MN'}</span></button>${me?`<a href="/settings"><button type="button" class="pnl">${ic('home',16)}<span>Миний самбар</span></button></a>`:'<button class="lg" type="button">Нэвтрэх</button>'}<button class="mnb g" id="mnb" type="button" aria-label="Цэс" aria-expanded="false">${ic('menu',20)}</button></nav>${me&&me.banned?'<div class="bad">Таны бүртгэлийг хориглосон байна.</div>':''}`;
+const bar=()=>`<nav><b><a href="/" aria-label="biof">biof</a></b><button class="g srb" id="srb" type="button" aria-label="Хайх" title="Хайх">${ic('search',18)}</button><button class="lgs g" id="lgs" type="button" title="Хэл">${ic('globe',16)}<span class="vh">Хэл </span><span>${LGN[localStorage.lang||'mn']||'MN'}</span></button><a href="/settings" class="nin"><button type="button" class="pnl">${ic('home',16)}<span>Миний самбар</span></button></a><button class="lg nout" type="button">Нэвтрэх</button><button class="mnb g" id="mnb" type="button" aria-label="Цэс" aria-expanded="false">${ic('menu',20)}</button></nav>`;
 const foot=()=>`<footer><div class="fnav"><a href="/tos">Үйлчилгээний нөхцөл</a><a href="/privacy">Нууцлалын бодлого</a><a href="/updates">Шинэчлэлт</a></div><p>© biof · Bio Flex</p></footer>`;
 
 /* Нэвтрэх: Discord эсвэл имэйл рүү очих код */
@@ -298,7 +304,7 @@ function login(mode,name){
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.lg');if(b)login(b.dataset.mode,b.dataset.name)});
 
-const chrome=()=>{if(!document.querySelector('nav')){app.insertAdjacentHTML('afterbegin',bar());app.insertAdjacentHTML('beforeend',foot())}};
+const chrome=()=>{if(!app.querySelector(':scope>nav'))app.insertAdjacentHTML('afterbegin',bar());if(!app.querySelector(':scope>footer'))app.insertAdjacentHTML('beforeend',foot())};
 
 async function getStatus(){
  const t0=performance.now(),r=await Promise.race([sb.rpc('site_status'),new Promise(ok=>setTimeout(()=>ok({data:null,error:{message:'timeout'}}),10000))]);

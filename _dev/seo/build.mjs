@@ -88,6 +88,7 @@ function page(p, rel, idx = true) {
   return base
     .replace(/<title>[^<]*<\/title>/, () => head) // функц: bio доторх "$'" г.м тэмдэгтийг орлуулах загвар гэж ойлгохгүй
     .replace(/<meta name="description"[^>]*>/, '')
+    .replace('<body ', () => /^#[0-9a-f]{6}$/i.test(p.theme && p.theme.set && p.theme.bgc || '') ? `<body style="background-color:${p.theme.bgc}" ` : '<body ')
     .replace('<div id="app"></div>', () => body);
 }
 
