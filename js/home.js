@@ -30,19 +30,19 @@ async function home(v){
   const x=n.value,a=v.querySelector('#hav'),b=v.querySelector('#hnm'),c=v.querySelector('#hn');
   if(a&&!x&&a.tagName!='IMG'){const im=document.createElement('img');im.className='av';im.id='hav';im.src='/icon-192.png';im.alt='';a.replaceWith(im)}else if(a&&x){if(a.tagName=='IMG'){const s=document.createElement('span');s.className='av';s.id='hav';a.replaceWith(s);s.textContent=x[0].toUpperCase()}else a.textContent=x[0].toUpperCase()}if(b)b.textContent=x||'biof';if(c)c.textContent='@'+(x||'biof')+' · #1';
   t=setTimeout(async()=>{if(!n.value){S.className='st mu';S.textContent=hint;return}
-   const{data}=await sb.rpc('username_status',{u:n.value});S.className='st '+(data=='available'?'okk':'bad2');
-   S.innerHTML=data=='available'?ic('check',16)+' Энэ нэр сул байна':e(ERR[data]||'')},300)};
+   const u=n.value,{data,error}=await sb.rpc('username_status',{u});if(u!==n.value)return;if(error){S.className='st bad2';S.textContent=NCHK;return}S.className='st '+(data=='available'?'okk':'bad2');
+   S.innerHTML=data=='available'?ic('check',16)+' Энэ нэр сул байна':e(ERR[data]||'Энэ нэрийг авах боломжгүй')},300)};
  n.onkeydown=ev=>{if(ev.key=='Enter')v.querySelector('#b').click()};
  v.querySelector('#b').onclick=async()=>{
   if(me?.username)return go(me.approved?'/'+me.username:'/settings');
   if(!n.value){n.focus();return}
   if(!cool('claim',2000))return;
   if(!user){localStorage.pending=n.value;return login('signup',n.value)}
-  const{data}=await sb.rpc('claim_username',{u:n.value});
+  const{data,error}=await sb.rpc('claim_username',{u:n.value});if(error){S.className='st bad2';S.textContent=NCHK;return}
   if(data!='ok'){S.className='st bad2';S.textContent=ERR[data]||String(data);return}
   await loadMe();go(me?.approved?'/'+n.value:'/settings')};
  v.querySelector('#cta').onclick=()=>{scrollTo({top:0,behavior:'smooth'});n.focus({preventScroll:true})};
- const drawLb=(by,rows)=>{const x=v.querySelector('#lbx');if(!x)return;x.innerHTML=`${lbTabsHTML(by)}${lbRowsHTML(rows,by)}<div class="act"><a href="/leaderboard"><button class="g" type="button">Бүгдийг харах ${ic('arrow',14)}</button></a></div>`;x.querySelectorAll('[data-by]').forEach(b=>b.onclick=async()=>drawLb(b.dataset.by,(await lbFetch(b.dataset.by,10))||[]))};
+ let lbN=0;const drawLb=(by,rows)=>{const x=v.querySelector('#lbx');if(!x)return;x.innerHTML=`${lbTabsHTML(by)}${lbRowsHTML(rows,by)}<div class="act"><a href="/leaderboard"><button class="g" type="button">Бүгдийг харах ${ic('arrow',14)}</button></a></div>`;x.querySelectorAll('[data-by]').forEach(b=>b.onclick=async()=>{const my=++lbN,R=await lbFetch(b.dataset.by,10);if(my==lbN)drawLb(b.dataset.by,R||[])})};
  drawLb(top[0],top[1]);
  v.querySelectorAll('.fqh').forEach(b=>b.onclick=()=>{const f=b.parentNode,o=f.classList.toggle('open');b.setAttribute('aria-expanded',o)});
  const num=(el,to)=>{const t0=performance.now();const f=tt=>{const p=Math.min(1,(tt-t0)/900);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
@@ -50,6 +50,6 @@ async function home(v){
  const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12}):null;
  v.querySelectorAll('.rv').forEach(x=>io?io.observe(x):x.classList.add('in'));
  /* /#support гэх мэт хэсэг рүү (өөр хуудаснаас ирсэн ч) зөөлөн гүйлгэнэ */
- const toHash=()=>{const h=decodeURIComponent(location.hash.slice(1));if(!/^[a-z0-9_-]{2,30}$/i.test(h))return;const el=document.getElementById(h);if(!el)return;el.classList.add('in');requestAnimationFrame(()=>el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'}));el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
+ const toHash=()=>{const h=decU(location.hash.slice(1));if(!/^[a-z0-9_-]{2,30}$/i.test(h))return;const el=document.getElementById(h);if(!el)return;el.classList.add('in');requestAnimationFrame(()=>el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'}));el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
  toHash();addEventListener('hashchange',toHash,{signal:window.RC?window.RC.signal:undefined});
 }

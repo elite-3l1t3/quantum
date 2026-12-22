@@ -13,7 +13,8 @@ const TOP = +process.env.SEO_TOP || 500;
 const MAN = path.join(ROOT, '_dev/seo/pages.json');
 const MEDIA = SB + '/storage/v1/object/public/media/';
 
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Таслагдсан emoji (хагас surrogate)-г хасна: эс бөгөөс файл бүр удаа "өөрчлөгдсөн" гэж тооцогдоно
+const esc = s => String(s ?? '').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const okImg = u => typeof u === 'string' && (u.startsWith(MEDIA) || u.startsWith('https://img.biof.site/media/') || u.startsWith('https://cdn.discordapp.com/')) && /^https:\/\/[^\s"'<>()\\]+$/.test(u) ? u : '';
 const okUrl = u => typeof u === 'string' && /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : '';
 
@@ -49,6 +50,8 @@ for (const p of [...top, ...ver]) {
 const prev = fs.existsSync(MAN) ? JSON.parse(fs.readFileSync(MAN, 'utf8')) : {};
 const PM = Array.isArray(prev) ? Object.fromEntries(prev.map(n => [n, ''])) : prev; // {нэр: lastmod}
 const old = Object.keys(PM);
+// Хамгаалалт: сервер хоосон/дутуу хариу өгвөл бүх хуудсыг андуурч устгахгүй
+if (old.length >= 20 && everyone.length < old.length / 2) { console.error(`Хэрэглэгч ${everyone.length}, өмнө нь ${old.length} — хариу дутуу байна, юу ч өөрчлөхгүй.`); process.exit(1); }
 // Сайтын жинхэнэ файл/хавтастай давхцах нэрийг алгасна
 const own = new Set(fs.readdirSync(ROOT).filter(n => !old.includes(n)).map(n => n.replace(/\.html$/, '').toLowerCase()));
 const list = users.filter(p => !own.has(p.username));
@@ -98,7 +101,7 @@ for (const [i, p] of list.entries()) {
 }
 // Бусад хэрэглэгч: noindex, sitemap-д орохгүй (агуулга бага эсвэл Google-ээс нуусан)
 for (const [i, p] of rest.entries()) {
-  const rel = list.length ? [1, 2, 3].map(k => list[(i * 7 + k) % list.length]) : [];
+  const rel = list.length ? [...new Set([1, 2, 3].map(k => list[(i * 7 + k) % list.length]))] : [];
   const dir = path.join(ROOT, p.username), f = path.join(dir, 'index.html'), html = page(p, rel, false);
   if (!(fs.existsSync(f) && fs.readFileSync(f, 'utf8') === html)) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, html); }
   LM[p.username] = PM[p.username] || today;

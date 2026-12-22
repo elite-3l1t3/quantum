@@ -108,7 +108,7 @@ const ACC='MN620050099106666308';
 const ACCN='';
 const supportHTML=()=>`<div class="sup rv" id="support"><span class="cup">${ic('coffee',34)}</span><div class="supb"><h3>Надад кофе авч өгөөрэй</h3><p class="mu">biof-ийг үнэгүй байлгахад туслаарай. Дэмжлэг нь сайн дурын, баярлалаа!</p><div class="acc"><div><small class="mu">Monpay данс</small><code>${ACC}</code>${ACCN?`<small class="mu acn"><span>Данс эзэмшигч:</span> <b class="sel">${e(ACCN)}</b></small>`:''}</div><button class="g" type="button" data-cpy="1">${ic('copy',16)}Хуулах</button></div><p class="mpn">${ic('phone',16)}<span><span>Monpay-ээр явуулах бол энэ дугаар руу:</span> <b class="sel">99337256</b></span><button class="g" type="button" data-cpn="1">${ic('copy',14)}Хуулах</button></p><button type="button" class="wide2" data-bkd="1">${ic('bank',18)}Банкны аппаар шилжүүлэх</button></div></div>`;
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-cpn]');if(!b)return;cpyTxt('99337256').then(ok=>{toast(ok?'Утасны дугаар хуулагдлаа. Баярлалаа!':'Хуулж чадсангүй')})});
-document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-cpy]');if(!b)return;try{navigator.clipboard.writeText(ACC)}catch{}b.innerHTML=ic('check',16)+'Хуулагдлаа';toast('Данс хуулагдлаа. Баярлалаа!');setTimeout(()=>{b.innerHTML=ic('copy',16)+'Хуулах'},2200)});
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-cpy]');if(!b)return;cpyTxt(ACC).then(ok=>{if(!ok)return toast('Хуулж чадсангүй. Дугаарыг гараар хуулна уу.');b.innerHTML=ic('check',16)+'Хуулагдлаа';toast('Данс хуулагдлаа. Баярлалаа!');setTimeout(()=>{b.innerHTML=ic('copy',16)+'Хуулах'},2200)})});
 /* Load/error: жинхэнэ платформын логог CDN-ээс авна, олдохгүй бол тэмдэглэгээ үлдэнэ */
 document.addEventListener('load',ev=>{const t=ev.target;if(t&&t.classList&&t.classList.contains('si')&&t.parentNode)t.parentNode.classList.add('ok')},true);
 document.addEventListener('error',ev=>{const t=ev.target;if(t&&t.classList&&t.classList.contains('si'))t.remove()},true);
@@ -132,7 +132,7 @@ function searchDlg(){
  d.onclick=ev=>{if(ev.target==d||ev.target.closest('[data-x]'))close()};
  document.addEventListener('keydown',kd);document.body.append(d);
  const i=d.querySelector('#srq'),L=d.querySelector('#srl');let t=0,n=0;
- i.oninput=()=>{clearTimeout(t);const q=i.value;if(q.trim().replace(/^@/,'').length<2){L.innerHTML='<p class="mu" style="text-align:center;padding:10px">Дор хаяж 2 үсэг бичнэ үү</p>';return}
+ i.oninput=()=>{clearTimeout(t);n++;const q=i.value;if(q.trim().replace(/^@/,'').length<2){L.innerHTML='<p class="mu" style="text-align:center;padding:10px">Дор хаяж 2 үсэг бичнэ үү</p>';return}
   L.innerHTML='<p class="mu" style="text-align:center;padding:10px">Хайж байна…</p>';
   t=setTimeout(async()=>{const my=++n,R=await searchUsers(q).catch(()=>[]);if(my!=n||!L.isConnected)return;L.innerHTML=R.map(srRow).join('')||'<p class="mu" style="text-align:center;padding:10px">Олдсонгүй</p>'},300)};
  i.onkeydown=ev=>{if(ev.key=='Enter'){const a=L.querySelector('a');if(a)location.href=a.href}};

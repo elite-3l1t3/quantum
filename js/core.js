@@ -6,10 +6,11 @@ if(window.top!==window.self){document.documentElement.style.cssText='display:non
 window.__v=window.__v||{};window.__v.core=10;
 /* Хэл: Монгол бол орчуулгын толь (i18n.js, ~190KB) огт ачаалахгүй — main.js зөвхөн en/ru үед дуудна */
 /* ?lang=en|ru|mn холбоосоор хэл сонгоно (hreflang, хуваалцсан холбоос) — сонголтыг хадгална */
+/* Хаягийн мөрөн дэх буруу % тэмдэгтээс болж сайт унахаас сэргийлнэ */
+const decU=s=>{try{return decodeURIComponent(s)}catch{return String(s||'')}};
 const LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(['mn','en','ru'].includes(q))localStorage.lang=q;return['en','ru'].includes(localStorage.lang)?localStorage.lang:'mn'}catch{return'mn'}})();
 {const q=new URLSearchParams(location.search).get('lang'),c=document.querySelector('link[rel=canonical]');if(c&&(q=='en'||q=='ru')){const u=new URL(c.href);u.searchParams.set('lang',q);c.href=u.href}}
 if(LANG!='mn')document.documentElement.lang=LANG;
-if(window.top!==window.self){try{window.top.location=window.self.location}catch{}document.documentElement.style.display='none'}
 const SB_URL='https://zyrpzoqdoorekspavocs.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5cnB6b3Fkb29yZWtzcGF2b2NzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1ODk4OTIsImV4cCI6MjEwODE2NTg5Mn0.ilCd_6g1W7G4S9N3iYXBRwjOEqgYInysBLcH6h233as';
 /* Өгөгдлийн сан (Supabase) унтарсан / холбогдохгүй үед харуулах засварын хуудас. Өөр ямар ч файлаас хамаарахгүй. */
 function downPage(why){
@@ -52,7 +53,7 @@ const store={
   if(a.length)await sb.storage.from('media').remove(a).catch(()=>{});
   if(b.length&&await r2On())await r2('/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paths:b})}).catch(()=>{})},
  async purge(uid){for(let k=0;k<10;k++){const f=await store.list(uid);if(!f.length)break;await store.rm(f.map(x=>uid+'/'+x.name));if(f.length<100)break}}
-};;
+};
 const OKH=[MEDIA,MEDIA_R,'https://cdn.discordapp.com/'];
 const cu=u=>u=='/icon-512.png'?u:OKH.some(x=>(u||'').startsWith(x))&&/^https?:\/\/[^\s"'()\\]+$/i.test(u)?u:'';
 /* Холбоосын өөрийн дүрс: links[].img = "lk_xxxxxxxx.webp?v=..." (эзэмшигчийн хавтсанд) */
@@ -71,7 +72,9 @@ const BLK=['txt','pic','vid'];
 const canIco=p=>!!p&&(p.role=='admin'||(p.badges||[]).some(x=>String(x).toLowerCase()=='verified'));
 /* Discord төлөв (Lanyard) түр засвартай. Засвар дуусвал true болго. */
 const PRESENCE_ON=false;
-const av=p=>cu(p.avatar_url)?`<img class="av" loading="lazy" decoding="async" alt="" src="${e(p.avatar_url)}">`:`<span class="av">${e((p.display_name||p.username||'?')[0].toUpperCase())}</span>`;
+/* Эхний тэмдэгт (emoji-г дундуур нь таслахгүй) */
+const ch1=s=>([...String(s||'').trim()][0]||'?').toUpperCase();
+const av=p=>cu(p.avatar_url)?`<img class="av" loading="lazy" decoding="async" alt="" src="${e(p.avatar_url)}">`:`<span class="av">${e(ch1(p.display_name||p.username))}</span>`;
 const DEMO={id:null,bid:1,username:'biof',display_name:'biof',avatar_url:'/icon-512.png',bio:'Сайн байна уу! Энэ бол biof-ийн жишээ хуудас. Instagram, YouTube, Discord зэрэг бүх холбоосоо нэг хаяг дээр цуглуулаарай.',accent:'#e2b858',views:12840,likes:964,role:'user',badges:['verified','staff'],
  links:[{label:'Instagram',url:'https://instagram.com',icon:'instagram',hl:1,ds:'Өдөр бүр шинэ зураг'},{label:'TikTok',url:'https://tiktok.com',icon:'tiktok',ds:'Богино бичлэгүүд'},{label:'YouTube',url:'https://youtube.com',icon:'youtube',ds:'Дуу, клип'},{label:'Spotify',url:'https://spotify.com',icon:'spotify'},{label:'Discord',url:'https://discord.com',icon:'discord'},{label:'biof.site',url:'https://biof.site',icon:'web',ds:'Өөрийн хуудсаа үүсгэх'},{icon:'txt',tx:'Энэ хуудас шиг өөрийн хуудсаа үнэгүй үүсгээрэй.\nbiof.site/таны-нэр'}],
  theme:{set:true,loc:'Улаанбаатар',st:'Шинэ боломжууд нэмж байна',tz:'Asia/Ulaanbaatar',ab:{job:'Bio Flex',gm:'Minecraft'},cd:{t:'Дараагийн шинэчлэлт',at:new Date(Date.now()+864e5*12).toISOString().slice(0,11)+'20:00'},tw:true,op:.9,r:26,bfx:'ember',cc:'#141416',bgc:'#0a0908',bgg:{a:'#3a2a0c',b:'#0b0b12',d:160},tc:'#f6f0e4',ic:'#2c2a24',pic:'brand',grad:true,tl:true,gs:true,gb:true,fx:'sparkle',frame:'gold',lan:'up',lh:'lift',noad:true}};
@@ -89,9 +92,9 @@ async function loadMe(){
  const{data:{session}}=await sb.auth.getSession();user=session?.user||null;me=null;
  if(!user)return;
  const q=()=>sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
- const r0=await q();if(r0.error&&r0.status>=500)throw Error('db');me=r0.data;
+ const r0=await q();if(r0.error&&(!r0.status||r0.status>=500))throw Error('db');me=r0.data;
  if(!me){const r=await sb.rpc('ensure_profile');me=(await q()).data;if(!me){const m=(r.error&&r.error.message)||'';toast(/registration_closed/.test(m)?'Бүртгэл одоогоор түр хаалттай байна.':/daily_limit/.test(m)?ERR.full:r.data=='rate'?ERR.rate:r.data=='unconfirmed'?'Имэйлээ баталгаажуулна уу (кодоо оруулна уу).':r.data=='email_closed'?'Имэйлээр бүртгүүлэх түр хаалттай байна. Discord-оор нэвтэрнэ үү.':m?'Профайл үүссэнгүй: '+m:'Профайл үүссэнгүй. SQL файлуудыг ажиллуулсан эсэхээ шалгана уу.');return}}
- if(!me.username&&localStorage.pending){const u=localStorage.pending;localStorage.removeItem('pending');const{data}=await sb.rpc('claim_username',{u});if(data&&data!='ok')toast(ERR[data]||String(data));me=(await q()).data}
+ if(!me.username&&localStorage.pending){const u=localStorage.pending;const{data,error}=await sb.rpc('claim_username',{u});if(!error)localStorage.removeItem('pending');if(data&&data!='ok')toast(ERR[data]||String(data));me=(await q()).data}
  if(me&&me.username&&localStorage.ref&&!me.banned){const{data,error}=await sb.rpc('use_ref',{p_ref:localStorage.ref});if(!error&&!['later','rate'].includes(data))localStorage.removeItem('ref');if(data=='ok'){toast('Урилгаар нэгдсэн тул "Найз" тэмдэг авлаа!');me=(await q()).data||me}}
 }
 const LGN={mn:'MN',en:'EN',ru:'RU'};
@@ -110,6 +113,7 @@ function cnErr(root){
  const c=l.querySelector('input');if(c)c.focus({preventScroll:true});m.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 /* Хэрэглэгчийн нэргүй (шинэ) хүнд хуудасны хаяг сонгуулна. Нөхцөлийн цонх нээлттэй бол хаагдахыг хүлээнэ. */
+const NCHK='Нэрийг шалгаж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.';
 async function nameCheck(){
  if(!me||me.username||me.banned||document.querySelector('.ndlg')||document.body.dataset.p=='doc')return;
  if(document.querySelector('.tdlg,.lgd,.tour')){setTimeout(()=>nameCheck(),900);return}
@@ -122,7 +126,7 @@ async function nameCheck(){
  const chk=()=>{clearTimeout(t);ok=false;const u=i.value;
   if(!/^[a-z0-9_]{3,20}$/.test(u)){set('mu',u?'3-20 тэмдэгт, зөвхөн a-z, 0-9, _':'Зөвхөн англи жижиг үсэг, тоо, _ (3-20 тэмдэгт)');return}
   set('mu','Шалгаж байна…');
-  t=setTimeout(async()=>{const{data}=await sb.rpc('username_status',{u});if(u!=i.value)return;ok=data=='available';set(ok?'okk':'bad2',ok?ic('check',14)+' biof.site/'+e(u)+' сул байна':e(ERR[data]||'Энэ нэрийг авах боломжгүй'))},350)};
+  t=setTimeout(async()=>{const{data,error}=await sb.rpc('username_status',{u});if(u!=i.value)return;if(error){set('bad2',NCHK);return}ok=data=='available';set(ok?'okk':'bad2',ok?ic('check',14)+' biof.site/'+e(u)+' сул байна':e(ERR[data]||'Энэ нэрийг авах боломжгүй'))},350)};
  i.oninput=()=>{unFix(i);chk()};
  i.onkeydown=ev=>{if(ev.key=='Enter'&&!b.disabled)b.click()};
  d.querySelector('#nlt').onclick=async()=>{try{await pushOff()}catch{}await sb.auth.signOut();go('/')};
@@ -243,7 +247,7 @@ function login(mode,name){
  const step1=()=>{
   const sign=M=='signup';
   d.innerHTML=`<div class="dlg lgbox" role="dialog" aria-modal="true"><button class="g mnx lgx" type="button" aria-label="Хаах">${ic('x',18)}</button>${tabs()}${sign?`${steps(0)}<h3>biof хуудсаа үүсгэе</h3><p class="mu">Эхлээд хаягаа сонго. Дараа нь Discord эсвэл имэйлээ баталгаажуулна. Нууц үг хэрэггүй.</p><div class="lgu"><span>biof.site/</span><input id="lun" maxlength="20" placeholder="таны нэр" autocomplete="off" autocapitalize="none" spellcheck="false" value="${e(un)}"></div><small class="lgst mu" id="lst">Зөвхөн a-z, 0-9, _ (3-20 тэмдэгт)</small><div id="lw" class="lgw">${ways('үргэлжлүүлэх')}</div>`:`<div class="dlgi">${ic('user',26)}</div><h3>Тавтай морил!</h3><p class="mu">Discord эсвэл имэйлээрээ нэвтэрнэ үү. Шинэ имэйл бол автоматаар бүртгэнэ.</p>${ways('нэвтрэх')}<p class="mu lgm2">Бүртгэлгүй юу? <a href="#" data-m="signup">Бүртгүүлэх</a></p><p class="mu lgm2 lgl">Нэвтэрснээр та <a href="/tos" target="_blank">Үйлчилгээний нөхцөл</a>-ийг хүлээн зөвшөөрнө. Зөвшөөрөл өгөөгүй бол нэвтэрсний дараа асууна.</p>`}</div>`;
-  d.querySelector('.lgdc').onclick=()=>{if(sign&&!pend())return;if(sign&&!okC())return;d.querySelector('.lgdc').disabled=true;discordLogin()};
+  d.querySelector('.lgdc').onclick=()=>{if(sign&&!pend())return;if(sign&&!okC())return;const db=d.querySelector('.lgdc');db.disabled=true;const bad=()=>{db.disabled=false;toast('Сервертэй холбогдож чадсангүй. Дахин оролдоно уу.')};discordLogin().then(r=>{if(r&&r.error)bad()},bad)};
   const i=d.querySelector('#lem');if(i){i.onkeydown=ev=>{if(ev.key=='Enter')send()};d.querySelector('#lsend').onclick=send}
   const u=d.querySelector('#lun');
   if(u){u.oninput=()=>{un=unFix(u);unOk=null;chkUn()};chkUn();setTimeout(()=>(un&&i?i:u).focus(),60)}else if(i)setTimeout(()=>i.focus(),60);
@@ -252,8 +256,8 @@ function login(mode,name){
  const chkUn=()=>{clearTimeout(ut);
   if(!/^[a-z0-9_]{3,20}$/.test(un)){unOk=false;setSt('mu',un?'3-20 тэмдэгт, зөвхөн a-z, 0-9, _':'Зөвхөн a-z, 0-9, _ (3-20 тэмдэгт)');return}
   setSt('mu','Шалгаж байна…');
-  ut=setTimeout(async()=>{const q=un,{data}=await sb.rpc('username_status',{u:q});if(q!=un)return;unOk=data=='available';setSt(unOk?'okk':'bad2',unOk?ic('check',14)+' biof.site/'+e(q)+' сул байна':e(ERR[data]||'Энэ нэрийг авах боломжгүй'))},350)};
- const pend=()=>{if(unOk!==true){toast(un?'Өөр нэр сонгоно уу':'Эхлээд хаягаа сонгоно уу');const u=d.querySelector('#lun');u&&u.focus();return false}localStorage.pending=un;return true};
+  ut=setTimeout(async()=>{const q=un,{data,error}=await sb.rpc('username_status',{u:q});if(q!=un)return;if(error){unOk=null;setSt('bad2',NCHK);return}unOk=data=='available';setSt(unOk?'okk':'bad2',unOk?ic('check',14)+' biof.site/'+e(q)+' сул байна':e(ERR[data]||'Энэ нэрийг авах боломжгүй'))},350)};
+ const pend=()=>{if(unOk===null&&un){chkUn();toast('Нэрийг шалгаж байна. Түр хүлээнэ үү.');return false}if(unOk!==true){toast(un?'Өөр нэр сонгоно уу':'Эхлээд хаягаа сонгоно уу');const u=d.querySelector('#lun');u&&u.focus();return false}localStorage.pending=un;return true};
  const send=async()=>{
   if(!emailOn()){toast('Имэйлээр нэвтрэх түр хаалттай байна. Discord-оор нэвтэрнэ үү.');return}
   if(M=='signup'&&!d.querySelector('#lcode')&&!pend())return;
@@ -288,7 +292,7 @@ function login(mode,name){
   if(error){console.warn('Код шалгах алдаа:',error.status,error.code,error.message);toast(authErr(error.message,error.status));b.disabled=false;b.innerHTML=ic('check',16)+'Баталгаажуулах';c.select();return}
   close();toast(M=='signup'?'Бүртгэл амжилттай! Хуудсаа тохируулцгаая.':'Амжилттай нэвтэрлээ');
   if(M=='signup')setTimeout(()=>{if(location.pathname!='/settings')go('/settings')},900)};
- d.onclick=ev=>{if(ev.target==d||ev.target.closest('.lgx'))return close();const m=ev.target.closest('[data-m]');if(m){ev.preventDefault();if(m.dataset.m!=M){M=m.dataset.m;step1()}}};
+ d.onclick=ev=>{/* Код хүлээж байхад гадна талд санамсаргүй дарвал хаахгүй */if((ev.target==d&&!d.querySelector('#lcode'))||ev.target.closest('.lgx'))return close();const m=ev.target.closest('[data-m]');if(m){ev.preventDefault();if(m.dataset.m!=M){M=m.dataset.m;step1()}}};
  document.addEventListener('keydown',kd);document.body.append(d);step1();
  const em0=emailOn();authOpts().then(()=>{if(d.isConnected&&emailOn()!=em0&&!d.querySelector('#lcode'))step1()});
 }

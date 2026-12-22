@@ -14,7 +14,7 @@ async function nf(v,name){
   if(!user){localStorage.pending=name;return login('signup',name)}
   if(me&&me.banned)return toast(ERR.banned);
   if(!cool('claim',2000))return;
-  const{data}=await sb.rpc('claim_username',{u:name});
+  const{data,error}=await sb.rpc('claim_username',{u:name});if(error)return toast(NCHK);
   if(data=='ok'){await loadMe();go('/'+name)}else toast(ERR[data]||String(data))};
 }
 async function reportDlg(p){
@@ -102,7 +102,7 @@ function tilt(c,mode){
 }
 async function profile(v,name){
  let demo=name=='a';
- let p=demo?DEMO:(await sb.from('profiles').select('*').eq('username',name).maybeSingle()).data;
+ let p=DEMO;if(!demo){const r=await sb.from('profiles').select('*').eq('username',name).maybeSingle();/* Сервер/сүлжээний алдааг "404" гэж харуулахгүй */if(r.error&&(!r.status||r.status>=500||r.status==429))throw Error('Сервертэй холбогдож чадсангүй. Дахин оролдоно уу.');p=r.data}
  if(!p&&name=='biof'){demo=true;p=DEMO}
  if(!p)return nf(v,name);
  const own=!!(me&&me.id==p.id),adm=!!(me&&me.role=='admin');
@@ -112,7 +112,7 @@ async function profile(v,name){
  const k=skin(p),t=k.t,R=document.body.style;
  k.vars.split(';').forEach(s=>{const j=s.indexOf(':');R.setProperty(s.slice(0,j),s.slice(j+1))});
  const nm=String(p.display_name||'').trim();document.title=(nm&&nm!=p.username?nm+' (@'+p.username+')':'@'+p.username)+' · biof';
- {const bio=String(p.bio||'').trim();setMeta(bio?cutW(bio,155):(nm||p.username)+' (@'+p.username+') — Instagram, YouTube, Discord зэрэг бүх холбоос нэг дор. biof',location.origin+'/'+p.username+(demo?'':'/'))}
+ {const bio=String(p.bio||'').trim();setMeta(bio?cutW(bio,155):(nm||p.username)+' (@'+p.username+') — Instagram, YouTube, Discord зэрэг бүх холбоос нэг дор. biof',location.origin+'/'+(demo?'a':p.username+'/'))}
  if(cu(p.avatar_url))document.querySelectorAll('link[rel=icon]').forEach(l=>{l.href=p.avatar_url;l.removeAttribute('type');l.removeAttribute('sizes')});
  R.backgroundColor=k.bgc;
  const bgg=bgGrad(t);if(bgg&&!cu(p.bg_url)&&!cu(t.video))R.backgroundImage=bgg;
@@ -125,7 +125,7 @@ async function profile(v,name){
   if(dim&&(bv||bgg)){const o=document.createElement('div');o.className='bgv bgdm';o.style.background='rgba(0,0,0,'+dim/100+')';(bv||document.body.firstChild)?document.body.insertBefore(o,(bv&&bv.nextSibling)||document.body.firstChild):document.body.prepend(o)}}
  const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
  if(!RM){if(t.bfx=='matrix')matrixFx(k.ac);else if(BGFX.some(x=>x[0]==t.bfx&&x[0]!='none'))fxp(t.bfx)}
- if(t.anim&&!isBot){const full=document.title+' ';let i=0;window.TT=setInterval(()=>{document.title=full.slice(i)+full.slice(0,i);i=(i+1)%full.length},400)}
+ if(t.anim&&!isBot){const full=[...document.title+' '];let i=0;window.TT=setInterval(()=>{document.title=full.slice(i).concat(full.slice(0,i)).join('');i=(i+1)%full.length},400)}
  let liked=false,following=false;if(me&&!demo){const[lr,fr]=await Promise.all([sb.from('likes').select('user_id').eq('profile_id',p.id).eq('user_id',me.id).maybeSingle(),own||p.followers==null?{data:null}:sb.from('follows').select('followee').eq('follower',me.id).eq('followee',p.id).maybeSingle()]);liked=!!lr.data;following=!!(fr&&fr.data)}
  v.innerHTML=cardHTML(p,{liked,demo,own,following});
  if(p.hidden)v.insertAdjacentHTML('afterbegin',`<div class="tip warn hbx">${ic('alert',18)}<span>${own?'Таны хуудас олон мэдэгдэл авсан тул нийтэд түр нуугдсан байна. Админ шалгаад шийднэ.':'Энэ хуудас нийтэд нуугдсан (олон мэдэгдэл). Админ самбараас шийднэ үү.'}</span></div>`);
@@ -159,8 +159,8 @@ async function profile(v,name){
  if(PRESENCE_ON&&p.presence_id)presence(v.querySelector('#pres'),p.presence_id);
  const cdEl=v.querySelector('.cdn[data-at]');if(cdEl){const at=cdEl.dataset.at,cv=cdEl.querySelector('.cdv');clearInterval(window.CDI);window.CDI=setInterval(()=>{if(!cv.isConnected){clearInterval(window.CDI);return}cv.innerHTML=cdInner(at);if(!cdParts(at))clearInterval(window.CDI)},1000)}
  if(!RM&&TRAILS.some(x=>x[0]==t.trail&&x[0]!='none')&&matchMedia('(pointer:fine)').matches)trail(t.trail,k.ac);
- const nmEl=v.querySelector('h2.nm[data-full]');if(nmEl){const s=nmEl.dataset.full;let i=0;nmEl.classList.add('typing');const iv=setInterval(()=>{if(!nmEl.isConnected){clearInterval(iv);return}nmEl.textContent=s.slice(0,++i);if(i>=s.length){clearInterval(iv);setTimeout(()=>nmEl.classList.remove('typing'),1600)}},90)}
- if(t.tw){const el=v.querySelector('#bio'),s=p.bio||'';let i=0;const iv=setInterval(()=>{if(!el||!el.isConnected){clearInterval(iv);return}el.textContent=s.slice(0,++i);if(i>=s.length)clearInterval(iv)},40)}
+ const nmEl=v.querySelector('h2.nm[data-full]');if(nmEl){const s=[...nmEl.dataset.full];let i=0;nmEl.classList.add('typing');const iv=setInterval(()=>{if(!nmEl.isConnected){clearInterval(iv);return}nmEl.textContent=s.slice(0,++i).join('');if(i>=s.length){clearInterval(iv);setTimeout(()=>nmEl.classList.remove('typing'),1600)}},90)}
+ if(t.tw){const el=v.querySelector('#bio'),s=[...String(p.bio||'')];let i=0;const iv=setInterval(()=>{if(!el||!el.isConnected){clearInterval(iv);return}el.textContent=s.slice(0,++i).join('');if(i>=s.length)clearInterval(iv)},40)}
  if(t.tl&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const c=v.querySelector('#pcard');if(c)tilt(c,t.tlm)}
  let lc=+p.likes;
  /* Төрсөн өдөр: өнөөдөр бол нэг удаа конфетти */

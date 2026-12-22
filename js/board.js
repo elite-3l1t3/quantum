@@ -8,7 +8,7 @@ async function lbFetch(by,n){
  if(by=='new'){const r=await sb.rpc('new_pages',{p_limit:n});if(r.error){console.warn('new_pages',r.error.message);return null}rows=r.data||[]}
  else if(by=='upd'){let r=await sb.rpc('recent_pages',{p_limit:n});if(r.error){console.warn('recent_pages',r.error.message);r=await sb.rpc('new_pages',{p_limit:n});if(r.error)return null}rows=(r.data||[]).filter(x=>x.edited_at)}
  else if(by=='week'){const r=await sb.rpc('top_week',{p_limit:n});if(r.error){console.warn('top_week',r.error.message);return null}rows=(r.data||[]).map(x=>({...x,week:x.n}))}
- else rows=(await sb.from('profiles').select('bid,username,display_name,avatar_url,views,likes').not('username','is',null).order(by,{ascending:false}).limit(n)).data||[];
+ else{const r=await sb.from('profiles').select('bid,username,display_name,avatar_url,views,likes').not('username','is',null).order(by,{ascending:false}).limit(n);if(r.error){console.warn(by,r.error.message);return null}rows=r.data||[]}
  sSet(key,rows);return rows;
 }
 /* "3 цагийн өмнө" гэх мэт */

@@ -19,7 +19,7 @@ const normUrl=(u,k)=>{u=(u||'').trim();if(!u)return'';if(/^(https?:\/\/|mailto:)
 const DK=()=>me?'biofDraft_'+me.id:'';let dT=0;
 function saveDraft(now){if(!S||!me||!S.dirty)return;const w=()=>{try{const{busy:_b,...x}=S;localStorage[DK()]=JSON.stringify({t:Date.now(),S:x})}catch{}};clearTimeout(dT);now?w():dT=setTimeout(w,400)}
 const clearDraft=()=>{clearTimeout(dT);try{localStorage.removeItem(DK())}catch{}};
-function loadDraft(){try{const d=JSON.parse(localStorage[DK()]||'null');if(!d||!d.S||Date.now()-d.t>3*864e5){clearDraft();return null}return d}catch{return null}}
+function loadDraft(){try{const d=JSON.parse(localStorage[DK()]||'null');if(!d||!d.S||Date.now()-d.t>3*864e5){clearDraft();return null}/* Хуулж дуусаагүй байсан файлын төлөвийг арилгана (эс бөгөөс "Хуулж байна…" гэж гацна) */(d.S.links||[]).forEach(l=>{delete l.up;if(l.chk=='…')l.chk=''});return d}catch{return null}}
 const mark=()=>{const b=document.getElementById('sbar');if(S)S.dirty=true;if(b){b.hidden=false;window.onbeforeunload=ev=>{saveDraft(true);ev.preventDefault();ev.returnValue=''}}saveDraft();hPush();updPrev()};
 const dav=()=>user&&user.user_metadata&&user.user_metadata.avatar_url||'';
 function fromMe(){
@@ -30,7 +30,7 @@ function fromMe(){
   op:Math.round((t.op??.93)*100),bl:t.bl||0,r:t.r??20,sh:t.sh||'circle',fx:t.fx||'none',ls:t.ls||'fill',bfx:t.bfx||'none',
   font:FONTS[t.font]?t.font:'def',idx:!t.noidx,frame:FRAMES.some(x=>x[0]==t.frame)?t.frame:'none',vsnd:['ask','use','off'].includes(t.vsnd)?t.vsnd:'ask',digest:!!t.digest,nyon:!t.nyoff,tw:!!t.tw,tl:!!t.tl,grad:!!t.grad,mono:!!t.mono,anim:!!t.anim,swap:!!t.swap,vol:!!t.vol,disc:!!t.disc,gn:!!t.gn,gs:!!t.gs,gb:!!t.gb,
   as:{avatar:me.avatar_url||'',bg:me.bg_url||'',video:t.video||'',music:t.music||'',cursor:t.cursor||''},
-  st:t.st||'',lay:t.lay=='clean'?'clean':'card',al:t.al=='left'?'left':'center',mt:t.mt||'',bgon:!!(t.bgg&&hx(t.bgg.a)),bga:(t.bgg&&hx(t.bgg.a)&&t.bgg.a)||'#1e1b4b',bgb:(t.bgg&&hx(t.bgg.b)&&t.bgg.b)||'#0f172a',bgd:(t.bgg&&+t.bgg.d)||135,cdt:(t.cd&&t.cd.t)||'',cdat:(t.cd&&t.cd.at)||'',hv:!!t.hv,bdim:clampN(t.bdim,0,80,0),bblur:clampN(t.bblur,0,20,0),lan:LANS.some(x=>x[0]==t.lan)?t.lan:'none',lh:LHS.some(x=>x[0]==t.lh)?t.lh:'none',tzon:!!(t.tz&&tzOk(t.tz)),tz:tzOk(t.tz)?t.tz:'',bdm:BDRX.test(t.bd||'')?t.bd.slice(0,2):'',bdd:BDRX.test(t.bd||'')?t.bd.slice(3):'',pb:typeof t.pb=='string'?t.pb:'',trail:TRAILS.some(x=>x[0]==t.trail)?t.trail:'none',
+  st:t.st||'',lay:t.lay=='clean'?'clean':'card',al:t.al=='left'?'left':'center',mt:t.mt||'',bgon:!!(t.bgg&&hx(t.bgg.a)),bga:(t.bgg&&hx(t.bgg.a)&&t.bgg.a)||'#1e1b4b',bgb:(t.bgg&&hx(t.bgg.b)&&t.bgg.b)||'#0f172a',bgd:clampN(t.bgg&&t.bgg.d,0,360,135),cdt:(t.cd&&t.cd.t)||'',cdat:(t.cd&&t.cd.at)||'',hv:!!t.hv,bdim:clampN(t.bdim,0,80,0),bblur:clampN(t.bblur,0,20,0),lan:LANS.some(x=>x[0]==t.lan)?t.lan:'none',lh:LHS.some(x=>x[0]==t.lh)?t.lh:'none',tzon:!!(t.tz&&tzOk(t.tz)),tz:tzOk(t.tz)?t.tz:'',bdm:BDRX.test(t.bd||'')?t.bd.slice(0,2):'',bdd:BDRX.test(t.bd||'')?t.bd.slice(3):'',pb:typeof t.pb=='string'?t.pb:'',trail:TRAILS.some(x=>x[0]==t.trail)?t.trail:'none',
   ab_job:(t.ab&&t.ab.job)||'',ab_sch:(t.ab&&t.ab.sch)||'',ab_gm:(t.ab&&t.ab.gm)||'',
   links:(me.links||[]).map(l=>{if(BLK.includes(l.icon))return blkIn(l);if(l.icon=='hdr')return{icon:'hdr',label:l.label||'',url:'',id:'',mode:'hdr',img:'',chk:''};if(l.icon=='bank')return{icon:'bank',label:l.label||'',bank:l.bank||'khan',acc:l.acc||'',holder:l.holder||'',url:'',id:'',mode:'bank',img:'',chk:''};if(l.emb){const x=embInfo(l.url);return{label:l.label||'',url:l.url||'',icon:x?x.k:'youtube',id:'',mode:'emb',img:'',chk:'',play:l.play=='auto'?'auto':'tap'}}const k=PL[l.icon]?l.icon:platFor(l.url),T=TPL[k];let id=l.id||'',mode='url';
    if(T){if(!id)id=idFrom(k,l.url);if(T[3].test(String(id).replace(/^@/,'')))mode='id';else id=''}
@@ -226,7 +226,7 @@ async function save(v){
 function openTab(t){const b=document.querySelector('.tabs2 button[data-t="'+t+'"]');if(b)b.click()}
 function settings(v,tab){
  if(!me)return v.innerHTML='<div class="card"><p>Эхлээд нэвтэрнэ үү.</p><br><button class="lg">Нэвтрэх</button></div>';
- S=fromMe();busy={};window.onbeforeunload=null;curT=TABS.some(t=>t[0]==tab)?tab:'h';
+ S=fromMe();busy={};pushCard.done=0;window.onbeforeunload=null;curT=TABS.some(t=>t[0]==tab)?tab:'h';
  let restored=false;if(!settings.dr){settings.dr=1;const d=loadDraft();if(d){S={...S,...d.S,trash:d.S.trash||[]};restored=true}}
  v.innerHTML=`<div class="dashw"><div class="dash"><div class="tabs2">${TABS.map(t=>`<button type="button" class="${t[0]==curT?'on':''}" data-t="${t[0]}">${ic(t[2],18)}<span>${t[1]}</span></button>`).join('')}</div>
  ${me.username?`<a class="tpl" href="/${e(me.username)}">biof.site/${e(me.username)} ${ic('arrow',16)}</a>`:''}
@@ -242,7 +242,7 @@ function settings(v,tab){
  v.querySelector('.tabs2').insertAdjacentHTML('beforeend','<button type="button" class="pvb" id="pvb">'+ic('eye',18)+'<span>Урьдчилан харах</span></button>');
  document.getElementById('pvb').onclick=()=>document.getElementById('pvside').classList.add('show');
  document.getElementById('pvx').onclick=()=>document.getElementById('pvside').classList.remove('show');
- document.getElementById('ck').onclick=ev=>{if(ev.target.closest('#cks')){try{navigator.clipboard.writeText(location.origin+'/'+me.username)}catch{}localStorage.shared=1;toast('Холбоос хуулагдлаа');updPrev()}};
+ document.getElementById('ck').onclick=ev=>{if(ev.target.closest('#cks')){cpyTxt(location.origin+'/'+me.username).then(ok=>{if(!ok)return toast('Хуулж чадсангүй');localStorage.shared=1;toast('Холбоос хуулагдлаа');updPrev()})}};
  v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
   const LMAX=canIco(me)?25:12;if(S.links.length>=LMAX)return toast(canIco(me)?'Хамгийн ихдээ 25 холбоос нэмнэ':'Хамгийн ихдээ 12 холбоос нэмнэ. Баталгаажсан хэрэглэгч 25 хүртэл нэмж болно.');
   const k=b.dataset.add;
@@ -313,7 +313,7 @@ function settings(v,tab){
  const ex=document.getElementById('exp');if(ex)ex.onclick=exportMe;
  const qs=document.getElementById('qrs');if(qs)qs.onclick=()=>qrDlg(location.origin+'/'+me.username,me.username,S.ac);
  const ss=document.getElementById('shs');if(ss)ss.onclick=()=>{localStorage.shared=1;shareUrl(location.origin+'/'+me.username,(me.display_name||me.username)+' · biof');updPrev()};
- const iv=document.getElementById('invc');if(iv)iv.onclick=()=>{try{navigator.clipboard.writeText(location.origin+'/?ref='+me.username)}catch{}toast('Урилгын холбоос хуулагдлаа')};
+ const iv=document.getElementById('invc');if(iv)iv.onclick=async()=>toast(await cpyTxt(location.origin+'/?ref='+me.username)?'Урилгын холбоос хуулагдлаа':'Хуулж чадсангүй');
  document.getElementById('rs').onclick=()=>{window.onbeforeunload=null;clearDraft();const y=scrollY;settings(v,curT);scrollTo(0,y)};
  document.getElementById('sv').onclick=()=>save(v);
  SV=v;H=[snap()];HI=0;hBtn();
@@ -412,7 +412,6 @@ function linkUrl(l){
  if(l.icon=='email')return/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(u)?u:'';
  return/^https?:\/\/[^\/\s]+\.[^\/\s]{2,}/i.test(u)?u:'';
 }
-/* Бүртгэл бүрмөсөн устгах */
 /* Бүртгэл устгах: 3 шат баталгаажуулалт — (1) юу устахыг ойлгох, (2) нэрээ бичих, (3) эцсийн баталгаа (3 сек хүлээнэ) */
 async function delAccount(){
  if(me.role=='admin')return toast('Админы бүртгэлийг устгах боломжгүй');
@@ -436,8 +435,8 @@ const oneOf=(x,L,d)=>L.includes(x)?x:d;
 function applyTpl(v,theme,accent){
  const th={...TBASE,...(theme&&typeof theme=='object'?theme:{})},pic=th.pic;
  Object.assign(S,{ac:hx(accent)?accent:S.ac,tc:hx(th.tc)?th.tc:TBASE.tc,bgc:hx(th.bgc)?th.bgc:TBASE.bgc,cc:hx(th.cc)?th.cc:TBASE.cc,
-  op:Math.round(clampN(th.op,.2,1,.93)*100),bl:clampN(th.bl,0,20,0),r:clampN(th.r,0,40,20),sh:oneOf(th.sh,['circle','round','square'],'circle'),
-  fx:oneOf(th.fx,NAMEFX.filter(x=>bOK(me,x[2])).map(x=>x[0]),'none'),ls:oneOf(th.ls,['fill','outline','pill'],'fill'),bfx:oneOf(th.bfx,BGFX.map(x=>x[0]),'none'),frame:(()=>{const f=FRAMES.find(x=>x[0]==th.frame);return f&&bOK(me,f[2])?f[0]:S.frame})(),
+  op:Math.round(clampN(th.op,.2,1,.93)*100),bl:clampN(th.bl,0,20,0),r:clampN(th.r,0,40,20),sh:oneOf(th.sh,Object.keys(SHR),'circle'),
+  fx:oneOf(th.fx,NAMEFX.filter(x=>bOK(me,x[2])).map(x=>x[0]),'none'),ls:oneOf(th.ls,['fill','outline','pill','icons'],'fill'),bfx:oneOf(th.bfx,BGFX.map(x=>x[0]),'none'),frame:(()=>{const f=FRAMES.find(x=>x[0]==th.frame);return f&&bOK(me,f[2])?f[0]:S.frame})(),
   grad:!!th.grad,gn:!!th.gn,gs:!!th.gs,gb:!!th.gb,swap:!!th.swap,font:FONTS[th.font]?th.font:'def',
   picm:hx(pic)?'custom':oneOf(pic,['brand','text'],'text'),pcc:hx(pic)?pic:S.pcc,tchg:true});
  if('tw' in th)S.tw=!!th.tw;if('tl' in th)S.tl=!!th.tl;
@@ -450,15 +449,15 @@ const tplTile=(x,kind,own)=>{
 };
 let TPLD={};
 async function tplLoad(kind){
- const g=document.getElementById('tplg');if(!g)return;
+ const g=document.getElementById('tplg');if(!g)return;const my=tplLoad.n=(tplLoad.n||0)+1;
  if(kind=='pre'){g.innerHTML=PAGE_TPL.map(t=>tplTile({id:t[0],name:t[1],accent:t[2],theme:t[3]},'pre')).join('');return}
  g.innerHTML='<p class="mu">Ачаалж байна…</p>';
  const cols='id,name,theme,accent,uses,favs,owner,profiles!tpls_owner_fkey(username)';let r;
  if(kind=='fav'){r=await sb.from('tpl_favs').select('tpls('+cols+')').eq('user_id',me.id).limit(30);r={data:(r.data||[]).map(x=>x.tpls).filter(Boolean),error:r.error}}
  else{let q=sb.from('tpls').select(cols).limit(30);q=kind=='mine'?q.eq('owner',me.id).order('id',{ascending:false}):q.eq('hidden',false).order(kind=='pop'?'uses':'id',{ascending:false});r=await q}
- if(!g.isConnected)return;
+ if(!g.isConnected||my!=tplLoad.n)return;
  if(r.error){console.warn('tpls',r.error);g.innerHTML='<p class="mu">Загварууд ачаалагдсангүй: '+e(r.error.message||'')+(me&&me.role=='admin'?'<br>(Админ: _dev/v10.sql)':'')+'</p>';return}
- const fv=await sb.from('tpl_favs').select('tpl_id').eq('user_id',me.id);const F=new Set((fv.data||[]).map(x=>x.tpl_id));
+ const fv=await sb.from('tpl_favs').select('tpl_id').eq('user_id',me.id);if(!g.isConnected||my!=tplLoad.n)return;const F=new Set((fv.data||[]).map(x=>x.tpl_id));
  TPLD={};(r.data||[]).forEach(x=>{x.owner=x.profiles&&x.profiles.username;x.fav=F.has(x.id);TPLD[x.id]=x});
  const mod=me.role=='admin'||me.role=='moderator';
  g.innerHTML=(r.data||[]).map(x=>tplTile(x,kind,kind=='mine'||mod)).join('')||`<p class="mu">${kind=='fav'?'Дуртай загвар алга. Зүрхэн дээр дарж хадгалаарай.':kind=='mine'?'Та одоогоор загвар нийтлээгүй байна.':'Одоогоор нийтэлсэн загвар алга.'}</p>`;
@@ -535,12 +534,13 @@ function folHTML(r){
 /* v18: Буцаах/дахин хийх (Ctrl+Z / Ctrl+Y), Ctrl+S хадгална */
 let SV=null,H=[],HI=-1,hT=0,hLock=false;
 const snap=()=>{const{busy:_b,trash:_t,dirty:_d,_lp:_l,xd:_x,...x}=S;return JSON.stringify(x)};
+const upBusy=()=>Object.values(busy).some(Boolean);
 function hBtn(){const u=document.getElementById('und'),r=document.getElementById('rdo');if(u)u.disabled=HI<=0;if(r)r.disabled=HI>=H.length-1}
 function hFlush(){if(!hT)return;clearTimeout(hT);hT=0;const x=snap();if(H[HI]===x)return;H=H.slice(0,HI+1);H.push(x);if(H.length>80)H.shift();HI=H.length-1;hBtn()}
 function hPush(){if(hLock||!S)return;clearTimeout(hT);hT=setTimeout(hFlush,400)}
 function hGo(d){
- if(!S||!SV)return;hFlush();const j=HI+d;if(j<0||j>=H.length)return toast(d<0?'Буцаах алхам алга':'Дахин хийх алхам алга');
- HI=j;const x=JSON.parse(H[j]);Object.keys(x).forEach(k=>S[k]=x[k]);
+ if(!S||!SV)return;if(upBusy())return toast('Файл хуулж дуусахыг хүлээнэ үү');hFlush();const j=HI+d;if(j<0||j>=H.length)return toast(d<0?'Буцаах алхам алга':'Дахин хийх алхам алга');
+ HI=j;const x=JSON.parse(H[j]);(x.links||[]).forEach(l=>{delete l.up;if(l.chk=='…')l.chk=''});Object.keys(x).forEach(k=>S[k]=x[k]);
  hLock=true;try{refresh(SV);paintLinks();Object.keys(DZ).forEach(paint);mark()}finally{hLock=false}hBtn();
 }
 /* HSL → #hex */
@@ -585,7 +585,7 @@ async function storyImg(){
   rr(90,400,900,1240,56);x.fillStyle=`rgba(${rgb(k.cc)},.88)`;x.fill();x.lineWidth=3;x.strokeStyle=`rgba(${rgb(ac)},.5)`;x.stroke();
   const A=cu(p.avatar_url)?p.avatar_url:'';let bm=null;if(A){try{const r=await fetch(A,{mode:'cors',credentials:'omit'});if(r.ok)bm=await createImageBitmap(await r.blob())}catch{}}
   const ay=400,ar=150,acx=W/2;x.save();x.beginPath();x.arc(acx,ay,ar+12,0,7);x.fillStyle=ac;x.fill();x.beginPath();x.arc(acx,ay,ar,0,7);x.closePath();x.clip();
-  if(bm){const s0=Math.min(bm.width,bm.height);x.drawImage(bm,(bm.width-s0)/2,(bm.height-s0)/2,s0,s0,acx-ar,ay-ar,ar*2,ar*2)}else{const q=x.createLinearGradient(acx-ar,ay-ar,acx+ar,ay+ar);q.addColorStop(0,ac);q.addColorStop(1,k.cc);x.fillStyle=q;x.fillRect(acx-ar,ay-ar,ar*2,ar*2);x.fillStyle=k.tc;x.font='800 120px '+FF;x.textAlign='center';x.textBaseline='middle';x.fillText((p.display_name||me.username).slice(0,1).toUpperCase(),acx,ay+6)}
+  if(bm){const s0=Math.min(bm.width,bm.height);x.drawImage(bm,(bm.width-s0)/2,(bm.height-s0)/2,s0,s0,acx-ar,ay-ar,ar*2,ar*2)}else{const q=x.createLinearGradient(acx-ar,ay-ar,acx+ar,ay+ar);q.addColorStop(0,ac);q.addColorStop(1,k.cc);x.fillStyle=q;x.fillRect(acx-ar,ay-ar,ar*2,ar*2);x.fillStyle=k.tc;x.font='800 120px '+FF;x.textAlign='center';x.textBaseline='middle';x.fillText(ch1(p.display_name||me.username),acx,ay+6)}
   x.restore();
   x.textAlign='center';x.textBaseline='alphabetic';
   const fit=(t,max,size,wt)=>{let s1=size;do{x.font=`${wt} ${s1}px ${FF}`;if(x.measureText(t).width<=max)break;s1-=4}while(s1>30);return t};
@@ -650,7 +650,7 @@ function emailDlg(){
  const d=document.createElement('div');d.className='dlgb lgd emd';let ne='',CL=0;
  const close=()=>{d.classList.add('out');setTimeout(()=>d.remove(),180);document.removeEventListener('keydown',kd)};
  const kd=ev=>{if(ev.key=='Escape')close()};document.addEventListener('keydown',kd);
- d.onclick=ev=>{if(ev.target==d||ev.target.closest('.lgx'))close()};
+ d.onclick=ev=>{if((ev.target==d&&!d.querySelector('#ncode'))||ev.target.closest('.lgx'))close()};
  const box=h=>`<div class="dlg lgbox" role="dialog" aria-modal="true" aria-label="Имэйл солих"><button class="g mnx lgx" type="button" aria-label="Хаах">${ic('x',18)}</button><div class="dlgi">${ic('link',26)}</div>${h}</div>`;
  const s1=()=>{
   d.innerHTML=box(`<h3>Имэйл солих</h3><p class="mu">${user.email?`Одоогийн имэйл: <b>${e(user.email)}</b><br>`:''}Шинэ имэйлээ бичнэ үү. Тэр хаяг руу 4 оронтой код очно.</p><input class="dli" id="nem" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@mail.com" value="${e(ne)}"><button type="button" id="nsend">${ic('arrow',16)}Код илгээх</button>`);

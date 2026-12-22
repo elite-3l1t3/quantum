@@ -20,10 +20,11 @@ type Sub = { id: number; endpoint: string; p256dh: string; auth: string; lang: s
 type Row = { user_id: string; kind: string; n: number; actor: string | null; username: string | null; subs: Sub[] };
 
 const T: Record<string, any> = {
-  mn: { someone: "Хэн нэгэн", follow: (a: string, n: number) => n > 1 ? `${a} болон өөр ${n - 1} хүн таныг дагалаа` : `${a} таныг дагалаа`, like: (a: string, n: number) => n > 1 ? `${a} болон өөр ${n - 1} хүн таны хуудсанд ❤ дарлаа` : `${a} таны хуудсанд ❤ дарлаа`, verify: () => "Баяр хүргэе! Таны хуудас баталгаажлаа ✓", tf: "Шинэ дагагч", tl: "Шинэ like", tv: "Баталгаажлаа", plus: () => "biof+ идэвхжлээ ✦ Дэмжсэнд баярлалаа!", plus_gift: (a: string) => `${a} танд biof+ бэлэглэлээ 🎁`, plus_exp: () => "biof+ 3 хоногийн дараа дуусна. Сунгах уу?" },
-  en: { someone: "Someone", follow: (a: string, n: number) => n > 1 ? `${a} and ${n - 1} others followed you` : `${a} followed you`, like: (a: string, n: number) => n > 1 ? `${a} and ${n - 1} others liked your page ❤` : `${a} liked your page ❤`, verify: () => "Congratulations! Your page is verified ✓", tf: "New follower", tl: "New like", tv: "Verified", plus: () => "biof+ is active ✦ Thank you for your support!", plus_gift: (a: string) => `${a} gifted you biof+ 🎁`, plus_exp: () => "Your biof+ ends in 3 days. Renew?" },
-  ru: { someone: "Кто-то", follow: (a: string, n: number) => n > 1 ? `${a} и ещё ${n - 1} подписались на вас` : `${a} подписался(ась) на вас`, like: (a: string, n: number) => n > 1 ? `${a} и ещё ${n - 1} лайкнули вашу страницу ❤` : `${a} лайкнул(а) вашу страницу ❤`, verify: () => "Поздравляем! Ваша страница подтверждена ✓", tf: "Новый подписчик", tl: "Новый лайк", tv: "Подтверждено", plus: () => "biof+ активирован ✦ Спасибо за поддержку!", plus_gift: (a: string) => `${a} подарил(а) вам biof+ 🎁`, plus_exp: () => "biof+ закончится через 3 дня. Продлить?" },
+  mn: { someone: "Хэн нэгэн", follow: (a: string, n: number) => n > 1 ? `${a} болон өөр ${n - 1} хүн таныг дагалаа` : `${a} таныг дагалаа`, like: (a: string, n: number) => n > 1 ? `${a} болон өөр ${n - 1} хүн таны хуудсанд ❤ дарлаа` : `${a} таны хуудсанд ❤ дарлаа`, verify: () => "Баяр хүргэе! Таны хуудас баталгаажлаа ✓", tf: "Шинэ дагагч", tl: "Шинэ like", tv: "Баталгаажлаа", plus: () => "biof+ идэвхжлээ ✦ Дэмжсэнд баярлалаа!", plus_gift: (a: string) => `${a} танд biof+ бэлэглэлээ 🎁`, plus_exp: () => "biof+ 3 хоногийн дараа дуусна. Сунгах уу?", letter: (n: number) => n > 1 ? `Танд ${n} шинэ жилийн захидал ирлээ ✉ Шинэ жилийн шөнө нээгдэнэ.` : "Танд шинэ жилийн захидал ирлээ ✉ Шинэ жилийн шөнө нээгдэнэ.", ny_open: () => "Шинэ жил мэнд хүргэе! Захидлууд чинь нээгдлээ ✉", tn: "Шинэ жилийн захидал" },
+  en: { someone: "Someone", follow: (a: string, n: number) => n > 1 ? `${a} and ${n - 1} others followed you` : `${a} followed you`, like: (a: string, n: number) => n > 1 ? `${a} and ${n - 1} others liked your page ❤` : `${a} liked your page ❤`, verify: () => "Congratulations! Your page is verified ✓", tf: "New follower", tl: "New like", tv: "Verified", plus: () => "biof+ is active ✦ Thank you for your support!", plus_gift: (a: string) => `${a} gifted you biof+ 🎁`, plus_exp: () => "Your biof+ ends in 3 days. Renew?", letter: (n: number) => n > 1 ? `You got ${n} New Year letters ✉ They open on New Year's night.` : "You got a New Year letter ✉ It opens on New Year's night.", ny_open: () => "Happy New Year! Your letters are open ✉", tn: "New Year letter" },
+  ru: { someone: "Кто-то", follow: (a: string, n: number) => n > 1 ? `${a} и ещё ${n - 1} подписались на вас` : `${a} подписался(ась) на вас`, like: (a: string, n: number) => n > 1 ? `${a} и ещё ${n - 1} лайкнули вашу страницу ❤` : `${a} лайкнул(а) вашу страницу ❤`, verify: () => "Поздравляем! Ваша страница подтверждена ✓", tf: "Новый подписчик", tl: "Новый лайк", tv: "Подтверждено", plus: () => "biof+ активирован ✦ Спасибо за поддержку!", plus_gift: (a: string) => `${a} подарил(а) вам biof+ 🎁`, plus_exp: () => "biof+ закончится через 3 дня. Продлить?", letter: (n: number) => n > 1 ? `Вам пришло ${n} новогодних писем ✉ Откроются в новогоднюю ночь.` : "Вам пришло новогоднее письмо ✉ Откроется в новогоднюю ночь.", ny_open: () => "С Новым годом! Ваши письма открыты ✉", tn: "Новогоднее письмо" },
 };
+const KINDS = ["follow", "like", "verify", "plus", "plus_gift", "plus_exp", "letter", "ny_open"];
 const clip = (s: unknown, n: number) => String(s ?? "").replace(/[\u0000-\u001f]/g, " ").slice(0, n);
 
 Deno.serve(async (req) => {
@@ -44,11 +45,13 @@ Deno.serve(async (req) => {
     const gone: number[] = [], err: number[] = [];
     let sent = 0;
     for (const r of rows) {
+      if (!KINDS.includes(r.kind)) continue; // танихгүй төрлийг буруу текстээр илгээхгүй
+      const ny = r.kind === "letter" || r.kind === "ny_open";
       for (const s of r.subs || []) {
         const L = T[s.lang] || T.mn, a = clip(r.actor, 40) || L.someone;
-        const body = r.kind === "follow" ? L.follow(a, r.n) : r.kind === "like" ? L.like(a, r.n) : r.kind === "plus" ? L.plus() : r.kind === "plus_gift" ? L.plus_gift(a) : r.kind === "plus_exp" ? L.plus_exp() : L.verify();
-        const title = r.kind.startsWith("plus") ? "biof+" : "biof · " + (r.kind === "follow" ? L.tf : r.kind === "like" ? L.tl : L.tv);
-        const url = r.kind === "verify" && r.username ? "/" + r.username : "/settings";
+        const body = r.kind === "follow" ? L.follow(a, r.n) : r.kind === "like" ? L.like(a, r.n) : r.kind === "plus" ? L.plus() : r.kind === "plus_gift" ? L.plus_gift(a) : r.kind === "plus_exp" ? L.plus_exp() : r.kind === "letter" ? L.letter(r.n) : r.kind === "ny_open" ? L.ny_open() : L.verify();
+        const title = r.kind.startsWith("plus") ? "biof+" : "biof · " + (ny ? L.tn : r.kind === "follow" ? L.tf : r.kind === "like" ? L.tl : L.tv);
+        const url = ny ? "/letters" : r.kind === "verify" && r.username ? "/" + r.username : "/settings";
         try {
           await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
             JSON.stringify({ t: clip(title, 60), b: clip(body, 180), u: url, tag: "biof-" + r.kind }),

@@ -3,30 +3,43 @@
    - ?v= хувилбартай JS/CSS, фонт, платформын дүрс: кэшээс (хурдан).
    - Supabase Storage-ийн ЗУРАГ: кэшээс (?v=timestamp тул өөрчлөгддөггүй) → Supabase egress квот хэмнэнэ.
    - Supabase API (rest/auth/rpc), видео/дуу (Range хүсэлт): огт кэшлэхгүй. */
-const SWV = 'biof-sw-41';
-const STATIC = SWV + '-static', PAGES = SWV + '-pages', MEDIA = 'biof-media-v1';
+const SWV = 'biof-sw-42';
+const STATIC = SWV + '-static', PAGES = SWV + '-pages', MEDIA = 'biof-media-v2';
 const SB = 'https://zyrpzoqdoorekspavocs.supabase.co';
-const MEDIA_MAX = 120;
+const MEDIA_MAX = 120, PAGES_MAX = 60;
 
 self.addEventListener('install', ev => {
-  ev.waitUntil(caches.open(PAGES).then(c => c.addAll(['/', '/404.html', '/settings', '/leaderboard', '/favicon.svg', '/icon-192.png'])).catch(() => {}).then(() => self.skipWaiting()));
+  ev.waitUntil(caches.open(PAGES).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', ev => {
   ev.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== STATIC && k !== PAGES && k !== MEDIA).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 const timeout = (p, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(Error('timeout')), ms); p.then(r => { clearTimeout(t); ok(r) }, e => { clearTimeout(t); no(e) }) });
+const SHELL = ['/', '/404.html', '/settings', '/leaderboard', '/favicon.svg', '/icon-192.png'];
+/* Хуудасны кэш хязгааргүй томрохоос сэргийлнэ; офлайн үндсэн хуудсууд үлдэнэ */
+async function trimPages() { const c = await caches.open(PAGES), k = (await c.keys()).filter(x => !SHELL.includes(new URL(x.url).pathname)); for (let i = 0; i < k.length - PAGES_MAX; i++) await c.delete(k[i]); }
 async function trim(name, max) { const c = await caches.open(name), k = await c.keys(); for (let i = 0; i < k.length - max; i++) await c.delete(k[i]); }
 
 async function page(req) {
   const c = await caches.open(PAGES), url = new URL(req.url);
   try {
     const r = await timeout(fetch(req), 4000);
-    if (r && (r.ok || r.status === 404) && r.type === 'basic') c.put(url.pathname.replace(/\/$/, '') || '/', r.clone());
+    if (r && (r.ok || r.status === 404) && r.type === 'basic') c.put(url.pathname.replace(/\/$/, '') || '/', r.clone()).then(() => trimPages()).catch(() => {});
     return r;
   } catch (e) {
     return (await c.match(url.pathname.replace(/\/$/, '') || '/')) || (await c.match('/404.html')) || (await c.match('/')) || Response.error();
   }
+}
+/* Зураг: CORS-оор авч зөвхөн амжилттай (200) хариуг хадгална. Өмнө нь "opaque" хариу хадгалдаг байсан тул
+   түр алдаатай (404/5xx) зураг үргэлж эвдэрхий харагдах, кэшийн зай хэт их эзлэх эрсдэлтэй байсан. */
+async function media(req) {
+  const c = await caches.open(MEDIA), hit = await c.match(req.url);
+  if (hit) return hit;
+  let r;
+  try { r = await fetch(req.url, { mode: 'cors', credentials: 'omit' }); } catch (e) { return fetch(req); }
+  if (r.ok) c.put(req.url, r.clone()).then(() => trim(MEDIA, MEDIA_MAX)).catch(() => {});
+  return r;
 }
 async function cacheFirst(req, name, max) {
   const c = await caches.open(name), hit = await c.match(req);
@@ -54,11 +67,11 @@ self.addEventListener('fetch', ev => {
       return;
     }
     if (url.origin === 'https://img.biof.site') {
-      if (url.pathname.startsWith('/media/') && req.destination === 'image') return ev.respondWith(cacheFirst(req, MEDIA, MEDIA_MAX));
+      if (url.pathname.startsWith('/media/') && req.destination === 'image') return ev.respondWith(media(req));
       return;
     }
     if (url.origin === SB) {
-      if (url.pathname.startsWith('/storage/v1/object/public/media/') && req.destination === 'image') return ev.respondWith(cacheFirst(req, MEDIA, MEDIA_MAX));
+      if (url.pathname.startsWith('/storage/v1/object/public/media/') && req.destination === 'image') return ev.respondWith(media(req));
       return;
     }
     if (url.hostname === 'fonts.gstatic.com' || (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('/simple-icons@'))) return ev.respondWith(cacheFirst(req, STATIC));

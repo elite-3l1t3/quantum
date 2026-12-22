@@ -642,3 +642,16 @@ v15.sql (локал Postgres дээр v8→v15, 2 удаа ажиллуулж т
 - _dev/v27.sql: counters, reports, rl, status_cache, vlog-оос anon/authenticated-ийн шууд эрхийг хасна (RPC-ээр л). Тухайн хүснэгт рүү
   бичдэг SECURITY INVOKER функц байвал алгасна. audit.sql: auth.uid()/is_mod()/is_admin() шалгадаг бодлого болон санаатай нийтийн
   add_view/add_click/site_status-ийг алдаа гэж тооцохгүй.
+
+43. V36 — Скриптийн гүн шалгалт (2026-12-22)
+- ЧУХАЛ: supabase/functions/push/index.ts-д 'letter', 'ny_open' төрөл дутуу байсан → "Хуудас баталгаажлаа" гэж буруу очих байсан. Одоо
+  _dev/push/send.mjs-тэй ижил. Шинэ push төрөл нэмэхдээ 2 файлыг ХОЁУЛАНГ нь засна; KINDS-д байхгүй төрлийг илгээхгүй.
+  functions.yml push функцийг ч deploy хийдэг болсон.
+- Supabase query/RPC нь await эсвэл .then()-гүй бол ОГТ илгээгдэхгүй (ny_read ингэж ажиллахгүй байсан).
+- core.js: decU (алдаагүй decodeURIComponent), ch1 (эхний тэмдэгт, emoji-тэй), NCHK (нэр шалгаж чадсангүй). RPC-ийн error-ийг "нэр авах боломжгүй",
+  profiles уншилтын сүлжээний алдааг "404" гэж бүү харуул. loadMe: status 0 (сүлжээ) = 'db' алдаа.
+- card.js clampN: 0 бол зөв утга; зөвхөн хоосон/NaN үед анхны утга. Хуулахдаа cpyTxt() ашиглана (амжилтгүй бол хэлнэ).
+- settings.js: pushCard.done settings() бүрт 0; undo/draft-аас l.up, chk='…' арилгана; upBusy() үед undo хийхгүй; tplLoad.n хоцорсон хариуг хаяна.
+- main.js: sessionStorage.updV — нэг хувилбар руу 1 удаа л автоматаар дахин ачаална (төгсгөлгүй ачаалалтаас сэргийлнэ).
+- sw.js: MEDIA v2 — зургийг CORS-оор авч зөвхөн r.ok-г хадгална; PAGES 60-аар хязгаарлагдана (SHELL үлдэнэ).
+- build.mjs: хэрэглэгчийн тоо өмнөхийн хагасаас бага бол юу ч өөрчлөхгүй (андуурч устгахаас). seo.yml push амжилтгүй бол rebase хийж дахина.

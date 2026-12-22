@@ -26,7 +26,7 @@ jobs:
           git add -A
           if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           git commit -m "SEO: profile pages + sitemap update"
-          git push
+          git push || (git pull --rebase origin main && git push)
           echo "changed=true" >> "$GITHUB_OUTPUT"
       - name: Request Pages build
         if: steps.commit.outputs.changed == 'true'

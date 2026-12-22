@@ -1,4 +1,4 @@
-const V='40';const T0=document.title;
+const V='41';const T0=document.title;
 const NEED={home:['board','home'],settings:['card','upload','tour','settings'],admin:['admin'],board:['board'],tutorial:['tutorial'],updates:['updates'],status:['status'],profile:['card','profile'],letters:['letters']};
 const PROBE={card:'cardHTML',upload:'up',tour:'startTour',settings:'settings',home:'home',profile:'profile',admin:'admin',board:'board',tutorial:'tutorial',updates:'updates',status:'statusPage',letters:'letters'};
 const loadJs=s=>new Promise((ok,no)=>{const x=document.createElement('script');x.src='/js/'+s+'.js?v='+V;x.onload=ok;x.onerror=()=>no(Error('Файл олдсонгүй: /js/'+s+'.js. GitHub дээр js хавтас руу оруулсан эсэхээ шалгана уу.'));document.head.append(x)});
@@ -12,7 +12,7 @@ async function doRoute(){
  if(aud){aud.pause();aud=null}
  document.documentElement.style.setProperty('--a','#e2b858');document.documentElement.style.removeProperty('--ic');document.title=T0;setMeta();
  document.body.classList.toggle('prof',document.body.dataset.p=='profile');document.body.classList.remove('ucur');
- const p=decodeURIComponent(location.pathname.slice(1)).toLowerCase().replace(/\/$/,'').replace(/\.html$/,'');
+ const p=decU(location.pathname.slice(1)).toLowerCase().replace(/\/$/,'').replace(/\.html$/,'');
  const P=document.body.dataset.p,FT=foot();
  if(DOWN&&P!='status'&&P!='doc'){downPage('db');return}
  if(P=='doc'){window.DOC=window.DOC||app.innerHTML;app.innerHTML=bar()+DOC+FT;return}
@@ -39,7 +39,7 @@ let ready=false;
 sb.auth.onAuthStateChange((_,s)=>{if(ready&&(s?.user?.id||null)!==(user?.id||null))setTimeout(async()=>{try{await loadMe()}catch{}route();if(me){setTimeout(()=>termsCheck().catch(()=>{}).then(()=>nameCheck()),1200);setTimeout(()=>pushAuto(true).catch(()=>{}),6000)}},0)});
 if(!document.querySelector('link[rel=icon]'))document.head.insertAdjacentHTML('beforeend','<link rel="icon" href="/favicon.svg">');
 if(/error_description/.test(location.hash+location.search)){
- const m=decodeURIComponent((location.hash+location.search).match(/error_description=([^&]*)/)?.[1]||'').replace(/\+/g,' ');
+ const m=decU(((location.hash+location.search).match(/error_description=([^&]*)/)?.[1]||'').replace(/\+/g,' ')).slice(0,160);
  toast(/registration_closed|daily_limit|Database error/i.test(m)?'Одоогоор шинэ бүртгэл авах боломжгүй байна. Маргааш дахин оролдоно уу.':'Нэвтэрч чадсангүй: '+(m||'алдаа'));history.replaceState(0,'',location.pathname)}
 /* Эхлэл: сервер амьд эсэх ба хэрэглэгчийг зэрэг шалгана. Сервер унтарсан бол засварын хуудас. */
 /* Эхний зураг: толгой хэсэг + араг (skeleton). Дараа нь бодит агуулга яг ижил байрлалд орно → layout shift үгүй */
@@ -67,7 +67,8 @@ addEventListener('appinstalled',()=>{window.BIP=null;document.documentElement.cl
 let UPD=0,SNZ=0;
 async function checkVer(){
  if(UPD||Date.now()<SNZ||document.hidden||!navigator.onLine)return;
- try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&String(j.v)!==V)showUpdate(j)}catch{}
+ try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.v||String(j.v)===V)return;/* Энэ хувилбар руу аль хэдийн дахин ачаалсан ч хуучин файл ирсэн бол (кэш) дахин дахин ачаалахгүй */
+  let done='';try{done=sessionStorage.updV||''}catch{}if(done!==String(j.v))showUpdate(j)}catch{}
 }
 function showUpdate(j){
  if(UPD)return;UPD=1;
@@ -76,7 +77,7 @@ function showUpdate(j){
  const d=document.createElement('div');d.className='updb';d.setAttribute('role','status');
  d.innerHTML=`<div class="updi">${ic('spark',22)}</div><div class="updt"><b>${T('Шинэчлэлт гарлаа!','Update available!','Доступно обновление!')}</b><small>${title?e(title)+' · ':''}${T('Таны өөрчлөлтүүд хадгалагдаж, хэвээр үлдэнэ.','Your changes are kept.','Ваши изменения сохранятся.')}</small><div class="updp"><i></i></div></div><div class="upda"><button type="button" id="updn">${T('Одоо шинэчлэх','Update now','Обновить')}</button><button type="button" class="g" id="updl">${T('Дараа','Later','Позже')}</button></div>`;
  document.body.append(d);requestAnimationFrame(()=>d.classList.add('in'));
- const go2=()=>{try{if(typeof saveDraft=='function')saveDraft(true)}catch{}window.onbeforeunload=null;d.querySelector('#updn').disabled=true;d.querySelector('#updn').innerHTML='<span class="spin sm"></span>'+T('Ачаалж байна…','Reloading…','Загрузка…');setTimeout(()=>location.reload(),350)};
+ const go2=()=>{try{sessionStorage.updV=String(j.v)}catch{}try{if(typeof saveDraft=='function')saveDraft(true)}catch{}window.onbeforeunload=null;d.querySelector('#updn').disabled=true;d.querySelector('#updn').innerHTML='<span class="spin sm"></span>'+T('Ачаалж байна…','Reloading…','Загрузка…');setTimeout(()=>location.reload(),350)};
  let left=10;const bar=d.querySelector('.updp i');bar.style.animationDuration=left+'s';
  const busyUp=()=>document.querySelector('.dz .spin,.dlgb,.tour,.lgd');
  const tm=setInterval(()=>{if(busyUp()){bar.style.animationPlayState='paused';return}bar.style.animationPlayState='running';if(--left<=0){clearInterval(tm);go2()}},1000);

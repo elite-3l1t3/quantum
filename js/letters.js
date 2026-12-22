@@ -68,12 +68,12 @@ async function letters(v){
   <div id="nyl"><div class="card sk"></div></div>
   <p class="mu nyft">${ic('shield',14)}<span>Захидлууд зөвхөн танд харагдана. 2027 оны 3-р сарын 1-нд бүгд автоматаар устна.</span> ${me.theme&&me.theme.nyoff?'<b>Та захидал хүлээж авахыг унтраасан байна.</b> ':''}<a href="/settings">Тохиргоо</a></p>`;
  if(sealed){clearInterval(window.CDI);window.CDI=setInterval(()=>{const c=v.querySelector('#nycd');if(!c){clearInterval(window.CDI);return}if(Date.now()>=NY.open){clearInterval(window.CDI);route();return}c.innerHTML=cdHTML()},1000)}
- v.querySelector('#nycp').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('Холбоос хуулагдлаа')}catch{toast(link)}};
+ v.querySelector('#nycp').onclick=async()=>{toast(await cpyTxt(link)?'Холбоос хуулагдлаа':link)};
  v.querySelector('#nysh').onclick=()=>shareUrl(link,LANG=='en'?'Write me a New Year letter ✉ · biof':LANG=='ru'?'Напиши мне новогоднее письмо ✉ · biof':'Надад шинэ жилийн захидал бичээрэй ✉ · biof');
  v.querySelector('#nyme').onclick=()=>nyWrite(me);
  let tab='in',IN=[],OUT=[];
  const[r1,r2]=await Promise.all([sb.rpc('ny_inbox'),sb.rpc('ny_sent')]);
- const L=v.querySelector('#nyl');
+ const L=v.querySelector('#nyl');if(!L)return;
  if(r1.error){L.innerHTML=`<div class="card mu">${/ny_inbox|PGRST202|schema cache/.test(r1.error.message)?'Захидлын боломж түр ажиллахгүй байна. Дараа дахин оролдоно уу.':e(r1.error.message)}</div>`;return}
  IN=r1.data||[];OUT=(r2&&r2.data)||[];
  const cnt=()=>{v.querySelector('#nyc1').textContent=IN.length?'('+IN.length+')':'';v.querySelector('#nyc2').textContent=OUT.length?'('+OUT.length+')':''};
@@ -89,10 +89,10 @@ async function letters(v){
  L.onclick=async ev=>{
   const u=ev.target.closest('[data-un]');
   if(u){const x=OUT[+u.dataset.un];if(!(await dlg({icon:'trash',danger:true,title:'Захидлаа буцааж авах уу?',body:'Захидал устгагдаж, хүлээн авагчид очихгүй.',ok:'Буцааж авах',cancel:'Үгүй'})))return;
-   const{data}=await sb.rpc('ny_delete',{p_id:x.id});if(data=='ok'){OUT.splice(+u.dataset.un,1);draw();toast('Захидал буцаагдлаа')}else toast('Захидал аль хэдийн уншигдсан байна');return}
+   const{data,error}=await sb.rpc('ny_delete',{p_id:x.id});if(error)return toast('Сервертэй холбогдож чадсангүй. Дахин оролдоно уу.');if(data=='ok'){OUT=OUT.filter(y=>y!==x);draw();toast('Захидал буцаагдлаа')}else toast('Захидал аль хэдийн уншигдсан байна');return}
   const it=ev.target.closest('.nyit');if(!it)return;const x=IN[+it.dataset.i];
   if(x.sealed){it.classList.remove('shk');void it.offsetWidth;it.classList.add('shk');return toast('Шинэ жилийн шөнө 00:00-д нээгдэнэ')}
-  nyOpen(x,()=>{IN=IN.filter(y=>y!==x);draw()});if(!x.read_at){x.read_at=new Date().toISOString();sb.rpc('ny_read',{p_id:x.id});it.classList.add('rd')}};
+  nyOpen(x,()=>{IN=IN.filter(y=>y!==x);draw()});if(!x.read_at){x.read_at=new Date().toISOString();sb.rpc('ny_read',{p_id:x.id}).then(()=>{},()=>{});it.classList.add('rd')}};
  draw();
 }
 
@@ -107,7 +107,7 @@ function nyOpen(x,onDel){
  const close=()=>{d.classList.add('out');setTimeout(()=>d.remove(),180)};
  d.onclick=async ev=>{if(ev.target==d)return close();const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a=='x')return close();
-  if(a=='cp'){try{await navigator.clipboard.writeText(x.body);toast('Хуулагдлаа')}catch{}return}
-  if(a=='del'){if(!(await dlg({icon:'trash',danger:true,title:'Захидлыг устгах уу?',body:'Устгасны дараа сэргээх боломжгүй.',ok:'Устгах',cancel:'Үгүй'})))return;const{data}=await sb.rpc('ny_delete',{p_id:x.id});if(data=='ok'){close();onDel&&onDel();toast('Устгагдлаа')}return}
+  if(a=='cp')return toast(await cpyTxt(x.body)?'Хуулагдлаа':'Хуулж чадсангүй');
+  if(a=='del'){if(!(await dlg({icon:'trash',danger:true,title:'Захидлыг устгах уу?',body:'Устгасны дараа сэргээх боломжгүй.',ok:'Устгах',cancel:'Үгүй'})))return;const{data}=await sb.rpc('ny_delete',{p_id:x.id});if(data=='ok'){close();onDel&&onDel();toast('Устгагдлаа')}else toast('Сервертэй холбогдож чадсангүй. Дахин оролдоно уу.');return}
   if(a=='rep'){if(!(await dlg({icon:'flag',danger:true,title:'Энэ захидлыг мэдэгдэх үү?',body:'Модератор шалгаж, шаардлагатай бол илгээгчид арга хэмжээ авна.',ok:'Мэдэгдэх',cancel:'Үгүй'})))return;const{data}=await sb.rpc('ny_report',{p_id:x.id});toast(data=='ok'?'Мэдэгдлээ. Баярлалаа!':ERR.rate)}};
 }

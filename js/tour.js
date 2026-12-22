@@ -54,7 +54,7 @@ function startTour(steps){
   setTimeout(place,60);
  };
  let rt=0;const rz=()=>{clearTimeout(rt);rt=setTimeout(()=>place(true),60)};
- const kd=ev=>{if(ev.key=='Escape')end(false);else if(ev.key=='ArrowRight'||ev.key=='Enter'){ev.preventDefault();next()}else if(ev.key=='ArrowLeft')back()};
+ const kd=ev=>{if(ev.key=='Enter'&&ev.target.closest&&ev.target.closest('.tour [data-k]'))return;if(ev.key=='Escape')end(false);else if(ev.key=='ArrowRight'||ev.key=='Enter'){ev.preventDefault();next()}else if(ev.key=='ArrowLeft')back()};
  const end=done=>{if(!ov.isConnected)return;ov.remove();const pv=q('#pvside.show');if(pv)pv.classList.remove('show');
   removeEventListener('resize',rz);removeEventListener('scroll',rz);document.removeEventListener('keydown',kd);localStorage.tourSeen=1;
   if(done){if(!localStorage.toured)toast('Заавар дууслаа! +20 XP авлаа');localStorage.toured=1;if(typeof updPrev=='function')updPrev()}};

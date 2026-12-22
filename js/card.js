@@ -2,7 +2,8 @@ const hx=x=>/^#[0-9a-f]{6}$/i.test(x||'');
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
 const lum=h=>{const[a,b,c]=rgb(h).split(',').map(Number);return(.299*a+.587*b+.114*c)/255};
 const PRE=[['dark','Харанхуй',{ac:'#ffffff',tc:'#f5f5f5',bgc:'#0a0a0a',cc:'#141414',ic:'#2a2a2a'}],['blue','Цэнхэр',{ac:'#3b82f6',tc:'#eef4ff',bgc:'#060b16',cc:'#0d1424',ic:'#1d2a4a'}],['purple','Нил ягаан',{ac:'#a855f7',tc:'#f5eeff',bgc:'#0d0716',cc:'#170f26',ic:'#2c1d4a'}],['pink','Ягаан',{ac:'#ec4899',tc:'#fff0f7',bgc:'#14070f',cc:'#220e19',ic:'#4a1d36'}],['red','Улаан',{ac:'#ef4444',tc:'#fff1f1',bgc:'#120606',cc:'#1f0d0d',ic:'#4a1d1d'}],['green','Ногоон',{ac:'#22c55e',tc:'#effff4',bgc:'#06120a',cc:'#0d1f13',ic:'#1d4a2c'}],['yellow','Шар',{ac:'#f5b301',tc:'#fff7e0',bgc:'#14100a',cc:'#211a10',ic:'#3a2d18'}],['light','Цагаан',{ac:'#111111',tc:'#111111',bgc:'#f4f4f5',cc:'#ffffff',ic:'#e4e4e7'}]];
-const clampN=(x,a,b,d)=>Math.min(b,Math.max(a,+x||d));
+/* 0 бол зөв утга (булан 0, өнцөг 0°) — зөвхөн хоосон/буруу үед анхны утгыг авна */
+const clampN=(x,a,b,d)=>{const n=x==null||x===''||typeof x=='boolean'?NaN:+x;return Math.min(b,Math.max(a,Number.isFinite(n)?n:d))};
 /* v18: холбоосын хөдөлгөөн, хуваарь, эзний цаг */
 const LANS=[['none','Байхгүй'],['up','Доороос гарч ирэх'],['zoom','Томорч гарах'],['slide','Хажуунаас орж ирэх'],['blur','Бүдгэрлээс тодрох']];
 const LHS=[['none','Энгийн'],['lift','Дээш хөөрөх'],['shine','Гялалзах'],['wiggle','Сэгсрэх'],['press','Дарагдах']];
