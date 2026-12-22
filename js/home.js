@@ -24,22 +24,18 @@ function homeHTML(closed){
 }
 const hstHTML=h=>`<div><b class="cnt">${h?h.live:'–'}</b><span>хуудас идэвхтэй</span></div><div><b class="cnt">${h?(h.today>0?h.today:h.total||'–'):'–'}</b><span>${h&&h.today>0?'Өнөөдөр шинээр бүртгүүлсэн':'нийт бүртгэл'}</span></div>`;
 async function home(v){
- const get=()=>{try{return JSON.parse(localStorage.hst||'null')}catch{return null}},c0=get(),shut=r=>r===false&&!me;
- let closed=shut(c0&&c0.reg);
- const hyd=v.dataset.pre===V&&!closed;v.removeAttribute('data-pre');
+ const shut=r=>r===false&&!me&&!user;let closed=false;
+ const hyd=v.dataset.pre===V;v.removeAttribute('data-pre');
  if(!hyd)v.innerHTML=homeHTML(closed);
  else if(!nySeason())v.querySelector('.nyban')?.remove();
  else if(Date.now()>=NY.open){const b=v.querySelector('.nyban b'),m=v.querySelector('.nyban small');if(b){b.textContent='Шинэ жил мэнд хүргэе!';m.textContent='Захидлуудаа нээж уншаарай.'}}
- if(c0)v.querySelector('.hst').innerHTML=hstHTML(c0);
  homeWire(v,closed);
- /* Тоонууд ард нь ирнэ; өөрчлөгдсөн бол л байранд нь солино */
- if(c0&&Date.now()-c0.t<6e4)return;
+ /* Тоонууд ард нь ирж, 0-ээс тоолж гарна */
  Promise.all([sb.rpc('site_stats').then(r=>r.data),getStatus().catch(()=>({d:null}))]).then(([st,ss])=>{
-  if(!v.isConnected||(!st&&!ss.d))return;const d=ss.d||{},n={live:+(d.live??(st&&st.live)??0),today:+d.today||0,total:+d.total||0,reg:st?st.reg:c0?c0.reg:undefined,t:Date.now()};
-  try{localStorage.hst=JSON.stringify(n)}catch{}
-  if(shut(n.reg)!==closed){closed=!closed;document.documentElement.classList.add('still');v.innerHTML=homeHTML(closed);v.querySelector('.hst').innerHTML=hstHTML(n);homeWire(v,closed);return}
-  const box=v.querySelector('.hst'),h=hstHTML(n);if(!box||(c0&&h===hstHTML(c0)))return;box.innerHTML=h;
-  if(!c0)box.querySelectorAll('.cnt').forEach(el=>{const to=+el.textContent;if(!(to>0))return;const t0=performance.now(),f=tt=>{const p=Math.max(0,Math.min(1,(tt-t0)/900));el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};el.textContent=0;requestAnimationFrame(f)});
+  if(!v.isConnected||(!st&&!ss.d))return;const d=ss.d||{},n={live:+(d.live??(st&&st.live)??0),today:+d.today||0,total:+d.total||0,reg:st?st.reg:undefined};
+  if(shut(n.reg)!==closed){closed=!closed;calm();v.innerHTML=homeHTML(closed);v.querySelector('.hst').innerHTML=hstHTML(n);homeWire(v,closed);return}
+  const box=v.querySelector('.hst');if(!box)return;box.innerHTML=hstHTML(n);
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)box.querySelectorAll('.cnt').forEach(el=>{const to=+el.textContent;if(!(to>0))return;const t0=performance.now(),f=tt=>{const p=Math.max(0,Math.min(1,(tt-t0)/900));el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};el.textContent=0;requestAnimationFrame(f)});
  }).catch(()=>{});
 }
 function homeWire(v,closed){
@@ -54,6 +50,7 @@ function homeWire(v,closed){
    S.innerHTML=data=='available'?ic('check',16)+' Энэ нэр сул байна':e(ERR[data]||'Энэ нэрийг авах боломжгүй')},300)};
  n.onkeydown=ev=>{if(ev.key=='Enter')v.querySelector('#b').click()};
  v.querySelector('#b').onclick=async()=>{
+  if(MEW)await MEW;
   if(me?.username)return go(me.approved?'/'+me.username:'/settings');
   if(!n.value){n.focus();return}
   if(!cool('claim',2000))return;
@@ -63,8 +60,7 @@ function homeWire(v,closed){
   await loadMe();go(me?.approved?'/'+n.value:'/settings')};
  v.querySelector('#cta').onclick=()=>{scrollTo({top:0,behavior:'smooth'});n.focus({preventScroll:true})};
  let lbN=0;const drawLb=(by,rows)=>{const x=v.querySelector('#lbx');if(!x)return;const h=`${lbTabsHTML(by)}<div class="lbw">${lbRowsHTML(rows,by)}</div><div class="act"><a href="/leaderboard"><button class="g" type="button">Бүгдийг харах ${ic('arrow',14)}</button></a></div>`;if(x._h===h)return;x._h=h;x.innerHTML=h;x.querySelectorAll('[data-by]').forEach(b=>b.onclick=async()=>{const my=++lbN,R=await lbFetch(b.dataset.by,10);if(my==lbN)drawLb(b.dataset.by,R||[])})};
- {const w=lbPeek('week',10),a=w&&w.length?['week',w]:w?['views',lbPeek('views',10)]:null;if(a&&a[1])drawLb(a[0],a[1]);
-  lbFetch('week',10).then(r=>r&&r.length?['week',r]:lbFetch('views',10).then(x=>['views',x||[]])).then(x=>{if(!lbN&&v.isConnected)drawLb(x[0],x[1])}).catch(()=>{})}
+ lbFetch('week',10).then(r=>r&&r.length?['week',r]:lbFetch('views',10).then(x=>['views',x||[]])).then(x=>{if(!lbN&&v.isConnected)drawLb(x[0],x[1])}).catch(()=>{});
  v.querySelectorAll('.fqh').forEach(b=>b.onclick=()=>{const f=b.parentNode,o=f.classList.toggle('open');b.setAttribute('aria-expanded',o)});
  const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12}):null;
  v.querySelectorAll('.rv').forEach(x=>io?io.observe(x):x.classList.add('in'));

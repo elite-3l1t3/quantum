@@ -1,15 +1,13 @@
 /* Тэргүүлэгчид: бүх цагийн үзэлт / like, мөн 7 хоногийн шилдэг (top_week RPC) */
 const LB_TABS=[['week','bolt','7 хоног'],['views','eye','Үзэлт'],['likes','heart','Like'],['new','spark','Шинэ'],['upd','clock','Идэвхтэй']];
-const sGet=k=>{try{const c=JSON.parse(localStorage[k]||'null');return c&&Date.now()-c.t<3e5?c.r:null}catch{return null}};
-const sSet=(k,r)=>{try{localStorage[k]=JSON.stringify({t:Date.now(),r})}catch{}};
-/* Хугацаа нь хэтэрсэн ч сүүлийн жагсаалтыг шууд харуулна, ард нь шинэчилнэ */
-const lbPeek=(by,n)=>{try{return JSON.parse(localStorage['lb5_'+by+n]||'null')?.r||null}catch{return null}};
+/* Зөвхөн энэ нээлттэй хуудасны санах ойд 5 мин (таб солиход дахин татахгүй). Төхөөрөмж дээр хадгалахгүй */
+const LBM={},sGet=k=>{const c=LBM[k];return c&&Date.now()-c.t<3e5?c.r:null},sSet=(k,r)=>{LBM[k]={t:Date.now(),r}};
 async function lbFetch(by,n){
  const key='lb5_'+by+n,c=sGet(key);if(c)return c;
  let rows=[];
  if(by=='new'){const r=await sb.rpc('new_pages',{p_limit:n});if(r.error){console.warn('new_pages',r.error.message);return null}rows=r.data||[]}
  else if(by=='upd'){let r=await sb.rpc('recent_pages',{p_limit:n});if(r.error){console.warn('recent_pages',r.error.message);r=await sb.rpc('new_pages',{p_limit:n});if(r.error)return null}rows=(r.data||[]).filter(x=>x.edited_at)}
- else if(by=='week'){const r=await sb.rpc('top_week',{p_limit:n});if(r.error){console.warn('top_week',r.error.message);return null}rows=(r.data||[]).map(x=>({...x,week:x.n}))}
+ else if(by=='week'){const w=await early('week'+n),r=Array.isArray(w)?{data:w}:await sb.rpc('top_week',{p_limit:n});if(r.error){console.warn('top_week',r.error.message);return null}rows=(r.data||[]).map(x=>({...x,week:x.n}))}
  else{const r=await sb.from('profiles').select('bid,username,display_name,avatar_url,views,likes').not('username','is',null).order(by,{ascending:false}).limit(n);if(r.error){console.warn(by,r.error.message);return null}rows=r.data||[]}
  sSet(key,rows);return rows;
 }
@@ -20,12 +18,9 @@ const lbRowsHTML=(rows,by)=>(rows||[]).map((p,i)=>{const v=lbVal(p,by);return`<a
 const lbTabsHTML=by=>`<div class="lbt" role="tablist">${LB_TABS.map(t=>`<button type="button" role="tab" aria-selected="${by==t[0]}" class="${by==t[0]?'on':''}" data-by="${t[0]}">${ic(t[1],18)}<span>${t[2]}</span></button>`).join('')}</div>`;
 async function board(v,by){
  const auto=!by;by=LB_TABS.some(t=>t[0]==by)?by:'week';
- const my=board.n=(board.n||0)+1,by0=by;let rows=lbPeek(by,50);
- if(rows&&auto&&by=='week'&&!rows.length){by='views';rows=lbPeek('views',50)}
- if(rows)boardDraw(v,by,rows);
- const old=rows&&lbRowsHTML(rows,by),b1=by;by=by0;rows=await lbFetch(by,50);
+ const my=board.n=(board.n||0)+1;let rows=await lbFetch(by,50);
  if(rows==null||(auto&&by=='week'&&!rows.length)){by='views';rows=await lbFetch('views',50)}
- if(my!=board.n||!v.isConnected||(old!=null&&b1==by&&lbRowsHTML(rows,by)===old))return;
+ if(my!=board.n||!v.isConnected)return;
  boardDraw(v,by,rows);
 }
 function boardDraw(v,by,rows){

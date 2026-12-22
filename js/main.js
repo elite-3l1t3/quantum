@@ -1,15 +1,20 @@
-const V='42';const T0=document.title;
+const V='43';const T0=document.title;
 const NEED={home:['board','home'],settings:['card','upload','tour','settings'],admin:['admin'],board:['board'],tutorial:['tutorial'],updates:['updates'],status:['status'],profile:['card','profile'],letters:['letters']};
 const PROBE={card:'cardHTML',upload:'up',tour:'startTour',settings:'settings',home:'home',profile:'profile',admin:'admin',board:'board',tutorial:'tutorial',updates:'updates',status:'statusPage',letters:'letters'};
 const loadJs=s=>new Promise((ok,no)=>{const x=document.createElement('script');x.src='/js/'+s+'.js?v='+V;x.onload=ok;x.onerror=()=>no(Error('Файл олдсонгүй: /js/'+s+'.js. GitHub дээр js хавтас руу оруулсан эсэхээ шалгана уу.'));document.head.append(x)});
 async function ensure(P){for(const s of NEED[P]||[]){if(typeof window[PROBE[s]]!='function')await loadJs(s);if(typeof window[PROBE[s]]!='function')throw Error('/js/'+s+'.js ачаалагдсангүй')}}
-let DOWN=false,FR=true,LK='';
+let DOWN=false,FR=true,LK='',MEW=null; /* MEW: "би" ирэхийг хүлээх амлалт (ирсний дараа null) */
+/* "Би"-гээс хамаардаггүй хуудсыг шууд зурна */
+const NOME=['home','board','status','updates','tutorial','doc'];
+const inCls=()=>document.documentElement.classList.toggle('in',!!me||!!(MEW&&user));
+/* Дахин зурахад орох хөдөлгөөнийг давтахгүй (анивчихгүй) */
+const calm=()=>{const c=document.documentElement.classList;c.add('still');clearTimeout(calm.t);calm.t=setTimeout(()=>c.remove('still'),1500)};
 /* Хуудсанд нөлөөлөх "би"-ийн түлхүүр: серверээс ирсэн шинэ мэдээлэл үүнийг өөрчилсөн үед л дахин зурна */
 const meKey=()=>{const s=document.body.dataset.p=='settings';return me?JSON.stringify([me.id,me.username,me.role,me.banned,me.hidden,me.approved,...(s?['display_name','bio','avatar_url','bg_url','accent','links','theme','badges','presence_id'].map(k=>me[k]):[])]):user?'u'+user.id:''};
 const editing=()=>{try{return document.body.dataset.p=='settings'&&!!me&&!me.banned&&!!S&&(S.dirty||upBusy())}catch{return false}};
 const SKL='<div class="card sk"></div>';
 async function doRoute(){
- const first=FR,H=document.documentElement;FR=false;if(!first)H.classList.add('still');H.classList.toggle('in',!!me);LK=meKey();
+ const first=FR,H=document.documentElement;FR=false;if(!first)calm();inCls();LK=meKey();
  if(window.RC)window.RC.abort();window.RC=new AbortController();
  const P=document.body.dataset.p;
  if(!(first&&P=='profile'))document.body.style.cssText='';clearInterval(window.TT);clearInterval(window.CDI);clearInterval(window.PI);clearInterval(window.PJ);clearInterval(window.TZI);clearInterval(window.SYI);clearInterval(window.STI);
@@ -61,14 +66,16 @@ const I18P=LANG!='mn'?loadJs('i18n').catch(x=>console.warn('i18n',x)):null;
  const P0=document.body.dataset.p,tmo=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('timeout')),ms))]);
  /* Хурдан эхлэл: хэрэглэгчийг ачаалмагц хуудсаа зурна. Сервер шалгалт ард нь зэрэг явна. */
  const hp=P0=='doc'?Promise.resolve(true):health();
- /* Санасан хэрэглэгч байвал (эсвэл огт нэвтрээгүй бол) серверийг хүлээхгүй шууд зурна */
- let fast=false;const raw=sessRaw();
- if(!/access_token=|[?&]code=/.test(location.hash+location.search)){const c=meCached();if(c){user=c.user;me=c.me;fast=true}else if(!raw)fast=true}
+ /* Нэвтрээгүй, эсвэл хэрэглэгчээс хамаардаггүй хуудас бол серверийг хүлээхгүй шууд зурна */
+ const raw=sessRaw(),oa=/access_token=|[?&]code=/.test(location.hash+location.search),fast=!oa&&(!raw||NOME.includes(P0));
+ const lp=tmo(loadMe(),15000).then(()=>null,x=>x);
+ if(raw||oa){if(fast)user=raw.user;MEW=lp;lp.then(()=>{MEW=null})}
  if(I18P)await I18P;
  if(fast){ready=true;route()}else{const v0=app.querySelector(':scope>#v');if(v0&&!v0.firstElementChild)v0.innerHTML=SKL}
- const lm=await tmo(loadMe(),15000).then(()=>null,x=>x);
+ const lm=await lp;
  if(lm){const h=await hp;if(!h&&P0!='status')DOWN=true;else if(lm.message!='timeout')console.warn('loadMe',lm)}
- if(!fast){ready=true;route()}else if(DOWN||(!lm&&meKey()!==LK&&!editing()))route();
+ if(!fast){ready=true;route()}
+ else{await q;inCls();if(DOWN||(me&&(me.banned||(me.role=='admin'&&P0=='tutorial'))))route();else LK=meKey()}
  if(me)setTimeout(()=>pushAuto(!['doc','profile'].includes(P0)).catch(()=>{}),4000);
  if(user)setTimeout(()=>emailSync().catch(()=>{}),3000);
  if(me&&P0!='doc')setTimeout(()=>termsCheck().catch(()=>{}).then(()=>nameCheck()),1200);

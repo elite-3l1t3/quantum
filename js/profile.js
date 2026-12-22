@@ -100,13 +100,8 @@ function tilt(c,mode){
  },{signal:sig});
  document.addEventListener('pointerdown',ev=>{if(lock&&!c.contains(ev.target)){lock=null;reset()}},{capture:true,signal:sig});
 }
-/* Сүүлд үзсэн хуудсыг энэ таб дээр санана → refresh хийхэд шууд гарна, ард нь серверээс шалгаж өөрчлөгдсөн бол л дахин зурна */
-const pfGet=n=>{try{const c=JSON.parse(sessionStorage['pf_'+n]||'null');return c&&Date.now()-c.t<864e5?c.p:null}catch{return null}};
-const pfSet=(n,p)=>{try{if(p)sessionStorage['pf_'+n]=JSON.stringify({t:Date.now(),p});else sessionStorage.removeItem('pf_'+n)}catch{}};
-const pfSig=p=>p?JSON.stringify(['username','display_name','bio','avatar_url','bg_url','accent','links','theme','badges','role','banned','hidden','bid','presence_id'].map(k=>p[k]??null)):'';
 async function pfFetch(name){
- const w=window.PF;window.PF=null; /* boot.js эхлүүлсэн хүсэлт */
- if(w&&w.n==name){const r=await w.p.catch(()=>null);if(Array.isArray(r))return r[0]||null}
+ const w=await early('pf_'+name);if(Array.isArray(w))return w[0]||null;
  const r=await sb.from('profiles').select('*').eq('username',name).maybeSingle();
  /* Сервер/сүлжээний алдааг "404" гэж харуулахгүй */
  if(r.error&&(!r.status||r.status>=500||r.status==429))throw Error('Сервертэй холбогдож чадсангүй. Дахин оролдоно уу.');
@@ -114,8 +109,7 @@ async function pfFetch(name){
 }
 async function profile(v,name){
  let demo=name=='a';
- let p=DEMO,later=null;
- if(!demo){const c=pfGet(name),f=pfFetch(name);if(c){p=c;later=f;f.catch(()=>{})}else{p=await f;pfSet(name,p&&!p.banned?p:null)}}
+ const p0=demo?DEMO:await pfFetch(name);let p=p0;
  if(!p&&name=='biof'){demo=true;p=DEMO}
  if(!p)return nf(v,name);
  const own=!!(me&&me.id==p.id),adm=!!(me&&me.role=='admin');
@@ -140,9 +134,7 @@ async function profile(v,name){
  if(!RM){if(t.bfx=='matrix')matrixFx(k.ac);else if(BGFX.some(x=>x[0]==t.bfx&&x[0]!='none'))fxp(t.bfx)}
  if(t.anim&&!isBot){const full=[...document.title+' '];let i=0;window.TT=setInterval(()=>{document.title=full.slice(i).concat(full.slice(0,i)).join('');i=(i+1)%full.length},400)}
  /* Like/дагасан төлөвийг хүлээхгүй зурж, ирмэгц товчинд тавина */
- const plk=me&&!demo?'pl_'+me.id+'_'+p.id:'';let liked=false,following=false;
- if(plk)try{const c=JSON.parse(sessionStorage[plk]||'null');if(c){liked=!!c[0];following=!!c[1]}}catch{}
- const plSet=(l,f)=>{liked=l;following=f;if(plk)try{sessionStorage[plk]=JSON.stringify([l,f])}catch{}};let lkT=0;
+ let liked=false,following=false,lkT=0;
  v.innerHTML=cardHTML(p,{liked,demo,own,following});
  if(p.hidden)v.insertAdjacentHTML('afterbegin',`<div class="tip warn hbx">${ic('alert',18)}<span>${own?'Таны хуудас олон мэдэгдэл авсан тул нийтэд түр нуугдсан байна. Админ шалгаад шийднэ.':'Энэ хуудас нийтэд нуугдсан (олон мэдэгдэл). Админ самбараас шийднэ үү.'}</span></div>`);
  const hk=u=>{let h=5381;for(const c of String(u))h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)};
@@ -189,7 +181,6 @@ async function profile(v,name){
   if(!cool('like',600))return;
   lkT=1;const was=!b.classList.contains('g');lc+=was?-1:1;c.textContent=lc;b.className=(was?'g':'')+' pop';
   const{data,error}=await sb.rpc('toggle_like',{pid:p.id});
-  if(!error&&data!=null&&data!==was)plSet(!!data,following);
   if(error||data==null||data===was){lc+=was?1:-1;c.textContent=lc;b.className=was?'':'g';if(error||data==null)toast(ERR.rate)}};
  const fw=v.querySelector('#fw');
  if(fw)fw.onclick=async()=>{
@@ -199,16 +190,10 @@ async function profile(v,name){
   set(!was);
   const{data,error}=await sb.rpc('toggle_follow',{p_pid:p.id});
   if(error||data==null){set(was);return toast(error?'Одоогоор дагах боломжгүй байна':ERR.rate)}
-  set(data);plSet(liked,!!data);p.followers=Math.max(0,(p.followers||0)+(data?1:-1));if(fc)fc.textContent=p.followers;else if(data){const ch=v.querySelector('.chip');if(ch)ch.insertAdjacentHTML('afterend',`<span class="chip">${ic('users',16)}<span id="fc">${p.followers}</span></span>`)}};
- if(plk)Promise.all([sb.from('likes').select('user_id').eq('profile_id',p.id).eq('user_id',me.id).maybeSingle(),own||p.followers==null?{data:null}:sb.from('follows').select('followee').eq('follower',me.id).eq('followee',p.id).maybeSingle()]).then(([a,b])=>{
+  set(data);p.followers=Math.max(0,(p.followers||0)+(data?1:-1));if(fc)fc.textContent=p.followers;else if(data){const ch=v.querySelector('.chip');if(ch)ch.insertAdjacentHTML('afterend',`<span class="chip">${ic('users',16)}<span id="fc">${p.followers}</span></span>`)}};
+ if(me&&!demo)Promise.all([sb.from('likes').select('user_id').eq('profile_id',p.id).eq('user_id',me.id).maybeSingle(),own||p.followers==null?{data:null}:sb.from('follows').select('followee').eq('follower',me.id).eq('followee',p.id).maybeSingle()]).then(([a,b])=>{
   if(lkT||!v.isConnected||a.error)return;const l=!!a.data,f=!!(b&&b.data),k1=$('#lk');if(l!==liked&&k1)k1.className=l?'':'g';
-  if(f!==following&&fw){fw.className=f?'g':'';fw.innerHTML=ic(f?'check':'plus',16)+'<span>'+(f?'Дагаж байна':'Дагах')+'</span>'}plSet(l,f)}).catch(()=>{});
- if(later){let tch=0;addEventListener('pointerdown',()=>{tch=1},{once:true,signal:window.RC.signal});const sg=window.RC.signal;
-  later.then(n=>{if(sg.aborted)return;const same=pfSig(n)===pfSig(p);pfSet(name,n&&!n.banned?n:null);
-   if(!same){if(!tch||!n||n.banned||n.hidden)route();return}
-   if(!lkT&&+n.likes!==lc){lc=+n.likes;const x=$('#lc');if(x)x.textContent=lc}
-   const vn=v.querySelector('#vn');if(vn&&+n.views>+vn.textContent)vn.textContent=n.views;
-   const fc=v.querySelector('#fc');if(fc&&!lkT&&n.followers)fc.textContent=n.followers;p.views=n.views;p.likes=n.likes;p.followers=n.followers}).catch(()=>{})}
+  if(f!==following&&fw){fw.className=f?'g':'';fw.innerHTML=ic(f?'check':'plus',16)+'<span>'+(f?'Дагаж байна':'Дагах')+'</span>'}}).catch(()=>{});
  $('#sh').onclick=()=>shareUrl(location.origin+'/'+p.username,(p.display_name||p.username)+' · biof');
  const qb=v.querySelector('#qrb');if(qb)qb.onclick=()=>qrDlg(location.origin+'/'+p.username,p.username,k.ac);
  const rp=v.querySelector('#rp');if(rp)rp.onclick=()=>reportDlg(p);
@@ -250,6 +235,6 @@ async function profile(v,name){
   let vid=localStorage.vid;if(!vid){const r=crypto.getRandomValues(new Uint8Array(16));r[6]=r[6]&15|64;r[8]=r[8]&63|128;const h=[...r].map(x=>x.toString(16).padStart(2,'0')).join('');vid=localStorage.vid=h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)}
   sb.rpc('add_view',{pid:p.id,v:vid}).then(r=>{
    if(r.error){console.warn('add_view',r.error.message);if(me&&me.role=='admin')toast('Үзэлт: '+r.error.message);return}
-   if(r.data!=null){const n=v.querySelector('#vn');if(n)n.textContent=r.data;const c=pfGet(name);if(c){c.views=r.data;pfSet(name,c)}}});
+   if(r.data!=null){const n=v.querySelector('#vn');if(n)n.textContent=r.data}});
  }
 }

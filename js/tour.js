@@ -37,7 +37,11 @@ function startTour(steps){
   requestAnimationFrame(()=>{if(my==tk)put(el)});
   setTimeout(()=>{if(my==tk&&ov.isConnected)put(el)},250);
  };
+ /* Дээрх хэсэг (загвар, зураг) хожуу ачаалагдаж байрлал шилжвэл гэрлийг дагуулна; хэрэглэгч өөрөө гүйлгэсэн бол буцааж гүйлгэхгүй */
+ let t0=0,lk='';const mine=()=>{t0=0};addEventListener('wheel',mine,{passive:true});addEventListener('touchmove',mine,{passive:true});
+ const iv=setInterval(()=>{if(!ov.isConnected){clearInterval(iv);removeEventListener('wheel',mine);removeEventListener('touchmove',mine);return}const el=target(steps[i]);if(!el)return;const r=el.getBoundingClientRect(),k=[r.top,r.left,r.width,r.height].map(Math.round).join();if(k!==lk){lk=k;place(Date.now()-t0>2500)}},150);
  const show=()=>{
+  t0=Date.now();lk='';
   const s=steps[i];
   if(s.tab){const tb=q('.tabs2 button[data-t="'+s.tab+'"]');if(tb&&!tb.classList.contains('on'))tb.click()}
   /* хаалттай хэсэг (accordion) доторх бол нээнэ */
@@ -56,7 +60,7 @@ function startTour(steps){
  let rt=0;const rz=()=>{clearTimeout(rt);rt=setTimeout(()=>place(true),60)};
  const kd=ev=>{if(ev.key=='Enter'&&ev.target.closest&&ev.target.closest('.tour [data-k]'))return;if(ev.key=='Escape')end(false);else if(ev.key=='ArrowRight'||ev.key=='Enter'){ev.preventDefault();next()}else if(ev.key=='ArrowLeft')back()};
  const end=done=>{if(!ov.isConnected)return;ov.remove();const pv=q('#pvside.show');if(pv)pv.classList.remove('show');
-  removeEventListener('resize',rz);removeEventListener('scroll',rz);document.removeEventListener('keydown',kd);localStorage.tourSeen=1;
+  removeEventListener('resize',rz);removeEventListener('scroll',rz);document.removeEventListener('keydown',kd);localStorage.tourSeen=1;localStorage.tipx=1;{const t=document.getElementById('tip');if(t)t.remove()}
   if(done){if(!localStorage.toured)toast('Заавар дууслаа! +20 XP авлаа');localStorage.toured=1;if(typeof updPrev=='function')updPrev()}};
  const next=()=>{if(i==steps.length-1)end(true);else{i++;show()}};
  const back=()=>{if(i>0){i--;show()}};

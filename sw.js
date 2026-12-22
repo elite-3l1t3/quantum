@@ -1,9 +1,9 @@
 /* biof service worker: хурдан ачаалал + апп (PWA) + офлайн.
-   - HTML: эхлээд сүлжээ (шинэчлэл шууд харагдана), 4 сек хариугүй/офлайн бол хадгалсан хувилбар.
+   - HTML: үргэлж сүлжээнээс (шинэчлэл шууд харагдана); зөвхөн офлайн үед хадгалсан хувилбар.
    - ?v= хувилбартай JS/CSS, фонт, платформын дүрс: кэшээс (хурдан).
    - Supabase Storage-ийн ЗУРАГ: кэшээс (?v=timestamp тул өөрчлөгддөггүй) → Supabase egress квот хэмнэнэ.
    - Supabase API (rest/auth/rpc), видео/дуу (Range хүсэлт): огт кэшлэхгүй. */
-const SWV = 'biof-sw-43';
+const SWV = 'biof-sw-44';
 const STATIC = SWV + '-static', PAGES = SWV + '-pages', MEDIA = 'biof-media-v2';
 const SB = 'https://zyrpzoqdoorekspavocs.supabase.co';
 const MEDIA_MAX = 120, PAGES_MAX = 60;
@@ -15,17 +15,16 @@ self.addEventListener('activate', ev => {
   ev.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== STATIC && k !== PAGES && k !== MEDIA).map(k => caches.delete(k)))).then(() => self.registration.navigationPreload && self.registration.navigationPreload.enable()).catch(() => {}).then(() => self.clients.claim()));
 });
 
-const timeout = (p, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(Error('timeout')), ms); p.then(r => { clearTimeout(t); ok(r) }, e => { clearTimeout(t); no(e) }) });
 const SHELL = ['/', '/404.html', '/settings', '/leaderboard', '/favicon.svg', '/icon-192.png'];
 /* Хуудасны кэш хязгааргүй томрохоос сэргийлнэ; офлайн үндсэн хуудсууд үлдэнэ */
 async function trimPages() { const c = await caches.open(PAGES), k = (await c.keys()).filter(x => !SHELL.includes(new URL(x.url).pathname)); for (let i = 0; i < k.length - PAGES_MAX; i++) await c.delete(k[i]); }
 async function trim(name, max) { const c = await caches.open(name), k = await c.keys(); for (let i = 0; i < k.length - max; i++) await c.delete(k[i]); }
 
 async function page(req, pre) {
-  const c = await caches.open(PAGES), url = new URL(req.url), hit = await c.match(url.pathname.replace(/\/$/, '') || '/');
+  const c = await caches.open(PAGES), url = new URL(req.url);
   try {
-    /* Сүлжээ удаан бол хадгалсан хувилбарыг хурдан харуулна (хувилбар солигдвол version.json мэдэгдэнэ) */
-    const r = await timeout((pre ? Promise.resolve(pre).catch(() => null) : Promise.resolve(null)).then(x => x || fetch(req)), hit ? 1500 : 12000);
+    /* Үргэлж серверээс шинэ хуудсыг авна. Хадгалсан хувилбар зөвхөн интернэтгүй үед гарна */
+    const r = (pre && await Promise.resolve(pre).catch(() => null)) || await fetch(req);
     if (r && (r.ok || r.status === 404) && r.type === 'basic') c.put(url.pathname.replace(/\/$/, '') || '/', r.clone()).then(() => trimPages()).catch(() => {});
     return r;
   } catch (e) {

@@ -78,7 +78,8 @@ const av=p=>cu(p.avatar_url)?`<img class="av" loading="lazy" decoding="async" al
 const DEMO={id:null,bid:1,username:'biof',display_name:'biof',avatar_url:'/icon-512.png',bio:'Сайн байна уу! Энэ бол biof-ийн жишээ хуудас. Instagram, YouTube, Discord зэрэг бүх холбоосоо нэг хаяг дээр цуглуулаарай.',accent:'#e2b858',views:12840,likes:964,role:'user',badges:['verified','staff'],
  links:[{label:'Instagram',url:'https://instagram.com',icon:'instagram',hl:1,ds:'Өдөр бүр шинэ зураг'},{label:'TikTok',url:'https://tiktok.com',icon:'tiktok',ds:'Богино бичлэгүүд'},{label:'YouTube',url:'https://youtube.com',icon:'youtube',ds:'Дуу, клип'},{label:'Spotify',url:'https://spotify.com',icon:'spotify'},{label:'Discord',url:'https://discord.com',icon:'discord'},{label:'biof.site',url:'https://biof.site',icon:'web',ds:'Өөрийн хуудсаа үүсгэх'},{icon:'txt',tx:'Энэ хуудас шиг өөрийн хуудсаа үнэгүй үүсгээрэй.\nbiof.site/таны-нэр'}],
  theme:{set:true,loc:'Улаанбаатар',st:'Шинэ боломжууд нэмж байна',tz:'Asia/Ulaanbaatar',ab:{job:'Bio Flex',gm:'Minecraft'},cd:{t:'Дараагийн шинэчлэлт',at:new Date(Date.now()+864e5*12).toISOString().slice(0,11)+'20:00'},tw:true,op:.9,r:26,bfx:'ember',cc:'#141416',bgc:'#0a0908',bgg:{a:'#3a2a0c',b:'#0b0b12',d:160},tc:'#f6f0e4',ic:'#2c2a24',pic:'brand',grad:true,tl:true,gs:true,gb:true,fx:'sparkle',frame:'gold',lan:'up',lh:'lift',noad:true}};
-const toast=m=>{if([...document.querySelectorAll('.toast')].some(x=>x.textContent==m))return;const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),6000)};
+/* Нэг удаад нэг л мэдэгдэл: шинэ нь хуучныг солино; уртаас нь хамаарч 2.8–6 сек харагдана */
+const toast=m=>{const old=[...document.querySelectorAll('.toast')];if(old.some(x=>x.textContent==m))return;old.forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),Math.min(6000,2200+String(m).length*55))};
 const NOISE=/[Tt]ransition was (aborted|skipped)|ViewTransition|ResizeObserver|Script error|AbortError|The play\(\) request|play\(\) failed|NotAllowedError|The user aborted|Load failed|NetworkError when attempting|Failed to fetch/i;
 addEventListener('error',x=>{if(!x.message||NOISE.test(x.message))return;console.error(x.error||x.message);toast('Алдаа: '+x.message)});
 addEventListener('unhandledrejection',x=>{const r=x.reason,m=(r&&r.message)||String(r||'');if((r&&r.name=='AbortError')||NOISE.test(m))return;console.error(r);toast('Алдаа: '+m)});
@@ -88,20 +89,20 @@ const go=p=>{location.href=p};
 const ERR={taken:'Энэ нэр аль хэдийн авагдсан байна',invalid:'Нэр 3-20 тэмдэгт байх ба зөвхөн a-z, 0-9, _ ашиглана',cooldown:'Нэрээ 7 хоногт нэг л удаа солино',banned:'Таньд эрх алга',closed:'Бүртгэл одоогоор түр хаалттай байна',rate:'Хэт олон оролдлого хийлээ. Хэдэн секундийн дараа дахин оролдоно уу.',young:'Бүртгэл үүсгэж чадсангүй. Дахин оролдоно уу.',full:'Өнөөдрийн бүртгэлийн хязгаар дүүрсэн. Маргааш дахин оролдоно уу.',none:'Хуудас олдсонгүй',self:'Өөрийн хуудсыг мэдэгдэх боломжгүй',dup:'Та энэ хуудсыг аль хэдийн мэдэгдсэн байна',short:'Дор хаяж 10 тэмдэгт бичнэ үү',open:'Таны хүсэлт шалгагдаж байна',wait:'24 цагт нэг удаа хүсэлт илгээнэ',max:'Хүсэлтийн хязгаар дууссан',notbanned:'Таны бүртгэл хориглогдоогүй байна'};
 
 try{const r=new URLSearchParams(location.search).get('ref');if(r&&/^[a-z0-9_]{3,20}$/i.test(r)){localStorage.ref=r.toLowerCase();const u=new URL(location.href);u.searchParams.delete('ref');history.replaceState(0,'',u.pathname+u.search+u.hash)}}catch{}
-/* Нэвтэрсэн хэрэглэгчийн мэдээллийг төхөөрөмж дээр санана → refresh хийхэд серверийг хүлээхгүйгээр шууд зөв зурна (ард нь шинэчилнэ) */
+/* boot.js-ийн эрт илгээсэн хүсэлтийн хариу (нэг удаа ашиглана). Байхгүй/алдаатай бол null → ердийн хүсэлт явна */
+const early=k=>{const w=window.EF&&window.EF[k];if(!w)return Promise.resolve(null);delete window.EF[k];return w.catch(()=>null)};
 const sessRaw=()=>{try{const t=JSON.parse(localStorage['sb-zyrpzoqdoorekspavocs-auth-token']||'null');return t&&t.user&&t.user.id&&t.refresh_token?t:null}catch{return null}};
-const meCached=()=>{try{const t=sessRaw(),c=JSON.parse(localStorage.biofMe||'null');return t&&c&&c.id===t.user.id&&Date.now()-c.t<30*864e5?(delete c.t,{user:t.user,me:c}):null}catch{return null}};
-const meSave=()=>{try{if(me)localStorage.biofMe=JSON.stringify({...me,t:Date.now()});else localStorage.removeItem('biofMe')}catch{}};
+/* v37-гийн төхөөрөмж дээр хадгалсан хуулбаруудыг устгана (v38-аас хадгалахгүй) */
+try{for(const[s,rx]of[[localStorage,/^(biofMe|hst|tutb|fnt|lb5_.*)$/],[sessionStorage,/^(pf_|pl_|sts_|seen:|stl$)/]])Object.keys(s).forEach(k=>{if(rx.test(k))s.removeItem(k)})}catch{}
 async function loadMe(){
  const{data:{session}}=await sb.auth.getSession(),u0=session?.user||null;
- if(!u0){user=null;me=null;meSave();return}
+ if(!u0){user=null;me=null;return}
  const q=()=>sb.from('profiles').select('*').eq('id',u0.id).maybeSingle();
- const r0=await q();if(r0.error&&(!r0.status||r0.status>=500)){if(!me||me.id!==u0.id){user=u0;me=null}throw Error('db')}
+ const w=await early('me'),r0=Array.isArray(w)&&w[0]&&w[0].id===u0.id?{data:w[0]}:await q();if(r0.error&&(!r0.status||r0.status>=500)){if(!me||me.id!==u0.id){user=u0;me=null}throw Error('db')}
  user=u0;me=r0.data;
  if(!me){const r=await sb.rpc('ensure_profile');me=(await q()).data;if(!me){const m=(r.error&&r.error.message)||'';toast(/registration_closed/.test(m)?'Бүртгэл одоогоор түр хаалттай байна.':/daily_limit/.test(m)?ERR.full:r.data=='rate'?ERR.rate:r.data=='unconfirmed'?'Имэйлээ баталгаажуулна уу (кодоо оруулна уу).':r.data=='email_closed'?'Имэйлээр бүртгүүлэх түр хаалттай байна. Discord-оор нэвтэрнэ үү.':m?'Профайл үүссэнгүй: '+m:'Профайл үүссэнгүй. SQL файлуудыг ажиллуулсан эсэхээ шалгана уу.');return}}
  if(!me.username&&localStorage.pending){const u=localStorage.pending;const{data,error}=await sb.rpc('claim_username',{u});if(!error)localStorage.removeItem('pending');if(data&&data!='ok')toast(ERR[data]||String(data));me=(await q()).data}
  if(me&&me.username&&localStorage.ref&&!me.banned){const{data,error}=await sb.rpc('use_ref',{p_ref:localStorage.ref});if(!error&&!['later','rate'].includes(data))localStorage.removeItem('ref');if(data=='ok'){toast('Урилгаар нэгдсэн тул "Найз" тэмдэг авлаа!');me=(await q()).data||me}}
- meSave();
 }
 const LGN={mn:'MN',en:'EN',ru:'RU'};
 /* Хаягийн талбар: буруу тэмдэгтийг хасахдаа чимээгүй биш, юу хасагдсаныг хэлнэ */
@@ -199,7 +200,7 @@ async function termsCheck(){
  d.querySelector('#tno').onclick=async()=>{await pushOff();await sb.auth.signOut();try{localStorage.removeItem('consent')}catch{}go('/')};
  d.querySelector('#tok').onclick=async()=>{if(!d.querySelector('#tcn').checked)return cnErr(d);const a=await sb.rpc('accept_terms',{p_ver:TERMS_VER});if(a.error||a.data!='ok')return toast('Алдаа гарлаа. Дахин оролдоно уу.');try{localStorage.consent=TERMS_VER}catch{}d.remove();toast('Баярлалаа!')};
 }
-const bar=()=>`<nav><b><a href="/" aria-label="biof">biof</a></b><button class="g srb" id="srb" type="button" aria-label="Хайх" title="Хайх">${ic('search',18)}</button><button class="lgs g" id="lgs" type="button" title="Хэл">${ic('globe',16)}<span class="vh">Хэл </span><span>${LGN[localStorage.lang||'mn']||'MN'}</span></button><a href="/settings" class="nin"><button type="button" class="pnl">${ic('home',16)}<span>Миний самбар</span></button></a><button class="lg nout" type="button">Нэвтрэх</button><button class="mnb g" id="mnb" type="button" aria-label="Цэс" aria-expanded="false">${ic('menu',20)}</button></nav>`;
+const bar=()=>`<nav><b><a href="/" aria-label="biof">biof</a></b><button class="g srb" id="srb" type="button" aria-label="Хайх" title="Хайх">${ic('search',18)}</button><button class="lgs g" id="lgs" type="button" title="Хэл">${ic('globe',16)}<span class="vh">Хэл </span><span>${LGN[localStorage.lang||'mn']||'MN'}</span></button><a href="/settings" class="nin"><button type="button" class="pnl" aria-label="Миний самбар">${ic('home',16)}<span>Миний самбар</span></button></a><button class="lg nout" type="button">Нэвтрэх</button><button class="mnb g" id="mnb" type="button" aria-label="Цэс" aria-expanded="false">${ic('menu',20)}</button></nav>`;
 const foot=()=>`<footer><div class="fnav"><a href="/tos">Үйлчилгээний нөхцөл</a><a href="/privacy">Нууцлалын бодлого</a><a href="/updates">Шинэчлэлт</a></div><p>© biof · Bio Flex</p></footer>`;
 
 /* Нэвтрэх: Discord эсвэл имэйл рүү очих код */
@@ -241,12 +242,12 @@ async function emailSync(){
 }
 function login(mode,name){
  if(document.querySelector('.lgd'))return;
- const d=document.createElement('div');d.className='dlgb lgd';
+ document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='dlgb lgd';
  let M=mode=='signup'?'signup':'login',email='',CL=0,un=String(name||localStorage.pending||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20),unOk=null,left=0,tm=0,ut=0;
  const close=()=>{clearInterval(tm);clearTimeout(ut);d.classList.add('out');setTimeout(()=>d.remove(),180);document.removeEventListener('keydown',kd)};
  const kd=ev=>{if(ev.key=='Escape')close()};
  const tabs=()=>`<div class="lgt" role="tablist"><button type="button" role="tab" aria-selected="${M=='signup'}" class="${M=='signup'?'on':''}" data-m="signup">Бүртгүүлэх</button><button type="button" role="tab" aria-selected="${M=='login'}" class="${M=='login'?'on':''}" data-m="login">Нэвтрэх</button></div>`;
- const steps=n=>`<ol class="lgs2">${['Нэр сонгох','Баталгаажуулах','Бэлэн'].map((x,i)=>`<li class="${i<n?'dn':i==n?'on':''}"><i>${i<n?ic('check',12,3):i+1}</i>${x}</li>`).join('')}</ol>`;
+ const steps=n=>`<ol class="lgs2">${['Нэр','Баталгаажуулах','Бэлэн!'].map((x,i)=>`<li class="${i<n?'dn':i==n?'on':''}"><i>${i<n?ic('check',12,3):i+1}</i>${x}</li>`).join('')}</ol>`;
  const cns=()=>`<label class="cns"><input type="checkbox" id="lcn"><span>Би 13-аас дээш настай (16 хүрээгүй бол эцэг эх, асран хамгаалагчийн зөвшөөрөлтэй) бөгөөд <a href="/tos" target="_blank">Үйлчилгээний нөхцөл</a>, <a href="/privacy" target="_blank">Нууцлалын бодлого</a>-ыг уншиж зөвшөөрч, мэдээллээ гадаадын сервер (Supabase) дээр хадгалахыг зөвшөөрч байна.</span></label>`;
  const okC=()=>{const c=d.querySelector('#lcn');if(c&&c.checked){try{localStorage.consent=TERMS_VER}catch{}return true}cnErr(d);return false};
  const ways=lbl=>`${M=='signup'?cns():''}<button type="button" class="dc lgdc">${plat('discord',24)}Discord-оор ${lbl}</button>${emailOn()?'':`<div class="emoff">${ic('shield',16)}<span>Имэйлээр нэвтрэх, бүртгүүлэх түр хаалттай байна. Discord-оор нэвтэрнэ үү.</span></div>`}`+(emailOn()?`<div class="or">эсвэл имэйлээр</div><input class="dli" id="lem" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@mail.com" value="${e(email)}"><button type="button" id="lsend">${ic('arrow',16)}Имэйл рүү код авах</button>`:'');

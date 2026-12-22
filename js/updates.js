@@ -1,6 +1,14 @@
 /* Шинэчлэлт: шинэ боломж, засвар, аюулгүй байдал. Өгөгдлийн сан ашиглахгүй (квот 0).
    Шинэ хувилбар гаргах бүрд ЭХЭНД нь нэмнэ. [төрөл, mn, en, ru]; төрөл: new | fix | sec | legal */
 const UPDATES=[
+{d:'2026-12-22',v:'v38',t:['Хөдөлгөөн буцаж ирлээ, олон жижиг засвар','Animations are back, plus many small fixes','Анимации вернулись и много мелких исправлений'],i:[
+ ["new","Хуудас нээгдэх гоё хөдөлгөөн буцаж ирсэн. Нэг л удаа зөөлөн гарна, анивчихгүй","The smooth page animations are back. They play once, without flicker","Плавные анимации вернулись: один раз и без мерцания"],
+ ["sec","Таны профайлын хуулбарыг төхөөрөмж дээр хадгалахаа больсон. Мэдээлэл үргэлж серверээс шинээр ирнэ","A copy of your profile is no longer kept on your device. Data always comes fresh from the server","Копия профиля больше не хранится на устройстве: данные всегда свежие с сервера"],
+ ["fix","Профайл дээрх Instagram зэрэг дүрсний ирмэг тайрагдаж харагддаг байсныг зассан","Icons such as Instagram on profile pages are no longer cut off at the edges","Значки (например, Instagram) в профиле больше не обрезаются по краям"],
+ ["fix","Хайлт, дагасан хүмүүсийн жагсаалтын дугуй зурган дахь үсэг голдоо байрлана","Letters in the round avatars in search and following lists are centered","Буквы в круглых аватарах в поиске и подписках стоят по центру"],
+ ["fix","Доороос гардаг мэдэгдэл товч дарахад саад болохгүй, давхцахгүй, удаан гацахгүй","Pop-up messages no longer block buttons, overlap or stay too long","Всплывающие сообщения не мешают кнопкам, не накладываются и не висят долго"],
+ ["fix","Англи, орос хэл дээр монголоороо үлддэг байсан 80 гаруй бичвэрийг орчуулсан","Translated more than 80 texts that still showed in Mongolian in English and Russian","Переведено более 80 текстов, которые оставались на монгольском"],
+ ["fix","Бүртгүүлэх, код оруулах, захидал бичих цонх болон утасны тохиргооны байрлалыг цэгцэлсэн","Tidied up the sign-up, code and letter windows and the settings on phones","Приведены в порядок окна регистрации, кода и письма, а также настройки на телефоне"]]},
 {d:'2026-12-22',v:'v37',t:['Хуудас шууд нээгдэнэ, анивчихгүй','Pages open instantly, no flicker','Страницы открываются сразу, без мерцания'],i:[
  ["fix","Хуудсыг дахин ачаалахад олон удаа анивчдаг байсныг зассан: одоо бэлэн болсон хуудас шууд гарна","Refreshing no longer makes the page flicker several times: it now appears ready at once","При обновлении страница больше не мерцает, а сразу появляется готовой"],
  ["fix","Нэвтэрсэн байхад \"Нэвтрэх\" товч гялс харагддаг байсныг зассан","The \"Log in\" button no longer flashes when you are already logged in","Кнопка «Войти» больше не мелькает, если вы уже вошли"],

@@ -6,7 +6,7 @@ const NYSTAMP=[['star','star'],['tree','tree'],['snow','snow'],['gift','gift'],[
 const NYERR={auth:'Захидал бичихийн тулд нэвтэрнэ үү',closed:'Энэ жилийн захидал бичих хугацаа дууссан',noname:'Эхлээд хуудасныхаа хаягийг сонгоно уу',banned:'Таньд эрх алга',none:'Хуудас олдсонгүй',off:'Энэ хүн захидал хүлээж авахгүй байна',len:'Захидал 1-1000 тэмдэгт байна',rate:'Хэт олон захидал бичлээ. Маргааш дахин оролдоно уу.',many:'Нэг хүнд хамгийн ихдээ 3 захидал бичнэ',full:'Энэ хүний шуудангийн хайрцаг дүүрсэн байна',style:'Дугтуйгаа дахин сонгоно уу'};
 const nyCol=k=>(NYENV.find(x=>x[0]==k)||NYENV[0])[1];
 const nyStamp=k=>(NYSTAMP.find(x=>x[0]==k)||NYSTAMP[0])[1];
-const nyDate=s=>{try{return new Date(s).toLocaleDateString(typeof LANG!='undefined'&&LANG=='en'?'en-GB':typeof LANG!='undefined'&&LANG=='ru'?'ru-RU':'mn-MN',{month:'short',day:'numeric'})}catch{return''}};
+const nyDate=s=>{const d=new Date(s),L=typeof LANG!='undefined'?LANG:'mn';if(isNaN(d))return'';/* Олон хөтөч монгол огнооны нэргүй (англиар гаргадаг) тул өөрөө бичнэ */if(L=='mn')return(d.getMonth()+1)+'/'+d.getDate();return d.toLocaleDateString(L=='en'?'en-GB':'ru-RU',{month:'short',day:'numeric'})};
 /* Дугтуйны зураг (CSS): хаалт (flap), марк */
 const nyEnvHTML=(env,stamp,cls='')=>`<div class="nye ${cls}" style="--ec:${nyCol(env)}"><i class="nyf"></i><span class="nys">${ic(nyStamp(stamp),18)}</span><i class="nyw"></i></div>`;
 
@@ -72,7 +72,7 @@ async function letters(v){
  v.querySelector('#nysh').onclick=()=>shareUrl(link,LANG=='en'?'Write me a New Year letter ✉ · biof':LANG=='ru'?'Напиши мне новогоднее письмо ✉ · biof':'Надад шинэ жилийн захидал бичээрэй ✉ · biof');
  v.querySelector('#nyme').onclick=()=>nyWrite(me);
  let tab='in',IN=[],OUT=[];
- const[r1,r2]=await Promise.all([sb.rpc('ny_inbox'),sb.rpc('ny_sent')]);
+ const[r1,r2]=await Promise.all([early('nyin').then(w=>Array.isArray(w)?{data:w}:sb.rpc('ny_inbox')),early('nyout').then(w=>Array.isArray(w)?{data:w}:sb.rpc('ny_sent'))]);
  const L=v.querySelector('#nyl');if(!L)return;
  if(r1.error){L.innerHTML=`<div class="card mu">${/ny_inbox|PGRST202|schema cache/.test(r1.error.message)?'Захидлын боломж түр ажиллахгүй байна. Дараа дахин оролдоно уу.':e(r1.error.message)}</div>`;return}
  IN=r1.data||[];OUT=(r2&&r2.data)||[];
