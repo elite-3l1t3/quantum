@@ -259,7 +259,7 @@ Cache-bust: ?v=9 (main.js дотор const V='9').
 ИМЭЙЛ (support@biof.site, Titan) ТОХИРУУЛАХ — Supabase Dashboard:
 1) Authentication → Providers → Email: Enable. "Confirm email" ON. "Email OTP Length" = 6.
 2) Project Settings → Authentication → SMTP Settings → Enable Custom SMTP:
-   Sender email: support@biof.site   Sender name: biof
+   Sender email: login@biof.site   Sender name: biof   (v39-өөс; SMTP нь Resend болсон тул Titan-ийн доорх мөрүүд хуучин)
    Host: smtp.titan.email   Port: 465 (SSL)  (ажиллахгүй бол 587)
    Username: support@biof.site   Password: Titan имэйлийн нууц үг (КОД РУУ ХЭЗЭЭ Ч БҮҮ ОРУУЛ)
 3) Authentication → Email Templates → "Confirm signup" БОЛОН "Magic Link" хоёуланд:
@@ -672,3 +672,7 @@ v15.sql (локал Postgres дээр v8→v15, 2 удаа ажиллуулж т
 - sw.js: HTML үргэлж сүлжээнээс, кэш зөвхөн офлайн үед.
 - toast: нэг удаад нэг, pointer-events:none, цонх (.dlgb) нээлттэй үед дээр гарна. ".lk i" гэсэн хуучин дүрэм дүрсийг дугуйлж тайрдаг байсан тул устгасан.
 - .acc (хуучин) ба details.acc нэр давхцдаг: details.acc-д display:block заавал.
+
+46. V39 — Код илгээх хаяг (2026-12-22)
+- login-code функц: FROM = biof <login@biof.site>, reply_to = support@biof.site. MAIL_FROM secret байвал FROM-ыг дарна.
+- Supabase SMTP (6 оронтой нөөц код) Sender email-ийг хэрэглэгч Dashboard дээр login@biof.site болгоно.

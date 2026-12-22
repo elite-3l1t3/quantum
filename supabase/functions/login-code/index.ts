@@ -18,7 +18,8 @@
 const SB = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const RESEND = Deno.env.get("RESEND_KEY") || "";
-const FROM = Deno.env.get("MAIL_FROM") || "biof <support@biof.site>";
+const FROM = Deno.env.get("MAIL_FROM") || "biof <login@biof.site>";
+const REPLY = "support@biof.site"; // хүн хариу бичвэл тусламжийн хаяг руу очно
 const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
 const ORIGINS = ["https://biof.site", "https://www.biof.site"];
 const EMRX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -123,7 +124,7 @@ async function sendMail(to: string, m: { subject: string; html: string; text: st
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: "Bearer " + RESEND, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], subject: m.subject, html: m.html, text: m.text }),
+    body: JSON.stringify({ from: FROM, reply_to: REPLY, to: [to], subject: m.subject, html: m.html, text: m.text }),
   });
   if (!r.ok) throw new Error("resend " + r.status + " " + (await r.text()).slice(0, 200));
 }

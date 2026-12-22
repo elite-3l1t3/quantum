@@ -1,6 +1,9 @@
 /* Шинэчлэлт: шинэ боломж, засвар, аюулгүй байдал. Өгөгдлийн сан ашиглахгүй (квот 0).
    Шинэ хувилбар гаргах бүрд ЭХЭНД нь нэмнэ. [төрөл, mn, en, ru]; төрөл: new | fix | sec | legal */
 const UPDATES=[
+{d:'2026-12-22',v:'v39',t:["Нэвтрэх код login@biof.site хаягаас ирдэг боллоо", "Login codes now come from login@biof.site", "Коды входа теперь приходят с login@biof.site"],i:[
+ ["new","4 оронтой код login@biof.site хаягаас ирнэ. Ирэхгүй бол Spam хавтсаа шалгаарай","The 4-digit code comes from login@biof.site. If it doesn't arrive, check your Spam folder","4-значный код приходит с login@biof.site. Если его нет, проверьте папку «Спам»"],
+ ["sec","Код өөр хаягаас ирсэн бол бүү итгээрэй. Асуулт байвал support@biof.site руу бичнэ","Don't trust a code sent from any other address. Questions go to support@biof.site","Не доверяйте кодам с других адресов. Вопросы пишите на support@biof.site"]]},
 {d:'2026-12-22',v:'v38',t:['Хөдөлгөөн буцаж ирлээ, олон жижиг засвар','Animations are back, plus many small fixes','Анимации вернулись и много мелких исправлений'],i:[
  ["new","Хуудас нээгдэх гоё хөдөлгөөн буцаж ирсэн. Нэг л удаа зөөлөн гарна, анивчихгүй","The smooth page animations are back. They play once, without flicker","Плавные анимации вернулись: один раз и без мерцания"],
  ["sec","Таны профайлын хуулбарыг төхөөрөмж дээр хадгалахаа больсон. Мэдээлэл үргэлж серверээс шинээр ирнэ","A copy of your profile is no longer kept on your device. Data always comes fresh from the server","Копия профиля больше не хранится на устройстве: данные всегда свежие с сервера"],
