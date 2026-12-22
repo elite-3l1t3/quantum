@@ -59,6 +59,9 @@ const cu=u=>u=='/icon-512.png'?u:OKH.some(x=>(u||'').startsWith(x))&&/^https?:\/
 /* Холбоосын өөрийн дүрс: links[].img = "lk_xxxxxxxx.webp?v=..." (эзэмшигчийн хавтсанд) */
 /* Шинэ жилийн захидал (v25.sql): нээгдэх (2027-01-01 00:00 УБ), бичих эцсийн хугацаа, бүгд устах */
 const NY={open:Date.parse('2026-12-31T16:00:00Z'),until:Date.parse('2027-01-07T16:00:00Z'),purge:Date.parse('2027-02-28T16:00:00Z')};
+/* biof Wrapped 2026: он дуустал (УБ 2027-01-01 00:00) нээлттэй */
+const wrOn=()=>Date.now()<NY.open;
+const WRB='<b>biof Wrapped</b><span>2026 оныхоо түүхийг үзээрэй</span><i aria-hidden="true">2026</i>';
 const nyOn=()=>Date.now()<NY.until,nySeason=()=>Date.now()<NY.purge;
 /* Төрсөн өдөр (сар-өдөр, он хадгалахгүй) */
 const BDRX=/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;

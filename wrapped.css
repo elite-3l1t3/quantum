@@ -1,0 +1,88 @@
+/* biof Wrapped: зөвхөн /wrapped хуудсанд ачаална. Бүх дүрс CSS (зураг татахгүй) */
+.wr{position:fixed;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;gap:22px;background:#050507;outline:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body:has(.wr){overflow:hidden}
+.wrs{position:relative;width:100%;height:100%;overflow:hidden;container-type:size;background:var(--b);color:var(--f);transition:background-color .35s;isolation:isolate}
+.wr button{box-shadow:none}
+.wrnav{display:none}
+@media(min-width:700px){.wrs{width:min(440px,calc((100dvh - 40px)*.5625));height:min(calc(100dvh - 40px),800px);border-radius:26px}
+ .wrnav{display:inline-flex;width:52px;height:52px;padding:0;border-radius:50%;background:#1b1b22;color:#f7efe0}.wrnav:disabled{opacity:.25}.wrnav[data-w=prev] svg{transform:scaleX(-1)}}
+.wrb{position:absolute;z-index:3;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:4px}
+.wrb i{flex:1;height:3px;border-radius:3px;overflow:hidden;background:color-mix(in srgb,var(--f) 28%,transparent)}
+.wrb u{display:block;height:100%;background:var(--f);transform-origin:left;transform:scaleX(0)}
+.wrtop{position:absolute;z-index:3;top:calc(max(10px,env(safe-area-inset-top)) + 12px);left:20px;right:10px;display:flex;align-items:center;gap:4px}
+.wrtop>b{font:700 24px 'Playfair Display',Georgia,serif;margin-right:auto}
+.wrtop button{width:44px;height:44px;padding:0;background:none;color:inherit}
+.wrp{position:absolute;inset:0;display:flex;flex-direction:column}
+.wrc{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:84px 26px 40px;text-align:left}
+.wrc.wrend{justify-content:flex-end;padding-bottom:12cqh}
+.wrc h2{margin:0;font:800 clamp(26px,8.6cqw,40px)/1.12 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;text-wrap:balance}
+.wrc h2.wrd{font-size:clamp(34px,13cqw,58px);line-height:1.02}
+.wrc p{margin:0;font-size:clamp(17px,4.8cqw,21px);line-height:1.4;font-weight:600}
+.wrk{overflow-wrap:anywhere}
+.wrn{display:block;font:800 min(40cqw,calc(136cqw/var(--l)))/.92 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrg{align-self:flex-start;padding:9px 16px;border-radius:99px;background:var(--f);color:var(--b);font-weight:800;font-size:17px}
+.wrtop .wrg{align-self:center;padding:4px 12px;font-size:13px}
+.wrf{position:absolute;z-index:1;left:26px;bottom:max(18px,env(safe-area-inset-bottom));font-size:13px;font-weight:600}
+/* Орох хөдөлгөөн: доороос дээш, дарааллаар */
+@keyframes wrin{from{opacity:0;transform:translateY(34px)}}
+.wrc>*{animation:wrin .6s cubic-bezier(.2,.9,.25,1) backwards}.wrc>:nth-child(2){animation-delay:.1s}.wrc>:nth-child(3){animation-delay:.24s}.wrc>:nth-child(4){animation-delay:.38s}.wrc>:nth-child(5){animation-delay:.6s}
+.wr.stop :is(.wrq div,.wrr i,.wro i,.wrx){animation-play-state:paused}
+.wrnb{white-space:nowrap}
+.wrm{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+/* 1 · 2026 гүйдэг мөрүүд */
+.wrq div{display:flex;width:max-content;font:800 clamp(88px,24cqw,150px)/.86 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.05em;color:#15100a;opacity:.11;animation:wrmv 26s linear infinite}
+.wrq div:nth-child(2n){animation-direction:reverse}.wrq div:nth-child(3){opacity:.95}
+.wrq span{padding-right:.16em}
+@keyframes wrmv{from{transform:translateX(0)}to{transform:translateX(-33.333%)}}
+.wrs .wrq{top:11cqh}
+/* 2 · шат */
+.wrst i{position:absolute;right:0;bottom:0;width:calc((6 - var(--i))*15cqw);height:calc((var(--i) + 1)*5.2cqh);background:#fff;opacity:calc(.08 + var(--i)*.045);animation:wrup .8s calc(var(--i)*.09s) cubic-bezier(.2,.9,.25,1) backwards;transform-origin:bottom}
+@keyframes wrup{from{transform:scaleY(0)}}
+/* 3 · долгион */
+.wrr i{position:absolute;left:78%;top:88%;width:150cqw;height:150cqw;margin:-75cqw;border-radius:50%;border:7cqw solid #160a05;opacity:0;animation:wrrg 6s calc(var(--i)*-1.5s) linear infinite}
+@keyframes wrrg{from{transform:scale(.05);opacity:.24}to{transform:scale(1);opacity:0}}
+/* 4 · баганан зураг */
+.lime .wrc{flex:none;padding-bottom:0}
+.wrbars{position:absolute;left:26px;right:26px;bottom:62px;height:44cqh;display:flex;align-items:flex-end;gap:2px}
+.wrbars i{flex:1;height:var(--h);background:#0f1404;opacity:.26;border-radius:4px 4px 0 0;transform-origin:bottom;animation:wrup .7s calc(.2s + var(--i)*.8s) cubic-bezier(.2,.9,.25,1) backwards}.wrbars i.on{opacity:1}
+/* 5 · холбоосууд */
+.wrl{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:22px}
+.wrl li{display:flex;align-items:center;gap:12px;animation:wrin .6s calc(.3s + var(--i)*.16s) cubic-bezier(.2,.9,.25,1) backwards}
+.wrl li>div{flex:1;min-width:0}.wrl b{display:block;font-size:19px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrl i:not(.sim){display:block;margin-top:7px;height:12px;width:var(--w);border-radius:4px;background:#c6f135;transform-origin:left;animation:wrlx .9s calc(.5s + var(--i)*.16s) cubic-bezier(.2,.9,.25,1) backwards}
+@keyframes wrlx{from{transform:scaleX(0)}}
+.wrl em{font:800 28px 'Bricolage Grotesque',system-ui,sans-serif}
+/* 6 · хүмүүс */
+.wro i{position:absolute;width:92cqw;height:92cqw;border-radius:50%;background:#ff5b34;opacity:.55;left:-34cqw;bottom:-44cqw;animation:wrfl 9s ease-in-out infinite alternate}
+.wro i+i{background:#ffe37a;opacity:.7;left:auto;right:-44cqw;bottom:-58cqw;animation-duration:11s;animation-direction:alternate-reverse}
+@keyframes wrfl{to{transform:translate(9cqw,-7cqh)}}
+.wr2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wr2 b{display:block;font:800 clamp(44px,17cqw,76px)/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.04em}.wr2 div>span{font-size:18px;font-weight:700}
+.wru{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:18px;font-weight:600}.wru b{font-weight:800}
+.wru li{animation:wrin .6s calc(.5s + var(--i)*.12s) backwards}
+/* 7 · дүр */
+.wrx{inset:-40%;background:repeating-conic-gradient(#0c0c10 0 10deg,#1d1808 10deg 20deg);animation:wrsp 60s linear infinite}
+@keyframes wrsp{to{transform:rotate(1turn)}}
+.wrc.wrmid{align-items:center;text-align:center;gap:16px}.wrc.wrmid h2{color:#e8b23a}
+.wri{display:grid;place-items:center;width:36cqw;height:36cqw;max-width:170px;max-height:170px;border-radius:50%;background:#e8b23a;color:#15100a}
+/* 8 · дүгнэлт */
+.wrc.wrsum{gap:14px;padding:74px 18px max(18px,env(safe-area-inset-bottom));justify-content:safe center;overflow:auto}
+.wrh{display:flex;align-items:center;gap:12px}.wrh .av{width:52px;height:52px;margin:0;font-size:22px;flex:none;border-width:2px}.wrh>div{min-width:0}.wrh b{display:block;font-size:19px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wrh span:not(.av){font-size:14px;color:#c9bfa9}
+.wrt4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wrt4>div{padding:14px;border-radius:16px;background:var(--b);color:var(--f);min-width:0;animation:wrin .5s calc(.1s + var(--i)*.08s) backwards}.wrt4>.w2{grid-column:1/-1}
+.wrt4 b{display:block;font:800 clamp(18px,6cqw,27px)/1.12 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.wrt4>.w2:first-child b{font-size:clamp(34px,13cqw,56px);line-height:1}.wrt4 span{font-size:14px;font-weight:700}
+.wra{display:flex;flex-direction:column;gap:8px}.wra button{width:100%;padding:14px}
+button.wr2b{background:#23232b;color:#f7efe0}
+/* Нээлтийн хэсэг */
+.wrl0{position:relative;overflow:hidden;margin:16px 0;border-radius:26px;min-height:min(560px,72vh);display:flex;align-items:flex-end;background:#e8b23a;color:#15100a;container-type:inline-size}
+.wrl0 .wrq{top:-14px}.wrl0 .wrq div{font-size:clamp(88px,20cqw,190px)}
+@container (min-width:600px){.wrl0 .wrq div:nth-child(3){opacity:.11}.wrl0 .wrq div:nth-child(2){opacity:.95}}
+.wrl1{position:relative;width:100%;padding:90px 24px 26px;background:linear-gradient(transparent,#e8b23a 42%);text-align:left}
+.wrl1 h1{margin:0;font:800 clamp(38px,11cqw,84px)/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.04em;color:inherit}
+.wrl1 p{margin:12px 0 18px;max-width:46ch;font-size:17px;font-weight:600;line-height:1.45}
+.wrl1 .act{justify-content:flex-start;margin:0}.wrl1 button{background:#15100a!important;color:#f7efe0!important;box-shadow:none;padding:14px 22px}.wrl1 button.wr2b{background:transparent!important;color:#15100a!important;border:2px solid #15100a}
+.wrnote{display:flex;gap:8px;align-items:flex-start;font-size:14px}.wrnote svg{flex:none;margin-top:3px}
+.wr :focus-visible,.wrl1 :focus-visible{outline:3px solid currentColor;outline-offset:2px}
+@media(max-height:620px){.wrc{padding-top:70px;padding-bottom:24px;gap:8px}.wrt4>div{padding:9px 12px}}
+@media(prefers-reduced-motion:reduce){.wrr i{opacity:.12;transform:scale(calc(.25 + var(--i)*.2))}}

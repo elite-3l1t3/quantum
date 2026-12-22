@@ -14,7 +14,7 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }
   const { nav, foot, home, v } = await p.evaluate(() => ({ nav: bar(), foot: foot(), home: homeHTML(false), v: V }));
   await b.close(); srv.close();
   const A = '<!--PRE-->', Z = '<!--/PRE-->';
-  for (const f of ['index', 'settings', 'admin', 'leaderboard', 'letters', 'status', 'tutorial', 'updates', 'tos', 'privacy']) {
+  for (const f of ['index', 'settings', 'admin', 'leaderboard', 'letters', 'wrapped', 'status', 'tutorial', 'updates', 'tos', 'privacy']) {
     let s = rd(f + '.html');
     if (f === 'tos' || f === 'privacy') { // баримт: агуулга нь өөрөө HTML дотор бий
       s = s.replace(/<!--PRE-->[\s\S]*?<!--\/PRE-->/g, '').replace(/<div id="app">(<main class="w doc"[\s\S]*<\/main>)\s*<\/div>/, (_, m) => `<div id="app">${A}${nav}${Z}${m}${A}${foot}${Z}</div>`);

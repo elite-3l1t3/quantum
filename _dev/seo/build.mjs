@@ -123,6 +123,8 @@ fs.writeFileSync(MAN, JSON.stringify(Object.fromEntries(Object.keys(LM).sort().m
 for (const f of ['index.html', 'leaderboard.html']) {
   const fp = path.join(ROOT, f), s0 = fs.readFileSync(fp, 'utf8');
   if (s0.includes('<!--SEO-->')) fs.writeFileSync(fp, s0.replace(/<!--SEO-->[\s\S]*?<!--\/SEO-->/, '<div id="app"></div>'));
+  // Wrapped дууссан бол (2027-01-01) нүүрний урьдчилсан баннерыг арилгана
+  { const w0 = fs.readFileSync(fp, 'utf8'); if (Date.now() >= Date.parse('2026-12-31T16:00:00Z') && w0.includes('<!--WR-->')) fs.writeFileSync(fp, w0.replace(/<!--WR-->[\s\S]*?<!--\/WR-->/, '')); }
   // Шинэ жилийн захидлын улирал дууссан бол нүүрний урьдчилсан баннерыг арилгана
   const s1 = fs.readFileSync(fp, 'utf8');
   if (Date.now() >= Date.parse('2027-02-28T16:00:00Z') && s1.includes('<!--NY-->')) fs.writeFileSync(fp, s1.replace(/<!--NY-->[\s\S]*?<!--\/NY-->/, ''));
@@ -134,6 +136,7 @@ const UD = (fs.readFileSync(path.join(ROOT, 'js/updates.js'), 'utf8').match(/\{d
 const stat = [['/', '1.0', 'daily', today], ['/leaderboard', '0.8', 'daily', today], ['/updates', '0.5', 'weekly', UD], ['/a', '0.6', 'monthly', UD], ['/tutorial', '0.5', 'monthly', UD], ['/status', '0.3', 'hourly', today], ['/tos', '0.2', 'yearly', TD], ['/privacy', '0.2', 'yearly', TD]];
 // Шинэ жилийн захидал: зөвхөн улирлын үеэр (2027-03-01 хүртэл)
 if (Date.now() < Date.parse('2027-02-28T16:00:00Z')) stat.push(['/letters', '0.5', 'daily', today]);
+if (Date.now() < Date.parse('2026-12-31T16:00:00Z')) stat.push(['/wrapped', '0.5', 'weekly', '2026-12-22']);
 const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   stat.map(([u, pr, cf, lm]) => `  <url><loc>${SITE}${u}</loc><lastmod>${lm}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join('\n') + '\n' +
   list.map(p => `  <url><loc>${SITE}/${p.username}/</loc><lastmod>${LM[p.username]}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`).join('\n') + '\n</urlset>\n';

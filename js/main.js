@@ -1,6 +1,6 @@
-const V='44';const T0=document.title;
-const NEED={home:['board','home'],settings:['card','upload','tour','settings'],admin:['admin'],board:['board'],tutorial:['tutorial'],updates:['updates'],status:['status'],profile:['card','profile'],letters:['letters']};
-const PROBE={card:'cardHTML',upload:'up',tour:'startTour',settings:'settings',home:'home',profile:'profile',admin:'admin',board:'board',tutorial:'tutorial',updates:'updates',status:'statusPage',letters:'letters'};
+const V='45';const T0=document.title;
+const NEED={home:['board','home'],settings:['card','upload','tour','settings'],admin:['admin'],board:['board'],tutorial:['tutorial'],updates:['updates'],status:['status'],profile:['card','profile'],letters:['letters'],wrapped:['wrapped']};
+const PROBE={card:'cardHTML',upload:'up',tour:'startTour',settings:'settings',home:'home',profile:'profile',admin:'admin',board:'board',tutorial:'tutorial',updates:'updates',status:'statusPage',letters:'letters',wrapped:'wrapped'};
 const loadJs=s=>new Promise((ok,no)=>{const x=document.createElement('script');x.src='/js/'+s+'.js?v='+V;x.onload=ok;x.onerror=()=>no(Error('Файл олдсонгүй: /js/'+s+'.js. GitHub дээр js хавтас руу оруулсан эсэхээ шалгана уу.'));document.head.append(x)});
 async function ensure(P){for(const s of NEED[P]||[]){if(typeof window[PROBE[s]]!='function')await loadJs(s);if(typeof window[PROBE[s]]!='function')throw Error('/js/'+s+'.js ачаалагдсангүй')}}
 let DOWN=false,FR=true,LK='',MEW=null; /* MEW: "би" ирэхийг хүлээх амлалт (ирсний дараа null) */
@@ -18,7 +18,7 @@ async function doRoute(){
  if(window.RC)window.RC.abort();window.RC=new AbortController();
  const P=document.body.dataset.p;
  if(!(first&&P=='profile'))document.body.style.cssText='';clearInterval(window.TT);clearInterval(window.CDI);clearInterval(window.PI);clearInterval(window.PJ);clearInterval(window.TZI);clearInterval(window.SYI);clearInterval(window.STI);
- document.querySelectorAll('.cft,.fxp,.bgv,#ent,.wm,.tour,.tip2,.bad3,.lgm,.mnu,.mnbk,.dlgb,.hbn').forEach(x=>x.remove());
+ document.querySelectorAll('.cft,.fxp,.bgv,#ent,.wm,.tour,.tip2,.bad3,.lgm,.mnu,.mnbk,.dlgb,.hbn,.wr').forEach(x=>x.remove());
  if(aud){aud.pause();aud=null}
  H.style.setProperty('--a','#e2b858');H.style.removeProperty('--ic');document.title=T0;setMeta();
  document.body.classList.toggle('prof',P=='profile');document.body.classList.remove('ucur');
@@ -42,7 +42,7 @@ async function doRoute(){
  try{
   if(me&&me.banned&&['home','settings','admin','tutorial'].includes(P)){await banPage(v);return}
   await ensure(P);
-  if(P=='home')await home(v);else if(P=='settings')await settings(v);else if(P=='admin')await admin(v);else if(P=='board')await board(v);else if(P=='tutorial')await tutorial(v);else if(P=='status')await statusPage(v);else if(P=='updates')updates(v);else if(P=='letters')await letters(v);else await profile(v,p);
+  if(P=='home')await home(v);else if(P=='settings')await settings(v);else if(P=='admin')await admin(v);else if(P=='board')await board(v);else if(P=='tutorial')await tutorial(v);else if(P=='status')await statusPage(v);else if(P=='updates')updates(v);else if(P=='letters')await letters(v);else if(P=='wrapped')await wrapped(v);else await profile(v,p);
   if(hold){hold.remove();v.hidden=false}
  }catch(x){
   if(hold){hold.remove();v.hidden=false}

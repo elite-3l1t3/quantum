@@ -1,6 +1,10 @@
 /* Шинэчлэлт: шинэ боломж, засвар, аюулгүй байдал. Өгөгдлийн сан ашиглахгүй (квот 0).
    Шинэ хувилбар гаргах бүрд ЭХЭНД нь нэмнэ. [төрөл, mn, en, ru]; төрөл: new | fix | sec | legal */
 const UPDATES=[
+{d:'2026-12-22',v:'v40',t:["biof Wrapped 2026 нээгдлээ", "biof Wrapped 2026 is here", "biof Wrapped 2026 уже здесь"],i:[
+ ["new","Жилийн үзэлт, шилдэг өдөр, хамгийн их дарагдсан холбоос, дагагчаа story болгож үзнэ. Цэс → biof Wrapped 2026","See your views, best day, top links and followers of the year as a story. Menu → biof Wrapped 2026","Просмотры, лучший день, популярные ссылки и подписчики за год в формате сторис. Меню → biof Wrapped 2026"],
+ ["new","Төгсгөлд нь Instagram, Facebook story-д тавих зураг авна","At the end you get an image for your Instagram or Facebook story","В конце — картинка для сторис в Instagram или Facebook"],
+ ["sec","Зөвхөн танд харагдана, тусад нь хадгалахгүй. 12-р сарын 31-ний шөнө 00:00 хүртэл нээлттэй","Only you can see it and nothing is stored separately. Open until midnight on December 31","Видите только вы, отдельно ничего не хранится. Доступно до полуночи 31 декабря"]]},
 {d:'2026-12-22',v:'v39',t:["Нэвтрэх код login@biof.site хаягаас ирдэг боллоо", "Login codes now come from login@biof.site", "Коды входа теперь приходят с login@biof.site"],i:[
  ["new","4 оронтой код login@biof.site хаягаас ирнэ. Ирэхгүй бол Spam хавтсаа шалгаарай","The 4-digit code comes from login@biof.site. If it doesn't arrive, check your Spam folder","4-значный код приходит с login@biof.site. Если его нет, проверьте папку «Спам»"],
  ["sec","Код өөр хаягаас ирсэн бол бүү итгээрэй. Асуулт байвал support@biof.site руу бичнэ","Don't trust a code sent from any other address. Questions go to support@biof.site","Не доверяйте кодам с других адресов. Вопросы пишите на support@biof.site"]]},

@@ -363,7 +363,7 @@ function xpHTML(){
 const TILES=[['c','image','Хуудсаа чимэх','Зураг, өнгө, дуу сонгоно'],['l','link','Холбоос нэмэх','Instagram, YouTube гэх мэт'],['a','user','Миний мэдээлэл','Нэр, хаяг, Discord'],['b','badge','Тэмдгүүд','Авсан тэмдгүүдээ хар']];
 function secH(){
  return`<div class="cd hello"><h3>${ic('spark',20)}Сайн уу, ${e(me.display_name||me.username||'найз')}!</h3><p class="mu" style="margin:6px 0 14px">Энд хуудсаа гараараа чимнэ. Хэн ч ойлгохоор хялбар. Зүгээр л товчнуудыг дар.</p><div class="act" style="justify-content:flex-start"><button type="button" id="tourb">${ic('play',16)}Заавар эхлүүлэх</button>${me.username?`<a href="/${e(me.username)}" target="_blank"><button type="button" class="g">${ic('eye',16)}Хуудсаа үзэх</button></a>`:''}</div></div>
-
+${wrOn()&&me.username?`<a class="wrban" href="/wrapped">${WRB}</a>`:''}
 <div class="cd" id="xpb" style="margin-top:14px"></div>
 <div class="cd" id="ck" style="margin-top:14px"></div>
 ${me.username?`<div class="cd" style="margin-top:14px"><h3>${ic('qr',20)}Хуудсаа хуваалцах</h3><p class="mu">QR код эсвэл бэлэн Story зургаа татаад Instagram, Facebook story-доо тавиарай.</p><div class="act" style="justify-content:flex-start"><button type="button" id="qrs">${ic('qr',16)}QR код</button><button type="button" class="g" id="shs">${ic('share',16)}Хуваалцах</button><button type="button" class="g" id="sts">${ic('story',16)}Story зураг</button><button type="button" class="g only-install" data-install="1">${ic('phone',16)}Апп суулгах</button></div></div>`:''}

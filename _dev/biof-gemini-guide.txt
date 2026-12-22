@@ -676,3 +676,11 @@ v15.sql (локал Postgres дээр v8→v15, 2 удаа ажиллуулж т
 46. V39 — Код илгээх хаяг (2026-12-22)
 - login-code функц: FROM = biof <login@biof.site>, reply_to = support@biof.site. MAIL_FROM secret байвал FROM-ыг дарна.
 - Supabase SMTP (6 оронтой нөөц код) Sender email-ийг хэрэглэгч Dashboard дээр login@biof.site болгоно.
+
+47. V40 — biof Wrapped 2026 (2026-12-22)
+- /wrapped → wrapped.html, js/wrapped.js, wrapped.css (зөвхөн тэр хуудсанд ачаална). Хугацаа: core.js wrOn() = NY.open хүртэл (УБ 2027-01-01 00:00).
+- Өгөгдөл: rpc wrapped_me() (_dev/v28.sql, ≤1 KB) + аль хэдийн ачаалсан me. SQL ажиллаагүй бол views_daily/link_clicks/profiles count-аас тооцно.
+  views_daily, link_clicks 35 хоног л хадгалагддаг тул "шилдэг өдөр", "шилдэг холбоос" нь сүүлийн 35 хоногийнх (дэлгэц дээр бичсэн).
+- Орчуулга: wrapped.js дотор wt(mn,en,ru), олон тоо wrPl(). i18n.js-д зөвхөн баннерын текст.
+- Слайд нэмэх: wrSlides() → L.push([өнгө (WRC), HTML]). Хуваалцах зураг: wrImage() (canvas). Дараа жил ашиглахдаа 2026 гэсэн он, wrOn(), WRDEMO-г солино.
+- Баннер: WRB (core.js) — нүүр (<!--WR-->, зөвхөн нэвтэрсэн), самбар, цэс. SEO бот хугацаа дуусахад нүүрнээс арилгана.

@@ -71,6 +71,7 @@ document.addEventListener('dragstart',ev=>{if(ev.target.closest&&ev.target.close
 function menuItems(){
  const L=[['/','home','Нүүр'],['#search','search','Хүн хайх'],['/leaderboard','trophy','Тэргүүлэгчид'],['/updates','bolt','Шинэчлэлт'],['/tutorial','spark','Заавар'],['/a','eye','Жишээ хуудас'],['/status','pulse','Статус'],['/#support','coffee','Дэмжих']];
  if(typeof nySeason=='function'&&nySeason())L.splice(1,0,['/letters','mail','Шинэ жилийн захидал']);
+ if(typeof wrOn=='function'&&wrOn())L.splice(1,0,['/wrapped','play','biof Wrapped 2026']);
  if(me||(MEW&&user)){L.unshift(['/settings','user','Миний самбар']);if(!me);else if(me.role=='admin')L.splice(1,0,['/admin','shield','Админ самбар']);else if(me.role=='moderator')L.splice(1,0,['/admin','shield','Модератор самбар'])}
  if(!matchMedia('(display-mode: standalone)').matches)L.push(['#install','phone','Апп суулгах']);
  L.push(['/tos','link','Үйлчилгээний нөхцөл'],['/privacy','lock','Нууцлалын бодлого']);
